@@ -65,4 +65,13 @@ public class Track extends BaseEntity implements Removable {
 	}
 
 	public Set<CurricularComponent> getComponents() { return Collections.unmodifiableSet(components); }
+
+	public void update(String name, String description) {
+		this.name = name;
+		this.description = description;
+	}
+
+	public void clearComponents() {
+		components.clear();
+	}
 }

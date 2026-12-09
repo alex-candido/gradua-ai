@@ -44,4 +44,8 @@ public class Activity extends CurricularComponent {
 	public String kindLabel() {
 		return type.getLabel();
 	}
+
+	public void changeType(ActivityType type) {
+		this.type = type;
+	}
 }

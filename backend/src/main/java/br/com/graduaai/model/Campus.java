@@ -78,4 +78,11 @@ public class Campus extends BaseEntity implements Removable {
 	}
 
 	public List<Course> getCourses() { return Collections.unmodifiableList(courses); }
+
+	public void update(String name, String city, String state, String country) {
+		this.name = name;
+		this.city = city;
+		this.state = state;
+		this.country = country;
+	}
 }

@@ -1,0 +1,4 @@
+code,name,workload_hours,kind,activity_type
+CK0001,Cálculo I,64,DISCIPLINE,
+CK0002,"Verificação, Validação e Teste",64,DISCIPLINE,
+CK0003,Estágio,160,ACTIVITY,INTERNSHIP

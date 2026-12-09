@@ -103,9 +103,18 @@ public class Course extends BaseEntity implements Removable {
 	}
 
 	public String getPublicSlug() {
-		return getInstitution().getSlug() + "-" + campus.getSlug() + "-" + slug;
+		return slug;
 	}
 
 	public Institution getInstitution() { return campus.getInstitution(); }
 	public List<Curriculum> getCurricula() { return Collections.unmodifiableList(curricula); }
+
+	public void update(String name, String icon, String color, Degree degree, Modality modality, Shift shift) {
+		this.name = name;
+		this.icon = icon;
+		this.color = color;
+		this.degree = degree;
+		this.modality = modality;
+		this.shift = shift;
+	}
 }

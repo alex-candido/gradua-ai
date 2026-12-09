@@ -139,4 +139,16 @@ public class Curriculum extends BaseEntity implements Removable {
 			@Column(name = "min_hours_per_term") Integer minHoursPerTerm,
 			@Column(name = "max_hours_per_term") Integer maxHoursPerTerm) {
 	}
+
+	public void update(HourLimits limits, int minSemesters, int maxSemesters, int standardSemesters, boolean current) {
+		this.limits = limits;
+		this.minSemesters = minSemesters;
+		this.maxSemesters = maxSemesters;
+		this.standardSemesters = standardSemesters;
+		this.current = current;
+	}
+
+	public void clearComponents() {
+		components.clear();
+	}
 }

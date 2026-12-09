@@ -104,4 +104,13 @@ public abstract class CurricularComponent extends BaseEntity implements Removabl
 	}
 
 	public Set<Equivalence> getEquivalences() { return Collections.unmodifiableSet(equivalences); }
+
+	public void update(String name, int workloadHours) {
+		this.name = name;
+		this.workloadHours = workloadHours;
+	}
+
+	public void clearEquivalences() {
+		equivalences.clear();
+	}
 }

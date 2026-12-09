@@ -28,7 +28,7 @@ class CatalogSchemaTest {
 	@BeforeEach
 	void catalog() {
 		institution = id("INSERT INTO institutions (slug, acronym, name, category, organization, city, state) "
-				+ "VALUES ('ufc', 'UFC', 'Universidade Federal do Ceará', 0, 0, 'Fortaleza', 'CE') RETURNING id");
+				+ "VALUES ('teste', 'TST', 'Instituição de teste', 0, 0, 'Fortaleza', 'CE') RETURNING id");
 		pici = campus("pici");
 		quixada = campus("quixada");
 	}

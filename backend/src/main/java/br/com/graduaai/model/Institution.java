@@ -81,4 +81,14 @@ public class Institution extends BaseEntity implements Removable {
 	}
 
 	public List<Campus> getCampuses() { return Collections.unmodifiableList(campuses); }
+
+	public void update(String acronym, String name, AdministrativeCategory category, AcademicOrganization organization,
+			String city, String state) {
+		this.acronym = acronym;
+		this.name = name;
+		this.category = category;
+		this.organization = organization;
+		this.city = city;
+		this.state = state;
+	}
 }
