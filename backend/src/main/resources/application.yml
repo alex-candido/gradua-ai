@@ -19,6 +19,10 @@ spring:
       hibernate.default_batch_fetch_size: 100
   flyway:
     locations: classpath:db/migration
+  session:
+    jdbc:
+      initialize-schema: never
+    timeout: 30d
 
 springdoc:
   api-docs:
@@ -28,6 +32,16 @@ springdoc:
     tags-sorter: alpha
 
 gradua:
+  frontend-url: ${GRADUA_FRONTEND_URL:}
+  google:
+    client-id: ${GRADUA_GOOGLE_CLIENT_ID:}
+    client-secret: ${GRADUA_GOOGLE_CLIENT_SECRET:}
+  mail:
+    resend-api-key: ${GRADUA_RESEND_API_KEY:}
+    from: ${GRADUA_MAIL_FROM:}
+  superuser:
+    email: ${GRADUA_SUPERUSER_EMAIL:}
+    password: ${GRADUA_SUPERUSER_PASSWORD:}
   data:
     version: ${GRADUA_DATA_VERSION:}
     base-url: ${GRADUA_DATA_BASE_URL:https://cdn.jsdelivr.net/gh/alex-candido/dados-curriculares@{version}/}

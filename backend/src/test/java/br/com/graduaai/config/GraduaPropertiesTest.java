@@ -18,7 +18,7 @@ class GraduaPropertiesTest {
 	private final ApplicationContextRunner runner = new ApplicationContextRunner()
 			.withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class))
 			.withUserConfiguration(PropertiesOnly.class)
-			.withPropertyValues("gradua.data.base-url=https://cdn.example/{version}/");
+			.withPropertyValues("gradua.data.base-url=https://cdn.example/{version}/", "gradua.frontend-url=http://localhost:3000");
 
 	@Test
 	void shouldBuildTheDataUrlFromTheVersion() {
@@ -32,5 +32,12 @@ class GraduaPropertiesTest {
 		runner.withPropertyValues("gradua.data.version=").run(context ->
 				assertThat(context).hasFailed().getFailure().rootCause()
 						.hasMessageContaining("GRADUA_DATA_VERSION"));
+	}
+
+	@Test
+	void shouldNotStartWithOnlyTheSuperuserEmail() {
+		runner.withPropertyValues("gradua.data.version=v1", "gradua.superuser.email=a@b.c")
+				.run(context -> assertThat(context).hasFailed().getFailure().rootCause()
+						.hasMessageContaining("GRADUA_SUPERUSER_PASSWORD"));
 	}
 }

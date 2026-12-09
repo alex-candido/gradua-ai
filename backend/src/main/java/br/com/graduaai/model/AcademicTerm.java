@@ -47,6 +47,11 @@ public class AcademicTerm extends BaseEntity {
 		this.endsOn = endsOn;
 	}
 
+	public void reschedule(LocalDate startsOn, LocalDate endsOn) {
+		this.startsOn = startsOn;
+		this.endsOn = endsOn;
+	}
+
 	@PrePersist
 	void onCreate() {
 		createdAt = Instant.now();

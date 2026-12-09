@@ -2,7 +2,6 @@
 import { X } from '@lucide/vue'
 
 const latest = updates[0]!
-// guardado no navegador (localStorage), como os planos: o site não usa cookies
 const KEY = 'gradua.update-seen'
 const visible = ref(false)
 onMounted(() => { visible.value = localStorage.getItem(KEY) !== latest.id })

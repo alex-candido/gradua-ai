@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CatalogItem } from '~/types/integra'
+import type { CatalogItem } from '~/types/gradua'
 
 const route = useRoute()
 const slug = route.query.course as string | undefined

@@ -28,6 +28,7 @@ Ciclo: produto → modelo conceitual → modelo lógico → por parte: spec → 
 - Uma migration por model; nunca editar migration commitada.
 - Toda configuração por variável de ambiente `GRADUA_*`, documentada no `.env.example` e validada em `GraduaProperties`.
 - Sem comentários óbvios no código; só uma linha onde a regra não é óbvia.
+- Nos controllers, toda rota tem acima um comentário com método e exemplo de chamada (`// GET /api/v1/institutions/ufc`), como no `InstitutionController`.
 - Testes de banco com Testcontainers (Postgres 17), nunca H2.
 - Commits em português: `tipo(escopo): descrição`.
 

@@ -29,3 +29,40 @@ export interface PlanOptionsQuery {
   skip?: string[]
   add?: string[]
 }
+
+export interface Me {
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+  hasPassword: boolean
+  loginMethods: string[]
+  roles: string[]
+  authorities: string[]
+}
+
+export interface CatalogVersion { version: string, importedAt: string, courses: number, components: number }
+export interface Page<T> { content: T[], page: number, size: number, totalElements: number, totalPages: number }
+export interface AdminDashboard { users: number, students: number, admins: number, courses: number, catalog: CatalogVersion | null }
+export interface AdminUser {
+  publicId: string, name: string, email: string, enabled: boolean, emailVerified: boolean, roles: string[]
+  createdAt: string, lastLoginAt: string | null
+}
+export interface DataImport {
+  id: number, version: string, importedAt: string, status: 'PROCESSING' | 'COMPLETED' | 'FAILED'
+  message: string | null, courses: number, components: number
+}
+export interface AdminCourse {
+  slug: string, name: string, institution: string, campus: string, removedAt: string | null
+  curricula: { code: string, current: boolean, removedAt: string | null }[]
+}
+export interface AdminCatalog { version: CatalogVersion | null, removedComponents: number, courses: AdminCourse[] }
+export interface AcademicTerm { id: number, institution: string, code: string, startsOn: string, endsOn: string }
+export interface AuditEntry {
+  id: number, userEmail: string, action: string, target: string | null
+  details: Record<string, unknown> | null, createdAt: string
+}
+
+declare module '#app' {
+  interface PageMeta { superuser?: boolean }
+}

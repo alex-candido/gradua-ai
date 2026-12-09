@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -25,6 +27,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(BusinessException.class)
 	ProblemDetail handleBusiness(BusinessException ex) {
 		return problem(ex.getStatus(), ex.getCode(), ex.getArgs());
+	}
+
+	@ExceptionHandler(DisabledException.class)
+	ProblemDetail handleDisabled(DisabledException ex) {
+		return problem(HttpStatus.UNAUTHORIZED, "auth.account-disabled");
+	}
+
+	@ExceptionHandler(AuthenticationException.class)
+	ProblemDetail handleAuthentication(AuthenticationException ex) {
+		return problem(HttpStatus.UNAUTHORIZED, "auth.bad-credentials");
 	}
 
 	@Override
