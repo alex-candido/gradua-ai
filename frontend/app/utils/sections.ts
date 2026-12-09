@@ -4,8 +4,8 @@ export interface Section { key: string, title: string, links: SectionLink[] }
 /** Grupos das páginas públicas; o rodapé e o menu lateral saem daqui. */
 export const sections: Section[] = [
   { key: 'product', title: 'Produto', links: [
-    { label: 'Instituições', to: '/institutions' },
-    { label: 'Planejar', to: '/planner' },
+    { label: 'Universidades', to: '/institutions' },
+    { label: 'Começar meu plano', to: '/app/start' },
   ] },
   { key: 'institutional', title: 'Institucional', links: [
     { label: 'Sobre', to: '/institutional/about' },
