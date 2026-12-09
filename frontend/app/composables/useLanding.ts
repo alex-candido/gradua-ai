@@ -1,5 +1,5 @@
 import { useIntervalFn, usePreferredReducedMotion } from '@vueuse/core'
-import type { InstitutionSummary } from '~/types/gradua'
+import type { CatalogVersion, InstitutionSummary } from '~/types/gradua'
 
 export function useLandingInstitutions() {
   const { fetchInstitutions } = useInstitutions()
@@ -63,4 +63,18 @@ export function useTutorial(stepCount: number, everyMs = 6000) {
 
   onBeforeUnmount(pause)
   return { active, paused, progress, select, resume }
+}
+
+export function useTrustFacts(institutions: Ref<InstitutionSummary[]>) {
+  const { mock } = useRuntimeConfig().public
+  const { data: catalog } = useAsyncData('landing-catalog', () => mock
+    ? Promise.resolve({ version: 'v2026.12' } as CatalogVersion)
+    : $fetch<CatalogVersion | null>('/api/v1/public/catalog').catch(() => null))
+  const facts = computed(() => [
+    { value: String(institutions.value.length), label: 'universidades' },
+    { value: institutions.value.reduce((n, i) => n + i.courseCount, 0).toLocaleString('pt-BR'), label: 'cursos' },
+    { value: catalog.value?.version ?? '—', label: 'versão do catálogo oficial' },
+    { value: 'R$ 0', label: 'gratuito e com dados abertos' },
+  ])
+  return { facts }
 }

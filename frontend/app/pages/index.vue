@@ -11,4 +11,7 @@ const { institutions, loading } = useLandingInstitutions()
   LandingHero(:institutions="institutions")
   LandingInstitutionGrid(:institutions="institutions" :loading="loading")
   LandingTutorial
+  LandingFeatures
+  LandingTrustBand(:institutions="institutions")
+  LandingFinalCta
 </template>
