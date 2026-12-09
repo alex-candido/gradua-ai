@@ -35,6 +35,12 @@ export function useAuth() {
   const forgot = (email: string) => api('/api/v1/public/auth/password/forgot', { method: 'POST', body: { email } })
   const reset = (token: string, newPassword: string) =>
     api('/api/v1/public/auth/password/reset', { method: 'POST', body: { token, newPassword } })
+  async function updateName(name: string) {
+    me.value = await api<Me>('/api/v1/me', { method: 'PATCH', body: { name } })
+  }
+
+  const changePassword = (currentPassword: string, newPassword: string) =>
+    api('/api/v1/me/password', { method: 'PUT', body: { currentPassword, newPassword } })
   const resend = () => api('/api/v1/me/email/resend', { method: 'POST' })
 
   async function confirm(token: string) {
@@ -42,7 +48,7 @@ export function useAuth() {
     if (me.value) me.value = { ...me.value, emailVerified: true }
   }
 
-  return { me, loaded, google, isAdmin, isSuperuser, load, login, register, logout, forgot, reset, resend, confirm }
+  return { me, loaded, google, isAdmin, isSuperuser, load, login, register, logout, forgot, reset, resend, confirm, updateName, changePassword }
 }
 
 export function errorMessage(error: unknown, fallback = 'Não deu certo. Tente de novo.') {

@@ -7,4 +7,5 @@
     slot
   SiteFooter
   AuthModal
+  SettingsModal
 </template>
