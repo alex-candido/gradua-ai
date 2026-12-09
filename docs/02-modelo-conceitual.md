@@ -1,0 +1,140 @@
+# Gradua Aí: modelo conceitual
+
+Data: 09/12/2026. Status: aprovado.
+Base: [01-produto.md](01-produto.md). Cobre o produto inteiro (partes A a E). Sem tabelas nem colunas: isso é o modelo lógico.
+
+## 1. Contexto e atores
+
+| Ator | Papel | Conta |
+|---|---|---|
+| Aluno (`student`) | planeja e acompanha o próprio curso | sim |
+| Administrador (`admin`) | opera o catálogo e o calendário acadêmico | sim |
+| Superusuário (`superuser`) | o dono do produto: tudo do administrador, mais gerenciar administradores | sim |
+| Visitante | usa o planejamento avulso; ao salvar, vira aluno | não |
+| Recrutador de estágio, professor (bolsa, monitoria) | leem o plano ou o perfil pelo link | não |
+
+Sistemas externos: `dados-curriculares` (catálogo), SIGAA (histórico), calendário da instituição (datas), Google (login), Resend (e-mails).
+
+## 2. A ideia central
+
+O modelo tem três blocos:
+
+- **Catálogo:** como o curso é (vem do `dados-curriculares`, igual ao Integra). Ninguém edita pelo site.
+- **Trajetória do aluno:** o que **aconteceu** (semestres cursados e resultado de cada cadeira). É fato: vale para todos os planos dele.
+- **Planejamento:** o que o aluno **pretende** (plano principal e cenários). Cada plano guarda só as escolhas do aluno; os semestres futuros são calculados a partir da trajetória e do catálogo.
+
+Separar o que aconteceu do que se pretende é o que permite o ciclo do semestre: registrar o resultado atualiza a trajetória, e todos os planos se recalculam sozinhos.
+
+## 3. Diagrama
+
+```mermaid
+erDiagram
+  Institution ||--o{ Campus : "tem"
+  Campus ||--o{ Course : "oferece"
+  Course ||--o{ Curriculum : "tem estruturas"
+  Institution ||--o{ CurricularComponent : "catálogo de cadeiras"
+  Curriculum ||--o{ CurriculumComponent : "matriz"
+  CurricularComponent ||--o{ CurriculumComponent : "aparece em"
+  Curriculum ||--o{ Track : "trilhas"
+  Track }o--o{ CurricularComponent : "agrupa"
+  Institution ||--o{ AcademicTerm : "calendário"
+
+  User }o--o{ Role : "tem"
+  Role }o--o{ Privilege : "concede"
+  User ||--o{ AuditEntry : "faz (admin)"
+  User ||--o| Student : "é (se aluno)"
+  Student ||--o{ Enrollment : "cursa (1 ativo)"
+  Enrollment }o--|| Curriculum : "na estrutura"
+  Enrollment ||--o{ StudentTerm : "semestres cursados"
+  StudentTerm }o--|| AcademicTerm : "no período"
+  StudentTerm ||--o{ Attempt : "cadeiras cursadas"
+  Attempt }o--|| CurricularComponent : "da cadeira"
+  Enrollment ||--o{ OfficialTranscript : "históricos importados"
+
+  Enrollment ||--o{ Plan : "principal + cenários"
+  Plan ||--o{ PlanAdjustment : "ajustes"
+  PlanAdjustment }o--|| CurricularComponent : "da cadeira"
+  Plan }o--o| Track : "trilha escolhida"
+  Plan ||--o{ ShareLink : "compartilhado por"
+
+  Student ||--o| Profile : "perfil público"
+  Profile ||--o{ ProfileActivity : "atividades"
+```
+
+## 4. Entidades
+
+### Catálogo (vem do Integra, sem mudança de conceito)
+
+| Entidade | O que é | Exemplo |
+|---|---|---|
+| `Institution` | a instituição de ensino, dona do catálogo de cadeiras | UFC |
+| `Campus` | o espaço físico onde oferece cursos | Campus do Pici |
+| `Course` | o curso de graduação | Engenharia de Computação |
+| `Curriculum` | a estrutura curricular, com as horas exigidas e o prazo | Eng. Computação 2024.1 |
+| `CurricularComponent` | a cadeira do catálogo: **disciplina** ou **atividade** (subtipos) | CK0211 Fundamentos de Programação |
+| `CurriculumComponent` | a cadeira dentro de uma estrutura: natureza, semestre sugerido e pré-requisitos | CK0211 obrigatória no 1º semestre |
+| `Track` | trilha de interesse de uma estrutura | Engenharia de Software |
+| `AcademicTerm` | **novo:** o período letivo da instituição, com início e fim | UFC 2027.1, de 03/03 a 12/07 |
+
+As equivalências continuam como atributo da cadeira (não são entidade). O registro de importações do catálogo (`DataImport` no Integra) continua, mas é controle do sistema, não domínio.
+
+### Pessoas
+
+| Entidade | O que é | Cardinalidade | Exemplo |
+|---|---|---|---|
+| `User` | a **conta**: e-mail e formas de entrar (senha, Google) | — | conta de Alex |
+| `Role` | o papel: `ROLE_STUDENT`, `ROLE_ADMIN`, `ROLE_SUPERUSER` | N contas ↔ N papéis | `ROLE_ADMIN` |
+| `Privilege` | a ação fina que um papel concede | N papéis ↔ N privilégios | `catalog:import` |
+| `AuditEntry` | o registro de uma ação de admin ou superuser | 1 conta → N registros | "importou o catálogo v2026.12" |
+| `Student` | o **aluno**, ator do domínio: nome, vínculos, trajetória, planos e perfil | 1 conta com `ROLE_STUDENT` → 1 aluno; contas só de admin não têm aluno | Alex Candido |
+| `Profile` | a vitrine pública do aluno, desligada até ele ligar | 1 aluno → 0..1 perfil | `/u/alex-candido` |
+| `ProfileActivity` | uma atividade mostrada no perfil, escolhida de uma lista | 1 perfil → N atividades | Monitoria de POO, 2025.2 |
+
+Acesso segue o BRZN (modelo do Spring Security): `User → Role → Privilege`, que viram `GrantedAuthority` no login (`hasRole`, `hasAuthority`). Sem permissão direta na conta: tudo passa por um papel. Privilégios iniciais: `ROLE_ADMIN` tem `catalog:import`, `calendar:manage`, `users:read`; `ROLE_SUPERUSER` tem esses mais `users:manage` e `audit:read`; `ROLE_STUDENT` não tem privilégio extra (o aluno só mexe no que é dele, conferido no service). O superuser é criado na instalação, nunca pelo site. Login com Google é uma identidade ligada à conta, como no BRZN.
+
+### Trajetória (o que aconteceu)
+
+| Entidade | O que é | Cardinalidade | Exemplo |
+|---|---|---|---|
+| `Enrollment` | o vínculo do aluno com um curso, numa estrutura, desde um semestre de ingresso; **ativo** ou **encerrado** | 1 aluno → N vínculos, só 1 ativo | Alex em Eng. Computação 2024.1, desde 2024.1 |
+| `StudentTerm` | um semestre do aluno: **em curso**, **concluído** ou **trancado** | 1 vínculo → N semestres; cada um num `AcademicTerm` | Alex em 2026.2, concluído |
+| `Attempt` | o aluno cursando uma cadeira num semestre, com o resultado: **aprovado**, **reprovado**, **trancado** ou **aproveitado**; para atividade, as horas | 1 semestre → N tentativas | Cálculo II em 2026.2, reprovado |
+| `OfficialTranscript` | um histórico do SIGAA importado, com o código de autenticação e se foi conferido | 1 vínculo → N históricos | histórico emitido em 10/01/2027, conferido |
+
+A mesma cadeira pode ter várias tentativas (reprovou em 2026.2, aprovou em 2027.1). O que o aluno já cumpriu é calculado a partir das tentativas aprovadas e aproveitadas, mais as equivalências.
+
+O primeiro acesso ("estou no 5º semestre") vira tentativas aprovadas nos semestres anteriores, criadas de uma vez.
+
+### Planejamento (o que se pretende)
+
+| Entidade | O que é | Cardinalidade | Exemplo |
+|---|---|---|---|
+| `Plan` | as escolhas do aluno para o futuro: trilha, carga e limite de cadeiras por semestre; é o **principal** ou um **cenário** (o cenário lembra de qual plano veio) | 1 vínculo → 1 principal + N cenários | "Plano principal"; "E se eu reprovar Cálculo II" |
+| `PlanAdjustment` | um ajuste à mão: **adiar** ou **adicionar** uma cadeira num semestre | 1 plano → N ajustes | adiar CK0282 para 2027.2 |
+| `ShareLink` | um link só de leitura do plano, com o que mostra (só progresso, ou o plano) e se está ativo | 1 plano → N links | `/s/k7x2p`, só progresso |
+
+Os semestres futuros do plano **não são guardados**: são calculados a cada vez pelo planejador (como no Integra), a partir da trajetória, do catálogo, das escolhas e dos ajustes. Assim o plano nunca fica desatualizado.
+
+Mudar de estrutura ou de curso (fluxo 5) cria um cenário sobre um vínculo novo; se o aluno aceitar, o vínculo novo vira o ativo e o antigo é encerrado.
+
+## 5. O que não é entidade
+
+| Conceito | O que vira |
+|---|---|
+| Progresso, cadeiras disponíveis, formatura prevista, semestres futuros | cálculo (services), nunca guardado |
+| Login com Google | identidade ligada a `User` (detalhe do modelo lógico) |
+| Natureza da cadeira (obrigatória/optativa) | atributo de `CurriculumComponent` (depende da estrutura) |
+| Equivalências | atributo da cadeira |
+| Resultado da cadeira | atributo de `Attempt` |
+| Estado do semestre | atributo de `StudentTerm` |
+| Principal ou cenário | atributo de `Plan` |
+| Login (senha, Google), sessão, e-mails | integração de autenticação e de envio |
+| Lembretes do início e fim do semestre | calculados das datas de `AcademicTerm` |
+| Cartão em imagem e PDF | gerados na hora a partir do plano e do perfil |
+| Disponibilidade no perfil (estágio a partir de..., bolsa) | atributo de `Profile` |
+
+## 6. Pontos para conferir
+
+- `Enrollment` é o nome para "vínculo do aluno com o curso". Em português o SIGAA chama de "vínculo" ou "matrícula no curso".
+- `AcademicTerm` é a única entidade nova no catálogo: o calendário que o administrador cadastra.
+- Um aluno com vínculo encerrado mantém a trajetória daquele curso: as tentativas aprovadas são aproveitadas no curso novo pelas equivalências.

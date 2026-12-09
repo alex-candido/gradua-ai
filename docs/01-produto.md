@@ -94,6 +94,34 @@ Sem notas, IRA, reprovações nem e-mail. Exporta em PDF. Mostra "declarado pelo
 
 **9. Importar o histórico (depois).** O aluno envia o histórico do SIGAA (PDF com código de autenticação); o Gradua Aí preenche o que foi cursado e confere a autenticidade.
 
+### 6.3 Rotas (decisão do usuário, 09/12)
+
+Rotas em inglês, textos em português. Tudo do aluno gira em torno do plano: o que era página separada vira aba do plano ou modal.
+
+| Rota | Acesso | Página |
+|---|---|---|
+| `/` | público | início e busca do curso |
+| `/institutions` | público | lista de instituições |
+| `/institutions/:slug` | público | a instituição: campi e cursos |
+| `/courses/:course` | público | o curso: estruturas (`?curriculum=`), cadeiras e mapa de pré-requisitos (aba) |
+| `/planner` | público | planejar sem conta; "Salvar" abre o cadastro |
+| `/s/:code` | público | plano compartilhado, só leitura |
+| `/u/:username` | público | perfil acadêmico, só leitura |
+| `/institutional/*` | público | sobre, como funciona, contato |
+| `/transparency/*` | público | dados, privacidade, termos, cookies |
+| `/plans` | aluno | meus planos (principal e cenários); sem plano, começa o primeiro acesso |
+| `/plans/:id` | aluno | o plano, com abas: semestres, semestre atual, histórico, compartilhar |
+| `/admin` | admin | painel com números agregados |
+| `/admin/users` | admin | contas (sem acesso aos planos) |
+| `/admin/imports` | admin | versões do catálogo |
+| `/admin/catalog` | admin | catálogo, só leitura |
+| `/admin/calendar` | admin | períodos letivos |
+| `/admin/audit` | superuser | auditoria |
+
+Modais: login (`?auth=login|signup|forgot|reset&token=`), em qualquer página; configurações (perfil público, conta, aparência, notificações, segurança; Sistema só para superuser).
+
+Regras: página privada sem login abre o modal de login e volta para ela; papel sem acesso recebe 403; `/s/` e `/u/` com `noindex`; link desativado ou perfil desligado mostram "não encontrado".
+
 ## 7. Abordagens consideradas (ordem de construção)
 
 | Caminho | Ordem | Troca |
@@ -164,7 +192,7 @@ Decisões minhas (podem ser corrigidas):
 - **Mesmas convenções do Integra:** pacotes por camada (`model`, `repository`, `service`, `dto`, `controller`, `config`, com `support/`), nomes em inglês e textos em português, enums gravados como número fixo, uma migration por model, sem comentários no código (exceto CSVs, rotas dos controllers e migrations), configuração por variáveis de ambiente validadas na subida, commits em português `tipo(escopo): descrição`.
 - **Pacote Java:** `br.com.graduaai`.
 - **Login:** e-mail e senha + Google, com sessão no servidor (como decidido para o Integra). E-mails transacionais pelo Resend, depois do domínio.
-- **Papéis (aprovado pelo usuário):** um campo de papel no usuário, aluno ou administrador (o dono do produto, que importa versões do catálogo e vê o estado do sistema). Painel administrativo mínimo. Tabelas de papéis e permissões, auditoria e superuser ficam para quando houver mais de uma pessoa administrando.
+- **Papéis e permissões (decisão do usuário, 09/12), igual ao BRZN:** `User → Role → Privilege` do Spring Security (`users`, `roles`, `privileges`, `users_roles`, `roles_privileges`), com os papéis `ROLE_STUDENT`, `ROLE_ADMIN` e `ROLE_SUPERUSER`, e auditoria das ações de admin e superuser. O superuser é criado na instalação, nunca pelo site.
 - **Primeiro acesso no meio do curso:** marcação manual com o atalho "estou no Nº semestre"; importar o histórico só na parte E.
 - **Calendário acadêmico:** datas de início e fim do semestre por instituição, cadastradas pelo administrador (a UFC publica o calendário).
 - **Versões do catálogo:** os dados do aluno apontam para o catálogo pela chave natural (instituição + código da cadeira; curso + código da estrutura), nunca por id. Importar uma versão nova atualiza no lugar pelo código; nada que algum aluno usa é apagado: o que sumiu da fonte fica marcado como fora do catálogo e o aluno vê o aviso. Cadeira renomeada aparece com o nome novo.
