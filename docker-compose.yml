@@ -17,5 +17,19 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    build: ./backend
+    environment:
+      GRADUA_DB_URL: ${GRADUA_DB_URL:?defina GRADUA_DB_URL no .env}
+      GRADUA_DB_USER: ${GRADUA_DB_USER:?defina GRADUA_DB_USER no .env}
+      GRADUA_DB_PASSWORD: ${GRADUA_DB_PASSWORD:?defina GRADUA_DB_PASSWORD no .env}
+      GRADUA_DATA_VERSION: ${GRADUA_DATA_VERSION:?defina GRADUA_DATA_VERSION no .env}
+      GRADUA_DATA_BASE_URL: ${GRADUA_DATA_BASE_URL:-https://cdn.jsdelivr.net/gh/alex-candido/dados-curriculares@{version}/}
+    ports:
+      - "${GRADUA_API_PORT:-8081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:

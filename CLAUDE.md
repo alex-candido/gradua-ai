@@ -17,7 +17,7 @@ Ciclo: produto → modelo conceitual → modelo lógico → por parte: spec → 
 |---|---|
 | `docs/` | `01-produto`, `02-modelo-conceitual`, `03-modelo-logico` |
 | `docs/specs/<parte>/` | `spec.md` e `tasks.md` de cada parte (A1, A2, A3, B...) |
-| `backend/` | Spring Boot 4.1, Java 21, pacote `br.com.graduaai` |
+| `backend/` | Spring Boot 4.1, Java 21, pacote `br.com.graduaai` (camadas + `exception/` para erros da API) |
 | `frontend/` | Nuxt 4, bun, Tailwind v4, Vue com Pug |
 
 ## Convenções
