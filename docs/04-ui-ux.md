@@ -129,3 +129,18 @@ Para cada parte, um registro curto neste documento: referências vistas, decisõ
 2. Modo mock por variável `GRADUA_MOCK`, em vez de páginas duplicadas.
 3. Rota `/ui` como catálogo de componentes, fora de produção.
 4. Ordem das partes (seção 6): base e estrutura primeiro, admin por último.
+
+## 9. Andamento (branch `ui-ux`)
+
+**Feito:**
+- Base shadcn-vue (estilo Vega) em `app/components/ui`; tema só em `app/assets/css/theme.css`, no formato do tweakcn (trocar o `:root` troca o site). O nosso laranja se chama `highlight`.
+- Catálogo `/ui` (só com `GRADUA_UI_CATALOG=true`) e modo mock `GRADUA_MOCK` (mocks em `app/mocks/`); os dois ligados no `docker-compose.yml` local.
+- MCP do shadcn-vue em `.mcp.json` (abrir o Claude Code dentro de `gradua-ai`).
+- Landing `/` completa: header em pílula, herói, universidades, tutorial, destaques, faixa de confiança, chamada final e footer (`app/components/landing/`, lógica em `useLanding.ts` e `useSiteHeader.ts`).
+
+**Como trabalhamos a UI:** nenhuma tela do zero. Para cada seção, levantar 2–3 blocks de referência (shadcn-ui-blocks, shadcnblocks, shadcnuikit, shadcnstudio…), mostrar com link, o usuário escolhe; blocks grátis podem ser adaptados, pagos só como referência visual (não copiar o código).
+
+**Próximo:**
+1. Decidir a `SiteUpdateBar` (proposta: tirar e virar selo no herói).
+2. Conferir a landing no navegador e ajustar.
+3. App: componentes de domínio no `/ui`, depois `/app/start` e `/app` (ordem no `05-ui-mapa.md`).
