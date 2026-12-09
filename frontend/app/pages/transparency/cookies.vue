@@ -10,8 +10,13 @@ SiteSectionPage(section="transparency" title="Cookies" lead="Nenhum cookie de ra
         li
           CircleCheck
           div
-            strong Planos salvos no navegador
-            span Ficam no armazenamento local (localStorage), assim como o aviso de novidades que você fechou. Nada disso é enviado a servidores, e pode ser apagado em "Meus planos" ou limpando os dados do site.
+            strong Cookies de login
+            span Quem entra numa conta recebe dois cookies necessários: SESSION (mantém você logado por até 30 dias sem uso) e XSRF-TOKEN (protege os formulários). Somem ao sair da conta ou limpando os dados do site.
+        li
+          CircleCheck
+          div
+            strong Preferências no navegador
+            span O aviso de novidades que você fechou fica no armazenamento local (localStorage) e não é enviado a servidores.
         li
           CircleCheck
           div

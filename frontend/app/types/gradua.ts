@@ -29,3 +29,14 @@ export interface PlanOptionsQuery {
   skip?: string[]
   add?: string[]
 }
+
+export interface Me {
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+  hasPassword: boolean
+  loginMethods: string[]
+  roles: string[]
+  authorities: string[]
+}
