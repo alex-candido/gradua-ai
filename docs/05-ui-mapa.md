@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: levas 1 a 4 aprovadas (09/12); quinta leva (admin) em revisão.
+Data: 09/12/2026. Status: levas 1 a 5 aprovadas (09/12); sexta leva (compartilhado, perfil, conteúdo) em revisão.
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -235,10 +235,39 @@ Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subind
 
 - **Estados:** gerando o link (primeira vez); copiado (`Sonner`).
 
+### Admin
+
+Identidade de ferramenta: densa, legível, previsível. Mesma paleta e tipografia, com menos cor (cor só para situação: ativa, falhou, fora do catálogo).
+
+**Layout comum (`AdminShell`):** `Sidebar` do shadcn recolhível com Painel, Usuários, Importações, Catálogo, Calendário e Auditoria (só superuser); no rodapé dela, o usuário com menu (voltar ao site, configurações, sair). No topo do conteúdo, `Breadcrumb` e o título da página. No celular, a sidebar vira `Sheet` aberta por um botão de menu.
+
+**Peças comuns:**
+
+| Componente | Para que serve | Onde aparece |
+|---|---|---|
+| `AdminPageHeader` | título, descrição curta e ação principal da página | todas |
+| `StatCard` | número grande com rótulo e variação | Painel |
+| `AdminDataTable` | `DataTable` com busca, ordenação, paginação e ações por linha (`DropdownMenu`) | Usuários, Importações, Catálogo, Auditoria |
+| `StatusBadge` | situação com cor fixa (ativa, bloqueada, concluída, falhou, fora do catálogo, atual) | tabelas |
+| `ConfirmDialog` | confirmação de ação sensível, dizendo o que acontece | dar/tirar admin, bloquear, importar, apagar período |
+
+**Páginas:**
+
+| Rota | Ação principal | Seções |
+|---|---|---|
+| `/admin` (Painel) | — | `StatCard` × 4 (contas, alunos, admins, cursos); cartão da versão do catálogo com "Importar outra versão"; últimas 5 entradas da auditoria (só superuser) |
+| `/admin/users` | — | `AdminDataTable`: pessoa (nome e e-mail), papéis, situação, e-mail confirmado, último acesso; ações (superuser): dar/tirar admin, bloquear/ativar, sempre com `ConfirmDialog`; filtros por papel e situação |
+| `/admin/imports` | "Importar versão" (abre `Dialog` com o campo da versão e o aviso de que a próxima subida volta para `GRADUA_DATA_VERSION`) | `AdminDataTable`: versão, quando, situação, cursos, cadeiras; linha com falha mostra a mensagem num `Collapsible` |
+| `/admin/catalog` | — | resumo (versão, cursos, cadeiras fora do catálogo); `AdminDataTable` de cursos com universidade, campus e estruturas como `StatusBadge`; filtro "só o que saiu"; link para a página pública do curso |
+| `/admin/calendar` | "Novo período" (abre `Dialog`) | `Select` da universidade; lista de períodos como linha do tempo (o atual destacado); editar datas e apagar pelo menu da linha |
+| `/admin/audit` | — | `AdminDataTable`: quando, quem, ação (com rótulo em português), alvo, detalhes; filtros por ação e pessoa |
+
+- **Estados:** carregando (`Skeleton` da tabela com o número certo de colunas); tabela vazia com texto; sem permissão → volta ao início (middleware).
+- **Celular × computador:** o admin é pensado para computador; no celular funciona com a sidebar em `Sheet` e tabelas com rolagem lateral, sem versão própria.
+
 ## 5. Próximas levas
 
-1. Admin.
-2. `/s/:code`, `/u/:username`, páginas de conteúdo.
+1. `/s/:code`, `/u/:username`, páginas de conteúdo.
 
 ## 6. Decisões para conferir
 
@@ -264,3 +293,9 @@ Quarta leva:
 14. "Entrar com Google" como primeira opção quando ligado.
 15. Cadastro vindo do "Salvar" do rascunho com título e texto próprios ("Salve seu plano").
 16. Configurações ganham a seção Dados (exportar e excluir) na A3; excluir pede para digitar o e-mail.
+
+Quinta leva:
+17. Admin com `Sidebar` do shadcn e cor só para situação.
+18. Toda ação sensível do admin passa por `ConfirmDialog` dizendo o que acontece.
+19. Calendário como linha do tempo de períodos, com o atual destacado.
+20. Admin pensado para computador; no celular, só funcional.
