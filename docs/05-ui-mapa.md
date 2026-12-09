@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: em revisão (primeira leva: método, inventário, catálogo, `/` e `/app`).
+Data: 09/12/2026. Status: levas 1 e 2 aprovadas (09/12); terceira leva (universidade e curso) em revisão.
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -64,6 +64,8 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | `PrerequisiteMap` | o que exige e o que libera | página do curso, folha da cadeira | mapa inteiro; recorte de uma cadeira |
 | `WeekGrid` | a grade de horários | Minha semana, compartilhado | semana, dias úteis; choque de horário; vazia |
 | `SimulationBar` | aviso do modo "E se?" | app | o que está sendo simulado; aplicar, descartar |
+| `TermShortcut` | "Estou no Nº semestre": marca as obrigatórias dos semestres anteriores | criar o plano, editar histórico | escolha do semestre; resumo do que foi marcado |
+| `ScheduleInput` | o horário de uma cadeira | Minha semana | colar código do SIGAA (`24M12`) com prévia; ou dias e horas manuais; sala e professor opcionais; código inválido |
 
 ## 4. Páginas
 
@@ -104,13 +106,51 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 - **Estados:** sem plano → vai para `/app/start`; sem conta → rascunho no navegador, com aviso "Salve para não perder" e `Button` "Salvar"; carregando → `Skeleton` do anel e de três colunas.
 - **Celular × computador:** no celular, a linha do tempo mostra 1,2 semestre (o próximo aparece cortado, convidando a deslizar) e a folha abre por baixo; no computador, 4–5 semestres e a folha abre ao lado.
 
+### `/app/start` (criar o plano)
+
+- **Objetivo:** em poucos minutos, a aluna sai com um plano que é a cara da situação dela.
+- **Ação principal:** "Continuar" em cada passo; no fim, "Ver meu plano".
+- **Formato:** um passo por tela, com `Stepper` no topo (1 de 5…), "Voltar" sempre disponível. Cada passo cabe no celular sem rolar muito. Entrando por "Planejar este curso", os passos 1 e 2 já vêm preenchidos e o stepper começa no 3.
+
+| Passo | Pergunta | Componentes | Notas |
+|---|---|---|---|
+| 1 | Qual a sua universidade? | `Command` de busca + `InstitutionCard` | as mais usadas aparecem antes de digitar |
+| 2 | Qual o seu curso? | busca + `CourseCard` (campus, turno) | filtro por campus quando houver vários |
+| 3 | Qual a sua estrutura curricular? | `Card` por estrutura, a atual marcada como "a mais comum" | pula sozinho se só houver uma; texto curto explicando o que é |
+| 4 | Quando você entrou? | `Select` de período (2025.2…) | mostra "você está no Nº semestre" calculado pelo calendário |
+| 5 | O que você já cursou? | `TermShortcut` + lista por semestre com `ComponentChip` marcável | o atalho marca tudo até o semestre anterior; depois ajusta (ex.: tocar em Cálculo II → "reprovei"); busca de cadeira para achar rápido |
+| — | Gerando seu plano | animação curta montando as colunas | não é espera falsa: é o cálculo de verdade |
+| — | Seu plano está pronto | `ProgressRing`, `GraduationForecast`, prévia da `TermTimeline` | "Ver meu plano" → `/app`; sem conta, "Salvar" → cadastro |
+
+- **Guia do primeiro uso:** na primeira abertura do `/app` depois daqui, três dicas curtas apontando a formatura, uma cadeira ("toque para ajustar") e o "E se?". Pode pular; não volta depois.
+- **Estados:** catálogo carregando (`Skeleton` dos cartões); universidade sem o curso (pedido de inclusão); sem conta, o progresso dos passos fica no navegador e sobrevive a recarregar a página.
+- **Celular × computador:** no celular, tela cheia com o botão "Continuar" fixo embaixo; no computador, cartão central largo e, no passo 5, os semestres lado a lado.
+
+### `/app/week` (Minha semana)
+
+- **Objetivo:** a aluna vê a semana de aulas do semestre atual e nunca é pega por choque de horário.
+- **Ação principal:** sem horários ainda, "Adicionar horários"; com horários, só consultar.
+- **Seções, em ordem:**
+
+| # | Seção | Componentes | Notas |
+|---|---|---|---|
+| 1 | `AppTopBar` | o mesmo do `/app` | |
+| 2 | `WeekHeader` | nome do semestre (2026.2), `Tabs` Semana / Dias úteis, `Button` "Exportar para a agenda" | exportar gera `.ics` com as aulas até o fim do semestre |
+| 3 | `WeekGrid` | blocos por aula com a cor da cadeira (a mesma do `ComponentChip`), sala embaixo | choque de horário: os dois blocos lado a lado com borda de alerta e aviso no topo |
+| 4 | `PendingSchedules` | lista das cadeiras do semestre ainda sem horário, cada uma com "Adicionar" | some quando todas têm horário |
+| — | `ScheduleSheet` | `Sheet` com `ScheduleInput` | abre em "Adicionar" ou ao tocar num bloco (editar, remover) |
+| — | `AppTabBar` | Curso, Semana | só no celular |
+
+- **Colar do SIGAA:** a aluna cola `24M12`; a prévia mostra "segunda e quarta, 8h–10h" antes de salvar. Também aceita colar vários de uma vez (a lista do comprovante de matrícula), casando pelo código da cadeira.
+- **Estados:** matrícula ainda não confirmada → `TaskCard` "Confirme sua matrícula de 2026.2" levando ao `/app`; sem nenhum horário → ilustração + "Adicionar horários" + "Colar do SIGAA"; fora do período letivo → mostra o próximo semestre planejado como prévia, sem horários.
+- **Celular × computador:** no celular, um dia por vez deslizando de lado, com a semana numa faixa de dias no topo (hoje destacado); no computador, a semana inteira em colunas.
+
 ## 5. Próximas levas
 
-1. `/app/start` e `/app/week`.
-2. `/institutions/:slug` e `/institutions/:slug/courses/:course`.
-3. Modais (login, configurações, compartilhar).
-4. Admin.
-5. `/s/:code`, `/u/:username`, páginas de conteúdo.
+1. `/institutions/:slug` e `/institutions/:slug/courses/:course`.
+2. Modais (login, configurações, compartilhar).
+3. Admin.
+4. `/s/:code`, `/u/:username`, páginas de conteúdo.
 
 ## 6. Decisões para conferir
 
@@ -119,3 +159,9 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 3. Na `/`, a ordem: herói com busca → universidades → tutorial → destaques → confiança → chamada final.
 4. No `/app`, a linha do tempo abrindo no semestre atual, com os passados à esquerda.
 5. O `/planner` e os componentes `plan/*` saem; as ideias vão para o app.
+
+Segunda leva:
+6. Criar o plano em 5 passos, um por tela; o passo 3 some quando há uma estrutura só.
+7. Guia do primeiro uso com três dicas, só uma vez.
+8. "Colar do SIGAA" aceitando vários horários de uma vez (comprovante de matrícula).
+9. No celular, a Minha semana mostra um dia por vez, com a faixa da semana no topo.
