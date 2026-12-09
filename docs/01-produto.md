@@ -64,13 +64,14 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 
 ### 6.2 Fluxos do aluno
 
-**0. Sem conta.** Busca o curso, marca o que já cursou, vê o plano. Ao clicar em "Salvar", cria a conta e o rascunho vira o plano dele.
+**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/start`), marca o que já cursou, vê o plano. Ao clicar em "Salvar", cria a conta e o rascunho vira o plano dele.
 
 **1. Primeiro acesso.** Cria a conta → escolhe instituição, curso, estrutura curricular e semestre de ingresso → marca o que já cursou (atalho "estou no Nº semestre", que marca tudo até o anterior, e depois ajusta) → o plano é gerado → ajusta trilha, carga e cadeiras → este é o plano principal.
 
 **2. Ciclo do semestre.**
 - Início: "Em que você se matriculou?" O aluno confirma ou corrige o planejado; se mudou, o plano se recalcula.
 - Fim: "Como foi?" Para cada cadeira: aprovado, reprovado ou trancado; mais as horas de atividades. O plano se recalcula e mostra o que mudou ("a formatura passou de 2030.1 para 2030.2").
+- Grade da semana (decisão do usuário, 09/12): depois de confirmar a matrícula, o aluno põe os horários de cada cadeira (clicando na grade ou colando o código de horário do SIGAA, ex.: `24M12`), com sala e professor opcionais. O app avisa choque de horário e exporta as aulas para a agenda (`.ics`) até o fim do semestre.
 - O Gradua Aí conhece as datas do calendário da instituição e lembra o aluno no início e no fim do semestre (no site primeiro; e-mail depois).
 
 **3. Ajustar a qualquer momento.** Fixar uma cadeira num semestre, adiar ou tirar do plano (optativa que não quer), trocar a trilha, mudar a carga ou o limite de cadeiras por semestre. Tudo fica salvo.
@@ -94,23 +95,34 @@ Sem notas, IRA, reprovações nem e-mail. Exporta em PDF. Mostra "declarado pelo
 
 **9. Importar o histórico (depois).** O aluno envia o histórico do SIGAA (PDF com código de autenticação); o Gradua Aí preenche o que foi cursado e confere a autenticidade.
 
-### 6.3 Rotas (decisão do usuário, 09/12)
+### 6.3 Áreas e rotas (decisão do usuário, 09/12, revista no mesmo dia)
 
-Rotas em inglês, textos em português. Tudo do aluno gira em torno do plano: o que era página separada vira aba do plano ou modal.
+Três áreas, cada uma com um papel e uma identidade visual:
+
+| Área | Para quem | Papel | Visual |
+|---|---|---|---|
+| **Landing** | quem ainda não conhece | apresentar, ensinar (tutorial) e mostrar o catálogo; ser achada no Google | site |
+| **App** (`/app`) | o aluno | criar e acompanhar o plano | app: poucas telas, cartões, folhas por baixo, sem menu lateral |
+| **Admin** (`/admin`) | a equipe | operar o sistema | ferramenta: menu lateral e tabelas |
+
+**Regra:** o catálogo é para ver (landing, público); o plano é para fazer (só no app). Não há planejador na landing: o `/planner` do Integra deixa de existir.
+
+**Ponto de partida:** sempre `/app/start`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/start?course=...`, pulando a escolha do curso). O app abre sem conta: o rascunho fica no navegador e "Salvar" pede o cadastro.
+
+Rotas em inglês, textos em português.
 
 | Rota | Acesso | Página |
 |---|---|---|
-| `/` | público | início e busca do curso |
-| `/institutions` | público | lista de instituições |
-| `/institutions/:slug` | público | a instituição: campi e cursos |
-| `/courses/:course` | público | o curso: estruturas (`?curriculum=`), cadeiras e mapa de pré-requisitos (aba) |
-| `/planner` | público | planejar sem conta; "Salvar" abre o cadastro |
+| `/` | público | universidades catalogadas (como o Coursicle) e tutorial |
+| `/institutions/:slug` | público | a universidade: campi e cursos |
+| `/institutions/:slug/courses/:course` | público | o curso: estrutura (`?curriculum=`), cadeiras, mapa de pré-requisitos; "Planejar este curso" |
 | `/s/:code` | público | plano compartilhado, só leitura |
 | `/u/:username` | público | perfil acadêmico, só leitura |
-| `/institutional/*` | público | sobre, como funciona, contato |
+| `/institutional/*` | público | sobre, como funciona, novidades, contato |
 | `/transparency/*` | público | dados, privacidade, termos, cookies |
-| `/plans` | aluno | meus planos (principal e cenários); sem plano, começa o primeiro acesso |
-| `/plans/:id` | aluno | o plano, com abas: semestres, semestre atual, histórico, compartilhar |
+| `/app` | aluno (sem conta: rascunho) | **Meu curso:** progresso e formatura no topo, pendência do momento, linha do tempo dos semestres (passados = histórico, atual, futuros = plano); tocar numa cadeira abre as ações; "E se?" liga o modo simulação na mesma tela |
+| `/app/week` | aluno | **Minha semana:** grade de horários do semestre atual |
+| `/app/start` | aluno (sem conta: rascunho) | criar o plano (primeiro acesso) |
 | `/admin` | admin | painel com números agregados |
 | `/admin/users` | admin | contas (sem acesso aos planos) |
 | `/admin/imports` | admin | versões do catálogo |
@@ -118,9 +130,9 @@ Rotas em inglês, textos em português. Tudo do aluno gira em torno do plano: o 
 | `/admin/calendar` | admin | períodos letivos |
 | `/admin/audit` | superuser | auditoria |
 
-Modais: login (`?auth=login|signup|forgot|reset&token=`), em qualquer página; configurações (perfil público, conta, aparência, notificações, segurança; Sistema só para superuser).
+Modais: login (`?auth=login|signup|forgot|reset|confirm`), em qualquer página; configurações (conta, segurança; depois perfil público, notificações); compartilhar (no app).
 
-Regras: página privada sem login abre o modal de login e volta para ela; papel sem acesso recebe 403; `/s/` e `/u/` com `noindex`; link desativado ou perfil desligado mostram "não encontrado".
+Regras: página privada sem login abre o modal de login e volta para ela; papel sem acesso volta para o início; `/s/` e `/u/` com `noindex`; link desativado ou perfil desligado mostram "não encontrado".
 
 ## 7. Abordagens consideradas (ordem de construção)
 
@@ -139,7 +151,7 @@ Escolhido pelo usuário: **caminho 1**, porque tudo depende da conta e o ciclo d
 | A1. Esqueleto e catálogo | projeto novo, catálogo importado, páginas públicas e `/planner` (o que o Integra faz hoje) | — |
 | A2. Conta e acesso | cadastro, login (senha e Google), e-mails, papéis, admin, auditoria | A1 |
 | A3. Plano salvo | primeiro acesso, plano principal guardado e ajustes, fluxos 0, 1, 3 e 6 | A2 |
-| B. Ciclo do semestre | fluxo 2, estados do semestre, lembretes no site | A3 |
+| B. Ciclo do semestre | fluxo 2, estados do semestre, grade da semana, lembretes no site | A3 |
 | C. E se? | fluxos 4 e 5, cenários salvos | A |
 | D. Compartilhar e perfil | fluxos 7 e 8 | A (melhor com B) |
 | E. Importar o histórico | fluxo 9, selo "conferido" | A |
