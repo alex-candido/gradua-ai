@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,6 +16,7 @@ import br.com.graduaai.controller.support.ApiPaths;
 import br.com.graduaai.dto.ChangePasswordRequest;
 import br.com.graduaai.dto.MeResponse;
 import br.com.graduaai.dto.UpdateProfileRequest;
+import br.com.graduaai.service.AccountEmailService;
 import br.com.graduaai.service.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,9 +27,18 @@ import jakarta.validation.Valid;
 public class MeController {
 
 	private final AccountService accountService;
+	private final AccountEmailService accountEmailService;
 
-	public MeController(AccountService accountService) {
+	public MeController(AccountService accountService, AccountEmailService accountEmailService) {
 		this.accountService = accountService;
+		this.accountEmailService = accountEmailService;
+	}
+
+	@Operation(summary = "Reenvia o e-mail de confirmação")
+	@PostMapping("/email/resend")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void resendConfirmation(@AuthenticationPrincipal AuthenticatedUser me) {
+		accountEmailService.sendConfirmation(me.getUserId());
 	}
 
 	@Operation(summary = "Usuário logado, com roles, authorities e formas de login")
@@ -36,7 +47,7 @@ public class MeController {
 		return accountService.getMe(me.getUserId());
 	}
 
-	@Operation(summary = "Atualiza nome e telefone (campos nulos não mudam)")
+	@Operation(summary = "Atualiza o nome")
 	@PatchMapping
 	public MeResponse updateProfile(@AuthenticationPrincipal AuthenticatedUser me,
 			@Valid @RequestBody UpdateProfileRequest body) {

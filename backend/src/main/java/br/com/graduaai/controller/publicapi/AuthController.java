@@ -19,6 +19,10 @@ import br.com.graduaai.controller.support.ApiPaths;
 import br.com.graduaai.dto.LoginRequest;
 import br.com.graduaai.dto.MeResponse;
 import br.com.graduaai.dto.RegisterRequest;
+import br.com.graduaai.dto.ForgotPasswordRequest;
+import br.com.graduaai.dto.ResetPasswordRequest;
+import br.com.graduaai.dto.TokenRequest;
+import br.com.graduaai.service.AccountEmailService;
 import br.com.graduaai.service.AccountService;
 import br.com.graduaai.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,14 +37,16 @@ public class AuthController {
 
 	private final AuthService authService;
 	private final AccountService accountService;
+	private final AccountEmailService accountEmailService;
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextRepository securityContextRepository;
 	private final SessionAuthenticationStrategy sessionStrategy = new ChangeSessionIdAuthenticationStrategy();
 
-	public AuthController(AuthService authService, AccountService accountService,
+	public AuthController(AuthService authService, AccountService accountService, AccountEmailService accountEmailService,
 			AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
 		this.authService = authService;
 		this.accountService = accountService;
+		this.accountEmailService = accountEmailService;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 	}
@@ -50,6 +56,7 @@ public class AuthController {
 	public MeResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
 			HttpServletResponse response) {
 		var user = authService.register(body);
+		accountEmailService.sendConfirmation(user.getId());
 		authenticate(user.getEmail(), body.password(), request, response);
 		return accountService.getMe(user.getId());
 	}
@@ -61,6 +68,27 @@ public class AuthController {
 		var authentication = authenticate(body.email(), body.password(), request, response);
 		return accountService.getMe(((AuthenticatedUser) authentication.getPrincipal()).getUserId());
 	}
+	@Operation(summary = "Envia o link para criar uma nova senha (responde igual se o e-mail não existir)")
+	@PostMapping("/password/forgot")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body) {
+		accountEmailService.sendPasswordReset(body.email());
+	}
+
+	@Operation(summary = "Cria a nova senha com o token do e-mail e encerra as sessões abertas")
+	@PostMapping("/password/reset")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
+		accountEmailService.resetPassword(body.token(), body.newPassword());
+	}
+
+	@Operation(summary = "Confirma o e-mail com o token do e-mail")
+	@PostMapping("/email/confirm")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void confirmEmail(@Valid @RequestBody TokenRequest body) {
+		accountEmailService.confirmEmail(body.token());
+	}
+
 	private Authentication authenticate(String email, String password, HttpServletRequest request,
 			HttpServletResponse response) {
 		var authentication = authenticationManager.authenticate(

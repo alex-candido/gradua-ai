@@ -13,7 +13,19 @@ import jakarta.validation.constraints.NotNull;
 public record GraduaProperties(
 		@NotNull @Valid Data data,
 		@NotBlank(message = "defina a variável de ambiente GRADUA_FRONTEND_URL (endereço do site)") String frontendUrl,
-		@Valid Superuser superuser) {
+		@Valid Superuser superuser,
+		@Valid Mail mail) {
+	public record Mail(String resendApiKey, String from) {
+		@AssertTrue(message = "defina GRADUA_RESEND_API_KEY e GRADUA_MAIL_FROM juntas")
+		public boolean isComplete() {
+			return Superuser.isBlank(resendApiKey) == Superuser.isBlank(from);
+		}
+
+		public boolean isEnabled() {
+			return !Superuser.isBlank(resendApiKey);
+		}
+	}
+
 	public record Superuser(String email, String password) {
 		@AssertTrue(message = "defina GRADUA_SUPERUSER_EMAIL e GRADUA_SUPERUSER_PASSWORD juntas (senha com 8 caracteres ou mais)")
 		public boolean isComplete() {
@@ -24,7 +36,7 @@ public record GraduaProperties(
 			return !isBlank(email);
 		}
 
-		private static boolean isBlank(String value) {
+		static boolean isBlank(String value) {
 			return value == null || value.isBlank();
 		}
 	}
