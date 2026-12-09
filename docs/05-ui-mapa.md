@@ -1,0 +1,121 @@
+# Gradua Aí: mapa de seções e componentes
+
+Data: 09/12/2026. Status: em revisão (primeira leva: método, inventário, catálogo, `/` e `/app`).
+Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
+
+## 1. Método
+
+Nada de tela desenhada solta. Cada tela é montada de peças definidas antes, em quatro camadas:
+
+| Camada | O que é | Onde fica |
+|---|---|---|
+| **1. Base** | componentes do shadcn-vue com as nossas cores | `components/ui/` (HTML) |
+| **2. Domínio** | peças do Gradua Aí, reaproveitadas em várias telas | `components/<área>/` (Pug) |
+| **3. Seções** | blocos de página com um objetivo só | `components/<área>/sections/` |
+| **4. Páginas** | composição de seções | `pages/` |
+
+**Regras:**
+- Uma **ação principal** por tela; as outras ficam visualmente abaixo dela.
+- Componente de domínio só existe se aparece em **duas ou mais telas**, ou se tem estados próprios que valem isolar.
+- Toda seção com dados tem os estados: **carregando** (skeleton com o formato final), **vazio** (texto + ação), **erro** (texto + tentar de novo).
+- A **mesma coisa tem a mesma cara** em todo lugar: a cadeira, o semestre e o progresso não mudam de forma de uma tela para outra.
+- **Celular primeiro**; no computador a tela ganha largura, não outra estrutura.
+- Lógica nos composables; o template só liga (padrão já combinado).
+
+**Para cada página:** objetivo (uma frase), ação principal, seções em ordem, componentes de cada seção, estados, diferença celular × computador.
+
+## 2. Inventário do que existe
+
+| Hoje | Destino |
+|---|---|
+| `site/Header`, `site/Footer`, `site/Logo`, `site/Container` | refazer como layout da landing (`LandingHeader`, `LandingFooter`); `Logo` fica |
+| `site/UpdateBar`, `site/Breadcrumb`, `site/SectionPage`, `site/Section`, `site/Team` | ficam nas páginas de conteúdo, refeitos com a base |
+| `home/Hero`, `home/HowItWorks`, `home/CourseFinder` | viram seções da nova `/` (herói, tutorial, busca) |
+| `home/InstitutionCard`, `InstitutionResults`, `InstitutionSearch` | viram `InstitutionCard` + seção `InstitutionGrid` |
+| `institutions/CourseCard`, `CourseResults`, `CourseSearch`, `Header` | viram `CourseCard` + seções da página da universidade |
+| `curricula/TermSection`, `TermShortcut`, `ProgressPanel`, `CourseFacts`, `ActivitySection`, `MobileBar` | a ideia vai para o app (`TermColumn`, atalho "estou no Nº semestre", `ProgressRing`); a página do curso fica só de leitura |
+| `curricula/PrerequisiteMap` | fica (página do curso e folha da cadeira), refeito |
+| `plan/*` (`Summary`, `Tabs`, `TermCard`, `Options`, `Adjustments`, `WhatIf`, `Actions`, `Completed`) | saem com o `/planner`; as ideias viram peças do app (linha do tempo, folha da cadeira, modo simulação) |
+| `common/ProgressLine`, `common/Steps` | substituídos por `Progress` e `Stepper` da base |
+| `auth/Modal`, `auth/EmailBanner`, `settings/Modal` | refeitos com `Dialog`, `Tabs`, `Form`, `Alert` da base |
+| páginas do admin | refeitas com `Sidebar`, `DataTable`, `Card` da base |
+
+## 3. Catálogo
+
+### Camada 1: base (shadcn-vue)
+
+`Button`, `Input`, `Label`, `Form`, `Select`, `Combobox`, `Checkbox`, `Switch`, `Dialog`, `Sheet` (folha por baixo/ao lado), `Drawer`, `Tabs`, `Card`, `Badge`, `Avatar`, `DropdownMenu`, `Tooltip`, `Popover`, `Progress`, `Skeleton`, `Alert`, `Sonner` (avisos rápidos), `Separator`, `ScrollArea`, `Carousel` (linha do tempo), `Table`/`DataTable`, `Sidebar` (admin), `Stepper` (criar o plano), `Command` (busca).
+
+Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, `--accent` = laranja, `--success` = verde, `--muted`, `--border`…). Fontes: Space Grotesk nos títulos, Inter no texto.
+
+### Camada 2: domínio
+
+| Componente | Para que serve | Onde aparece | Variações / estados |
+|---|---|---|---|
+| `InstitutionCard` | uma universidade no catálogo | `/`, busca | com logo/sigla, nº de cursos, cidade; carregando |
+| `CourseCard` | um curso | universidade, busca, criar o plano | grau, turno, campus; selecionado |
+| `ComponentChip` | **a cadeira**, sempre igual | linha do tempo, folha, página do curso, semana, criar o plano | feita, em curso, planejada, disponível, bloqueada (pré-requisito), fixada, reprovada; com a cor da cadeira; compacto ou completo |
+| `TermColumn` | **um semestre** com suas cadeiras | linha do tempo, página do curso, compartilhado | passado (verde), atual ("agora"), futuro; carga e nº de cadeiras; acima do limite |
+| `ProgressRing` | % concluído | topo do app, compartilhado, perfil | tamanho grande e pequeno; toque abre detalhes |
+| `GraduationForecast` | formatura prevista | topo do app, modo simulação, compartilhado | normal; comparando ("2030.1 → 2030.2", melhor/pior) |
+| `RequirementGroups` | quanto falta por grupo (obrigatórias, optativas, atividades) | detalhes do progresso, página do curso | barras por grupo |
+| `TaskCard` | a pendência do momento | topo do app | confirmar matrícula, "Como foi?", e-mail não confirmado; com ação |
+| `ComponentSheet` | ações e detalhes de uma cadeira | app, página do curso (só leitura) | ações (fixar, adiar, tirar), pré-requisitos, libera, resultado |
+| `PrerequisiteMap` | o que exige e o que libera | página do curso, folha da cadeira | mapa inteiro; recorte de uma cadeira |
+| `WeekGrid` | a grade de horários | Minha semana, compartilhado | semana, dias úteis; choque de horário; vazia |
+| `SimulationBar` | aviso do modo "E se?" | app | o que está sendo simulado; aplicar, descartar |
+
+## 4. Páginas
+
+### `/` (primeira página)
+
+- **Objetivo:** quem chega entende em segundos o que o Gradua Aí faz e acha a sua universidade.
+- **Ação principal:** "Começar meu plano" (vai para `/app/start`).
+- **Seções, em ordem:**
+
+| # | Seção | Componentes | Notas |
+|---|---|---|---|
+| 1 | `LandingHero` | título, subtítulo, `Button` "Começar meu plano", `Command` de busca ("sua universidade ou curso") | a busca leva direto à universidade ou ao curso |
+| 2 | `InstitutionGrid` | `InstitutionCard` × N, filtro por estado | como no Coursicle; "Sua universidade não está aqui?" com pedido |
+| 3 | `Tutorial` | 3 passos com o app de verdade em movimento: escolher o curso → marcar o que cursou → ver a formatura | peça de maior cuidado da landing; usa `ComponentChip`, `TermColumn`, `GraduationForecast` com dados de exemplo |
+| 4 | `FeatureHighlights` | `Card` × 3–4: plano até a formatura, ciclo do semestre, minha semana, E se? | cada um com uma imagem real da tela |
+| 5 | `TrustBand` | fonte dos dados, versão do catálogo, "gratuito e aberto" | liga para `/transparency/data` |
+| 6 | `FinalCta` | `Button` "Começar meu plano" | repete a ação principal |
+
+- **Estados:** catálogo carregando (`Skeleton` dos cartões); busca sem resultado (sugere pedir a universidade).
+- **Celular × computador:** no celular, cartões em 2 colunas e tutorial em passos empilhados; no computador, 4 colunas e tutorial lado a lado.
+
+### `/app` (Meu curso)
+
+- **Objetivo:** a aluna sabe onde está no curso e o que fazer agora.
+- **Ação principal:** a do `TaskCard` (quando houver); sem pendência, tocar numa cadeira para ajustar.
+- **Seções, em ordem:**
+
+| # | Seção | Componentes | Notas |
+|---|---|---|---|
+| 1 | `AppTopBar` | `Logo`, nome do curso, `Avatar` com `DropdownMenu` (configurações, sair) | sem menu lateral |
+| 2 | `CourseStatus` | `ProgressRing`, `GraduationForecast` | tocar abre `Sheet` com `RequirementGroups` |
+| 3 | `TaskCard` | `Card` + `Button` | some quando não há pendência |
+| 4 | `TermTimeline` | `Carousel` de `TermColumn` com `ComponentChip` | abre no semestre atual; passados em verde à esquerda |
+| 5 | `PlanActions` | `Button` "E se?", `Button` "Compartilhar" | "E se?" liga `SimulationBar` e muda a cor da tela |
+| — | `ComponentSheet` | `Sheet` | abre ao tocar numa cadeira |
+| — | `AppTabBar` | Curso, Semana | só no celular, embaixo |
+
+- **Estados:** sem plano → vai para `/app/start`; sem conta → rascunho no navegador, com aviso "Salve para não perder" e `Button` "Salvar"; carregando → `Skeleton` do anel e de três colunas.
+- **Celular × computador:** no celular, a linha do tempo mostra 1,2 semestre (o próximo aparece cortado, convidando a deslizar) e a folha abre por baixo; no computador, 4–5 semestres e a folha abre ao lado.
+
+## 5. Próximas levas
+
+1. `/app/start` e `/app/week`.
+2. `/institutions/:slug` e `/institutions/:slug/courses/:course`.
+3. Modais (login, configurações, compartilhar).
+4. Admin.
+5. `/s/:code`, `/u/:username`, páginas de conteúdo.
+
+## 6. Decisões para conferir
+
+1. As quatro camadas e as regras da seção 1 (principalmente: componente de domínio só com uso em duas ou mais telas).
+2. `ComponentChip` e `TermColumn` como as peças centrais, iguais em todo o produto.
+3. Na `/`, a ordem: herói com busca → universidades → tutorial → destaques → confiança → chamada final.
+4. No `/app`, a linha do tempo abrindo no semestre atual, com os passados à esquerda.
+5. O `/planner` e os componentes `plan/*` saem; as ideias vão para o app.
