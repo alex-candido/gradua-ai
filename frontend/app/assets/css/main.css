@@ -1,18 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@theme {
+@import "./theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+  --font-heading: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+  --font-display: var(--font-heading);
 
-  --color-canvas: #f6f8f8;
-  --color-ink: #12262b;
-  --color-muted: #5b6e73;
-  --color-line: #d8e1e3;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
-  --color-brand: #0f4c5c;
-  --color-brand-soft: #e3eef0;
-  --color-accent: #f28c28;
-  --color-accent-soft: #fdecd9;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* cores próprias do domínio (situação da cadeira, destaque) */
+  --color-canvas: var(--background);
+  --color-ink: var(--foreground);
+  --color-line: var(--border);
+  --color-brand: var(--primary);
+  --color-brand-soft: var(--secondary);
+  --color-highlight: #f28c28;
+  --color-highlight-soft: #fdecd9;
   --color-success: #2a9d8f;
   --color-success-soft: #dcf1ee;
   --color-blocked: #9aa7ab;
@@ -20,31 +67,31 @@
 }
 
 @layer base {
-  body { @apply bg-canvas font-sans text-ink antialiased; }
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
 }
 
+/* utilitários das telas antigas; saem quando as telas forem refeitas com a base */
 @utility card { @apply rounded-xl border border-line bg-white p-5; }
 @utility badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium; }
 @utility btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition; }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand/90; }
 @utility btn-secondary { @apply btn border border-line bg-white text-ink hover:border-brand; }
-
 @utility chip {
-  @apply cursor-pointer rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-muted transition hover:border-brand hover:text-ink;
+  @apply cursor-pointer rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition hover:border-brand hover:text-ink;
   &:has(:checked) { @apply border-brand bg-brand text-white; }
   &:has(:focus-visible) { @apply ring-2 ring-brand/30; }
 }
-
 @utility field {
   @apply rounded-lg border border-line bg-white px-3 text-sm outline-none;
   &:focus { @apply border-brand ring-2 ring-brand/20; }
 }
 
-/* "Salvar como PDF" do plano: a impressão mostra só o plano */
-@media print {
-  .gradua-site-header, .gradua-site-footer, .gradua-site-breadcrumb, .gradua-common-steps,
-  .gradua-plan-actions, .gradua-plan-options, .gradua-plan-what-if, .gradua-plan-adjustments,
-  .gradua-plan-tabs [role="tablist"], .gradua-curricula-mobile-bar { display: none !important; }
-  .gradua-plan-term-card { break-inside: avoid; }
-  body { background: white; }
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }

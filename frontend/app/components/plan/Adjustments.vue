@@ -50,12 +50,12 @@ function describe(a: Adjustment) {
 <style>
 .gradua-plan-adjustments {
   @apply -mt-2 flex flex-wrap items-center gap-2 text-sm;
-  .adjustments-title { @apply text-xs font-medium text-muted; }
+  .adjustments-title { @apply text-xs font-medium text-muted-foreground; }
   .adjustments-chip { @apply chip gap-1.5 text-xs; }
   .adjustments-chip strong { @apply font-semibold; }
-  .adjustments-chip.is-ignored { @apply text-muted line-through decoration-muted/50; }
+  .adjustments-chip.is-ignored { @apply text-muted-foreground line-through decoration-muted-foreground/50; }
   .adjustments-kind { @apply font-bold text-brand; }
-  .adjustments-undo { @apply text-muted no-underline hover:text-ink; }
-  .adjustments-undo-all { @apply text-xs font-medium text-muted hover:text-brand hover:underline; }
+  .adjustments-undo { @apply text-muted-foreground no-underline hover:text-ink; }
+  .adjustments-undo-all { @apply text-xs font-medium text-muted-foreground hover:text-brand hover:underline; }
 }
 </style>

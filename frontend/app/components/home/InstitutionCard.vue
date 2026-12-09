@@ -28,7 +28,7 @@ NuxtLink.gradua-home-institution-card(:to="`/institutions/${item.slug}`")
   .institution-card-acronym { @apply font-display text-2xl font-bold text-brand; }
   .institution-card-category { @apply bg-brand-soft text-brand; }
   .institution-card-name { @apply line-clamp-2 text-sm font-medium; }
-  .institution-card-meta { @apply flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted; }
+  .institution-card-meta { @apply flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground; }
   .institution-card-place { @apply inline-flex items-center gap-1; }
   .institution-card-courses { @apply mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold; }
 }

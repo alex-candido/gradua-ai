@@ -13,10 +13,14 @@ const tailwindReference: Plugin = {
 }
 
 export default defineNuxtConfig({
+  modules: ['shadcn-nuxt'],
+  shadcn: { prefix: '', componentDir: '@/components/ui' },
+  runtimeConfig: { public: { uiCatalog: process.env.GRADUA_UI_CATALOG === 'true' || process.env.NUXT_PUBLIC_UI_CATALOG === 'true' } },
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
   imports: { dirs: ['composables/api'] },
+  components: [{ path: '~/components', ignore: ['ui/**'] }],
   build: { transpile: ['@lucide/vue'] },
   typescript: { tsConfig: { vueCompilerOptions: { plugins: ['@vue/language-plugin-pug'] } } },
   vite: { plugins: [tailwindReference, tailwindcss()] },

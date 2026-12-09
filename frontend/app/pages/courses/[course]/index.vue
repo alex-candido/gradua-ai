@@ -79,7 +79,7 @@ const planTo = computed(() => ({ path: '/planner', query: { course: slug, ...rou
   .curriculum-top-inner { @apply space-y-5 py-6; }
   .curriculum-body { @apply grid items-start gap-6 py-8 pb-28 lg:grid-cols-[1fr_20rem] lg:pb-8; }
   .curriculum-matrix { @apply space-y-3; }
-  .curriculum-hint { @apply text-sm text-muted; }
+  .curriculum-hint { @apply text-sm text-muted-foreground; }
   .curriculum-map-link { @apply ml-2 font-semibold text-brand hover:underline; }
   .curriculum-side { @apply lg:sticky lg:top-6; }
 }

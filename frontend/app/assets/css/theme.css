@@ -1,0 +1,39 @@
+/*
+  Tema do Gradua Aí: só as variáveis de cor, raio e fonte.
+  Compatível com o tweakcn (tweakcn.com): exportar o tema e colar o :root aqui.
+*/
+:root {
+  --radius: 0.625rem;
+  --background: #f6f8f8;
+  --foreground: #12262b;
+  --card: #ffffff;
+  --card-foreground: #12262b;
+  --popover: #ffffff;
+  --popover-foreground: #12262b;
+  --primary: #0f4c5c;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eef0;
+  --secondary-foreground: #0f4c5c;
+  --muted: #eef1f2;
+  --muted-foreground: #5b6e73;
+  --accent: #eef3f4;
+  --accent-foreground: #12262b;
+  --destructive: #c8372d;
+  --border: #d8e1e3;
+  --input: #d8e1e3;
+  --ring: #0f4c5c;
+  --chart-1: #0f4c5c;
+  --chart-2: #f28c28;
+  --chart-3: #2a9d8f;
+  --chart-4: #5b6e73;
+  --chart-5: #9aa7ab;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #12262b;
+  --sidebar-primary: #0f4c5c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3eef0;
+  --sidebar-accent-foreground: #0f4c5c;
+  --sidebar-border: #d8e1e3;
+  --sidebar-ring: #0f4c5c;
+}
+

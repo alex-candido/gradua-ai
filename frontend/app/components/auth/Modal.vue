@@ -51,14 +51,14 @@ const { view, form, busy, error, notice, google, open, close, submit } = useAuth
   .auth-modal-card { @apply w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-xl; }
   .auth-modal-head { @apply flex items-center justify-between; }
   .auth-modal-title { @apply font-display text-xl font-bold text-ink; }
-  .auth-modal-close { @apply rounded-lg p-1 text-muted hover:bg-canvas hover:text-ink; }
+  .auth-modal-close { @apply rounded-lg p-1 text-muted-foreground hover:bg-canvas hover:text-ink; }
   .auth-modal-form { @apply space-y-3; }
   .auth-modal-label { @apply flex flex-col gap-1 text-sm font-medium text-ink; }
   .auth-modal-input { @apply h-10 w-full; }
-  .auth-modal-hint { @apply text-xs font-normal text-muted; }
-  .auth-modal-text { @apply text-sm text-muted; }
+  .auth-modal-hint { @apply text-xs font-normal text-muted-foreground; }
+  .auth-modal-text { @apply text-sm text-muted-foreground; }
   .auth-modal-notice { @apply rounded-lg bg-success-soft px-3 py-2 text-sm text-ink; }
-  .auth-modal-error { @apply rounded-lg bg-accent-soft px-3 py-2 text-sm text-ink; }
+  .auth-modal-error { @apply rounded-lg bg-highlight-soft px-3 py-2 text-sm text-ink; }
   .auth-modal-links { @apply flex justify-between text-sm; }
   .auth-modal-link { @apply font-medium text-brand hover:underline; }
 }

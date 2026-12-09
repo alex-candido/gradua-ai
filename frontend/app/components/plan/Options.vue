@@ -32,7 +32,7 @@ form.gradua-plan-options(@submit.prevent)
 .gradua-plan-options {
   @apply flex flex-wrap items-end gap-3;
   .options-field { @apply flex flex-col gap-1; }
-  .options-label { @apply text-xs font-medium text-muted; }
+  .options-label { @apply text-xs font-medium text-muted-foreground; }
   .options-select { @apply field h-10 min-w-44; }
 }
 </style>

@@ -30,7 +30,7 @@ const { data: courses } = await useAsyncData('course-finder', () => $fetch<Cours
   .course-finder-list { @apply divide-y divide-line rounded-lg border border-line bg-white; }
   .course-finder-link { @apply flex flex-col px-4 py-3 hover:bg-brand/5 sm:flex-row sm:items-baseline sm:justify-between; }
   .course-finder-name { @apply font-medium text-ink; }
-  .course-finder-place { @apply text-sm text-muted; }
-  .course-finder-more { @apply text-sm text-muted; a { @apply text-brand underline; } }
+  .course-finder-place { @apply text-sm text-muted-foreground; }
+  .course-finder-more { @apply text-sm text-muted-foreground; a { @apply text-brand underline; } }
 }
 </style>

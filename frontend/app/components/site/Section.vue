@@ -14,7 +14,7 @@ section.gradua-site-section
 .gradua-site-section {
   @apply py-12;
   .section-title { @apply font-display text-xl font-bold; }
-  .section-subtitle { @apply mt-1 text-muted; }
+  .section-subtitle { @apply mt-1 text-muted-foreground; }
   .section-title + :not(.section-subtitle), .section-subtitle + * { @apply mt-6; }
 }
 </style>

@@ -89,10 +89,10 @@ section.gradua-plan-what-if(v-if="plan.graduation && first")
   .what-if-options { @apply space-y-2 text-sm; }
   .what-if-option { @apply flex flex-wrap items-center gap-2; }
   .what-if-select { @apply field h-8 max-w-full text-sm; }
-  .what-if-loading { @apply text-sm text-muted; }
+  .what-if-loading { @apply text-sm text-muted-foreground; }
   .what-if-table { @apply w-full text-left text-sm; }
   .what-if-table th, .what-if-table td { @apply border-t border-line py-2 pr-3 align-top; }
-  .what-if-table thead th { @apply border-t-0 text-xs font-semibold text-muted; }
+  .what-if-table thead th { @apply border-t-0 text-xs font-semibold text-muted-foreground; }
   .what-if-diff { @apply font-semibold text-blocked; }
   .what-if-same { @apply text-success; }
   .what-if-apply { @apply btn-secondary h-9 px-4 text-sm; }

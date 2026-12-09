@@ -13,6 +13,6 @@ section.gradua-home-hero
   .hero-inner { @apply py-10 sm:py-12; }
   .hero-kicker { @apply text-sm font-semibold uppercase tracking-wider text-brand; }
   .hero-title { @apply mt-2 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl; }
-  .hero-text { @apply mt-3 max-w-xl text-muted; }
+  .hero-text { @apply mt-3 max-w-xl text-muted-foreground; }
 }
 </style>

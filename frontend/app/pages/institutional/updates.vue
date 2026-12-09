@@ -21,16 +21,16 @@ SiteSectionPage(section="institutional" title="Novidades" lead="O que mudou no G
   .updates-list { @apply relative space-y-6 border-l-2 border-line pl-6; }
   .updates-item { @apply relative; }
   .updates-item::before { content: ''; @apply absolute -left-[1.95rem] top-1.5 size-3 rounded-full bg-brand ring-4 ring-canvas; }
-  .updates-date { @apply text-xs font-semibold uppercase tracking-wide text-muted; }
+  .updates-date { @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground; }
   .updates-card { @apply card mt-2 space-y-1.5 p-5; }
   .updates-kind {
     @apply badge;
     &.is-data { @apply bg-success-soft text-success; }
     &.is-tool { @apply bg-brand-soft text-brand; }
-    &.is-improvement { @apply bg-accent-soft text-ink; }
+    &.is-improvement { @apply bg-highlight-soft text-ink; }
   }
   .updates-title { @apply pt-1 font-display text-lg font-bold; }
-  .updates-text { @apply text-sm leading-relaxed text-muted; }
+  .updates-text { @apply text-sm leading-relaxed text-muted-foreground; }
   .updates-link { @apply inline-block pt-1 text-sm font-semibold text-brand hover:underline; }
 }
 </style>

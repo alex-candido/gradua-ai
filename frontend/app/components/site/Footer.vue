@@ -15,7 +15,7 @@ footer.gradua-site-footer
 
 <style>
 .gradua-site-footer {
-  @apply border-t border-line bg-white py-10 text-sm text-muted;
+  @apply border-t border-line bg-white py-10 text-sm text-muted-foreground;
   .site-footer-grid { @apply grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]; }
   .site-footer-text { @apply mt-2 max-w-xs; }
   .site-footer-title { @apply mb-2 font-semibold text-ink; }

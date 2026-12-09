@@ -23,6 +23,6 @@ ol.gradua-home-how-it-works
   .how-it-works-step { @apply card; }
   .how-it-works-icon { @apply flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand; }
   .how-it-works-title { @apply mt-4 font-semibold; }
-  .how-it-works-text { @apply mt-1 text-sm text-muted; }
+  .how-it-works-text { @apply mt-1 text-sm text-muted-foreground; }
 }
 </style>

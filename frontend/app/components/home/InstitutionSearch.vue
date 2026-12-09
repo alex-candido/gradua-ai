@@ -44,8 +44,8 @@ form.gradua-home-institution-search(role="search" @submit.prevent)
 .gradua-home-institution-search {
   @apply space-y-4;
   .institution-search-field { @apply relative flex gap-2; }
-  .institution-search-icon { @apply pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted; }
-  .institution-search-input { @apply field h-12 w-full pr-4 pl-11 text-base placeholder:text-muted/70; }
+  .institution-search-icon { @apply pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground; }
+  .institution-search-input { @apply field h-12 w-full pr-4 pl-11 text-base placeholder:text-muted-foreground/70; }
   .institution-search-filters { @apply flex flex-wrap items-center justify-between gap-3; }
   .institution-search-categories { @apply flex flex-wrap gap-2; }
   .institution-search-uf select { @apply field h-9; }

@@ -36,7 +36,7 @@ header.gradua-site-header
   @apply border-b border-line bg-white;
   .site-header-bar { @apply flex h-16 items-center justify-between; }
   .site-header-nav { @apply flex items-center gap-1 text-sm font-medium; }
-  .site-header-link { @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-muted hover:bg-canvas hover:text-ink; }
+  .site-header-link { @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-muted-foreground hover:bg-canvas hover:text-ink; }
   .site-header-icon { @apply h-4 w-4; }
   .site-header-account { @apply relative; }
   .site-header-menu { @apply absolute right-0 z-40 mt-1 flex w-44 flex-col rounded-lg border border-line bg-white py-1 shadow-lg; }

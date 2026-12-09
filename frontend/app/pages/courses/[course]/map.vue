@@ -34,7 +34,7 @@ const editTo = computed(() => ({ path: `/courses/${slug}`, query: route.query })
   .prerequisite-map-top { @apply border-b border-line bg-white; }
   .prerequisite-map-top-inner { @apply space-y-2 py-6; }
   .prerequisite-map-title { @apply text-2xl font-bold; }
-  .prerequisite-map-lead { @apply text-sm text-muted; }
+  .prerequisite-map-lead { @apply text-sm text-muted-foreground; }
   .prerequisite-map-body { @apply py-8; }
 }
 </style>

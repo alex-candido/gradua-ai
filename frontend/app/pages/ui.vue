@@ -1,0 +1,288 @@
+<script setup lang="ts">
+import { ChevronDown, Plus, Search, Settings } from '@lucide/vue'
+
+definePageMeta({ layout: false, middleware: 'ui-catalog' })
+useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
+const { sections, form, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
+</script>
+
+<template lang="pug">
+.gradua-ui-catalog
+  header.ui-catalog-header
+    .ui-catalog-container.ui-catalog-header-bar
+      .ui-catalog-brand
+        SiteLogo
+        Badge(variant="secondary") Catálogo · camada 1
+      nav.ui-catalog-nav(aria-label="Seções")
+        a.ui-catalog-nav-link(v-for="s in sections" :key="s.id" :href="`#${s.id}`") {{ s.label }}
+
+  main.ui-catalog-container.ui-catalog-main
+    section.ui-catalog-intro
+      h1.ui-catalog-title Base de componentes
+      p.ui-catalog-lead shadcn-vue (estilo Vega) com a paleta e a tipografia do Gradua Aí. Tudo o que as telas usam sai daqui.
+
+    section#buttons.ui-catalog-section
+      h2.ui-catalog-section-title Botões
+      .ui-catalog-row
+        Button Começar meu plano
+        Button(variant="secondary") Planejar este curso
+        Button(variant="outline") Ver o mapa
+        Button(variant="ghost") Cancelar
+        Button(variant="link") Esqueci a senha
+        Button(variant="destructive") Excluir conta
+      .ui-catalog-row
+        Button(size="sm") Pequeno
+        Button(size="lg") Grande
+        Button(size="icon" aria-label="Configurações")
+          Settings
+        Button(disabled) Desabilitado
+        Button(disabled)
+          Spinner
+          | Salvando…
+        Button
+          Plus
+          | Adicionar horário
+
+    section#fields.ui-catalog-section
+      h2.ui-catalog-section-title Campos
+      .ui-catalog-grid
+        Field
+          FieldLabel(for="ui-name") Nome
+          Input#ui-name(v-model="form.name" placeholder="Seu nome")
+          FieldDescription Como vai aparecer no seu perfil.
+        Field(data-invalid="true")
+          FieldLabel(for="ui-email") E-mail
+          Input#ui-email(v-model="form.email" type="email" aria-invalid="true")
+          FieldError Já existe uma conta com este e-mail.
+        Field
+          FieldLabel Campus
+          Select(v-model="form.campus")
+            SelectTrigger.w-full
+              SelectValue(placeholder="Escolha o campus")
+            SelectContent
+              SelectItem(value="pici") Pici
+              SelectItem(value="benfica") Benfica
+              SelectItem(value="porangabucu") Porangabuçu
+        Field
+          FieldLabel(for="ui-search") Busca
+          .relative
+            Search.ui-catalog-input-icon
+            Input#ui-search.pl-9(placeholder="Sua universidade ou curso")
+
+    section#choices.ui-catalog-section
+      h2.ui-catalog-section-title Escolhas
+      .ui-catalog-grid
+        .ui-catalog-stack
+          .ui-catalog-inline
+            Switch#ui-notify(v-model="form.notify")
+            Label(for="ui-notify") Lembrar no início e no fim do semestre
+          .ui-catalog-inline
+            Checkbox#ui-consent(v-model="form.consent")
+            Label(for="ui-consent") Aceito os termos de uso
+        RadioGroup(v-model="form.scope")
+          .ui-catalog-inline
+            RadioGroupItem#ui-scope-progress(value="progress")
+            Label(for="ui-scope-progress") Só o progresso
+          .ui-catalog-inline
+            RadioGroupItem#ui-scope-plan(value="plan")
+            Label(for="ui-scope-plan") Progresso e plano semestre a semestre
+
+    section#feedback.ui-catalog-section
+      h2.ui-catalog-section-title Avisos e situação
+      .ui-catalog-row
+        Badge Atual
+        Badge(variant="secondary") Optativa
+        Badge(variant="outline") 64 h
+        Badge(variant="destructive") Falhou
+      .ui-catalog-grid
+        Alert
+          AlertTitle Pré-requisitos sugeridos
+          AlertDescription Este curso não tem PPC publicado; os pré-requisitos foram sugeridos e não são oficiais.
+        Alert(variant="destructive")
+          AlertTitle Link inválido
+          AlertDescription Este link já foi usado ou expirou. Peça um novo.
+      .ui-catalog-row
+        Button(variant="outline" @click="notify") Aviso de sucesso
+        Button(variant="outline" @click="notifyError") Aviso de erro
+      .ui-catalog-stack
+        Label Progresso do curso: {{ progress }}%
+        Progress(:model-value="progress")
+
+    section#overlays.ui-catalog-section
+      h2.ui-catalog-section-title Sobreposições
+      .ui-catalog-row
+        Dialog
+          DialogTrigger(as-child)
+            Button(variant="outline") Modal
+          DialogContent
+            DialogHeader
+              DialogTitle Entrar
+              DialogDescription Use seu e-mail e senha ou a conta Google.
+            Field
+              FieldLabel(for="ui-dialog-email") E-mail
+              Input#ui-dialog-email(type="email")
+            DialogFooter
+              Button Entrar
+        Sheet
+          SheetTrigger(as-child)
+            Button(variant="outline") Folha ao lado
+          SheetContent
+            SheetHeader
+              SheetTitle Cálculo II
+              SheetDescription CB0704 · 96 h · 2026.2
+        Drawer
+          DrawerTrigger(as-child)
+            Button(variant="outline") Folha por baixo
+          DrawerContent
+            DrawerHeader
+              DrawerTitle Cálculo II
+              DrawerDescription Fixar, adiar ou tirar do plano.
+            DrawerFooter
+              Button Fixar em 2026.2
+              Button(variant="outline") Adiar
+        DropdownMenu
+          DropdownMenuTrigger(as-child)
+            Button(variant="outline")
+              | Ana
+              ChevronDown
+          DropdownMenuContent
+            DropdownMenuLabel ana@exemplo.com
+            DropdownMenuSeparator
+            DropdownMenuItem Configurações
+            DropdownMenuItem Admin
+            DropdownMenuSeparator
+            DropdownMenuItem Sair
+        Tooltip
+          TooltipTrigger(as-child)
+            Button(variant="outline") Dica
+          TooltipContent Exige Cálculo I
+        Popover
+          PopoverTrigger(as-child)
+            Button(variant="outline") Popover
+          PopoverContent
+            p.text-sm Libera: Cálculo III, Física III e Métodos Numéricos.
+
+    section#navigation.ui-catalog-section
+      h2.ui-catalog-section-title Navegação
+      Breadcrumb
+        BreadcrumbList
+          BreadcrumbItem
+            BreadcrumbLink(href="#") Início
+          BreadcrumbSeparator
+          BreadcrumbItem
+            BreadcrumbLink(href="#") UFC
+          BreadcrumbSeparator
+          BreadcrumbItem
+            BreadcrumbPage Engenharia de Computação
+      Tabs(default-value="terms")
+        TabsList
+          TabsTrigger(value="terms") Semestres
+          TabsTrigger(value="map") Mapa de pré-requisitos
+          TabsTrigger(value="electives") Optativas e trilhas
+        TabsContent(value="terms") Os semestres do curso.
+        TabsContent(value="map") O mapa de pré-requisitos.
+        TabsContent(value="electives") As optativas e as trilhas.
+      Stepper(v-model="step")
+        StepperItem.ui-catalog-step(v-for="(title, i) in steps" :key="title" :step="i + 1")
+          StepperTrigger
+            StepperIndicator {{ i + 1 }}
+            StepperTitle {{ title }}
+          StepperSeparator.ui-catalog-step-separator(v-if="i < steps.length - 1")
+      Accordion(type="single" collapsible)
+        AccordionItem(value="free")
+          AccordionTrigger O Gradua Aí é gratuito?
+          AccordionContent Sim, e os dados do catálogo são abertos.
+        AccordionItem(value="data")
+          AccordionTrigger De onde vêm os dados?
+          AccordionContent Das estruturas curriculares públicas das instituições.
+      Command.ui-catalog-command
+        CommandInput(placeholder="Sua universidade ou curso")
+        CommandList
+          CommandEmpty Nada encontrado.
+          CommandGroup(heading="Universidades")
+            CommandItem(value="ufc") UFC · Universidade Federal do Ceará
+          CommandGroup(heading="Cursos")
+            CommandItem(value="ec") Engenharia de Computação · UFC
+            CommandItem(value="cc") Ciência da Computação · UFC
+
+    section#data.ui-catalog-section
+      h2.ui-catalog-section-title Dados
+      .ui-catalog-grid
+        Card
+          CardHeader
+            CardTitle Engenharia de Computação
+            CardDescription UFC · Pici · Bacharelado · Integral
+          CardContent
+            p.text-sm 10 semestres · 3.712 h
+          CardFooter
+            Button(size="sm") Planejar este curso
+        .ui-catalog-inline
+          Avatar
+            AvatarFallback AS
+          div
+            p.text-sm.font-medium Ana Souza
+            p.text-xs.text-muted-foreground Engenharia de Computação
+      Table
+        TableHeader
+          TableRow
+            TableHead Código
+            TableHead Cadeira
+            TableHead Carga
+            TableHead Situação
+        TableBody
+          TableRow(v-for="row in rows" :key="row.code")
+            TableCell.font-mono {{ row.code }}
+            TableCell {{ row.name }}
+            TableCell {{ row.hours }} h
+            TableCell
+              Badge(variant="outline") {{ row.status }}
+      Carousel.ui-catalog-carousel(:opts="{ align: 'start' }")
+        CarouselContent
+          CarouselItem(class="basis-1/2 md:basis-1/3" v-for="term in ['2026.1', '2026.2', '2027.1', '2027.2', '2028.1']" :key="term")
+            Card
+              CardHeader
+                CardTitle {{ term }}
+              CardContent
+                p.text-sm.text-muted-foreground 5 cadeiras
+        CarouselPrevious
+        CarouselNext
+
+    section#loading.ui-catalog-section
+      h2.ui-catalog-section-title Carregando
+      .ui-catalog-grid
+        .ui-catalog-stack
+          Skeleton(class="h-6 w-2/3")
+          Skeleton.h-4.w-full
+          Skeleton(class="h-4 w-5/6")
+        .ui-catalog-inline
+          Spinner
+          span.text-sm.text-muted-foreground Gerando seu plano…
+      Separator
+      p.ui-catalog-lead Próximo: os componentes de domínio (camada 2) e os blocks escolhidos na curadoria.
+</template>
+
+<style>
+.gradua-ui-catalog {
+  @apply min-h-screen bg-background;
+  .ui-catalog-container { @apply mx-auto w-full max-w-5xl px-4; }
+  .ui-catalog-header { @apply sticky top-0 z-30 border-b bg-card/90 backdrop-blur; }
+  .ui-catalog-header-bar { @apply flex flex-wrap items-center justify-between gap-3 py-3; }
+  .ui-catalog-brand { @apply flex items-center gap-3; }
+  .ui-catalog-nav { @apply flex flex-wrap gap-1 text-sm; }
+  .ui-catalog-nav-link { @apply rounded-md px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground; }
+  .ui-catalog-main { @apply space-y-12 py-10; }
+  .ui-catalog-title { @apply font-heading text-3xl font-bold; }
+  .ui-catalog-lead { @apply mt-2 text-muted-foreground; }
+  .ui-catalog-section { @apply scroll-mt-20 space-y-5; }
+  .ui-catalog-section-title { @apply font-heading text-xl font-bold; }
+  .ui-catalog-row { @apply flex flex-wrap items-center gap-3; }
+  .ui-catalog-grid { @apply grid gap-6 md:grid-cols-2; }
+  .ui-catalog-stack { @apply space-y-3; }
+  .ui-catalog-inline { @apply flex items-center gap-3; }
+  .ui-catalog-input-icon { @apply pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground; }
+  .ui-catalog-step { @apply relative flex flex-1 flex-col items-center; }
+  .ui-catalog-step-separator { @apply absolute top-4 left-[calc(50%+1.25rem)] right-[calc(-50%+1.25rem)] h-px; }
+  .ui-catalog-command { @apply rounded-lg border shadow-sm md:max-w-md; }
+  .ui-catalog-carousel { @apply mx-12; }
+}
+</style>

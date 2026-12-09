@@ -45,10 +45,10 @@ section.gradua-plan-summary
   .summary-remaining { @apply font-display text-3xl font-bold text-brand; }
   .summary-track { @apply mt-3 h-2.5 overflow-hidden rounded-full bg-brand-soft; }
   .summary-fill { @apply h-full rounded-full bg-success transition-all; }
-  .summary-total { @apply mt-1.5 text-sm text-muted; }
+  .summary-total { @apply mt-1.5 text-sm text-muted-foreground; }
   .summary-graduation { @apply rounded-lg bg-canvas px-4 py-3 sm:text-right; }
   .summary-graduation-title { @apply font-semibold; }
-  .summary-graduation-date { @apply text-sm text-muted; }
-  .summary-warning { @apply rounded-lg bg-accent-soft px-4 py-3 text-sm sm:col-span-2; }
+  .summary-graduation-date { @apply text-sm text-muted-foreground; }
+  .summary-warning { @apply rounded-lg bg-highlight-soft px-4 py-3 text-sm sm:col-span-2; }
 }
 </style>

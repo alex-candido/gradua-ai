@@ -87,7 +87,7 @@ function withoutCourse(query: Record<string, unknown>) {
   .plan-top-inner { @apply space-y-5 py-6; }
   .plan-heading { @apply flex flex-wrap items-end justify-between gap-4; }
   .plan-title { @apply font-display text-3xl font-bold tracking-tight; }
-  .plan-facts { @apply mt-1 text-sm text-muted; }
+  .plan-facts { @apply mt-1 text-sm text-muted-foreground; }
   .plan-body { @apply space-y-6 py-8; }
 }
 </style>

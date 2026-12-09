@@ -69,31 +69,31 @@ function toggle(code: string) {
 .gradua-curricula-prerequisite-map {
   @apply space-y-4;
   .prerequisite-map-bar { @apply flex flex-wrap items-center justify-between gap-3; }
-  .prerequisite-map-legend { @apply flex gap-4 text-xs text-muted; }
+  .prerequisite-map-legend { @apply flex gap-4 text-xs text-muted-foreground; }
   .prerequisite-map-legend li { @apply flex items-center gap-1.5 before:size-2.5 before:rounded-full before:content-['']; }
   .prerequisite-map-legend .is-done { @apply before:bg-success; }
   .prerequisite-map-legend .is-available { @apply before:bg-brand; }
   .prerequisite-map-legend .is-blocked { @apply before:bg-blocked; }
   .prerequisite-map-critical { @apply flex items-center gap-2 text-sm; }
-  .prerequisite-map-critical span { @apply text-xs text-muted; }
-  .prerequisite-map-hint { @apply text-sm text-muted; }
+  .prerequisite-map-critical span { @apply text-xs text-muted-foreground; }
+  .prerequisite-map-hint { @apply text-sm text-muted-foreground; }
   .prerequisite-map-clear { @apply ml-2 font-semibold text-brand hover:underline; }
   .prerequisite-map-grid { @apply flex gap-3 overflow-x-auto pb-3; }
   .prerequisite-map-column { @apply flex w-44 shrink-0 flex-col gap-2; }
-  .prerequisite-map-term { @apply text-xs font-semibold uppercase tracking-wide text-muted; }
+  .prerequisite-map-term { @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground; }
   .prerequisite-map-card {
     @apply flex flex-col gap-1 rounded-lg border-2 bg-white px-3 py-2 text-left text-sm transition;
     &.is-done { @apply border-success/50 bg-success-soft; }
     &.is-available { @apply border-brand/50; }
-    &.is-blocked { @apply border-line text-muted; }
+    &.is-blocked { @apply border-line text-muted-foreground; }
     &.is-suggested { @apply border-dashed; }
-    &.is-critical { @apply ring-2 ring-accent; }
-    &.is-before { @apply bg-accent-soft; }
+    &.is-critical { @apply ring-2 ring-highlight; }
+    &.is-before { @apply bg-highlight-soft; }
     &.is-after { @apply bg-brand-soft; }
     &.is-selected { @apply border-ink; }
     &.is-faded { @apply opacity-30; }
   }
   .prerequisite-map-name { @apply leading-snug; }
-  .prerequisite-map-meta { @apply text-xs text-muted; }
+  .prerequisite-map-meta { @apply text-xs text-muted-foreground; }
 }
 </style>

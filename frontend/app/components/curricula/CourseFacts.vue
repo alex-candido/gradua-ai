@@ -29,12 +29,12 @@ header.gradua-curricula-course-facts
 .gradua-curricula-course-facts {
   @apply mt-4 flex flex-wrap items-end justify-between gap-3;
   .course-facts-name { @apply font-display text-3xl font-bold tracking-tight; }
-  .course-facts-line { @apply mt-1 text-sm text-muted; }
+  .course-facts-line { @apply mt-1 text-sm text-muted-foreground; }
   .course-facts-curricula { @apply relative text-sm; }
   .course-facts-curricula-toggle { @apply btn-secondary cursor-pointer list-none gap-1.5; }
-  .course-facts-curricula-hint { @apply font-normal text-muted; }
+  .course-facts-curricula-hint { @apply font-normal text-muted-foreground; }
   .course-facts-curricula-list { @apply absolute right-0 z-10 mt-1 min-w-40 rounded-lg border border-line bg-white p-1 shadow-md; }
   .course-facts-curricula-link { @apply block rounded-md px-3 py-2 hover:bg-canvas; }
-  .course-facts-curricula-only { @apply text-sm text-muted; }
+  .course-facts-curricula-only { @apply text-sm text-muted-foreground; }
 }
 </style>
