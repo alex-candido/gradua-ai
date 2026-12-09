@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: levas 1 e 2 aprovadas (09/12); terceira leva (universidade e curso) em revisão.
+Data: 09/12/2026. Status: levas 1 a 3 aprovadas (09/12); quarta leva (modais) em revisão.
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -65,6 +65,7 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | `WeekGrid` | a grade de horários | Minha semana, compartilhado | semana, dias úteis; choque de horário; vazia |
 | `SimulationBar` | aviso do modo "E se?" | app | o que está sendo simulado; aplicar, descartar |
 | `TermShortcut` | "Estou no Nº semestre": marca as obrigatórias dos semestres anteriores | criar o plano, editar histórico | escolha do semestre; resumo do que foi marcado |
+| `CurriculumPicker` | escolher a estrutura curricular de um curso | página do curso, criar o plano | atual marcada; antigas; fora do catálogo |
 | `ScheduleInput` | o horário de uma cadeira | Minha semana | colar código do SIGAA (`24M12`) com prévia; ou dias e horas manuais; sala e professor opcionais; código inválido |
 
 ## 4. Páginas
@@ -145,12 +146,51 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 - **Estados:** matrícula ainda não confirmada → `TaskCard` "Confirme sua matrícula de 2026.2" levando ao `/app`; sem nenhum horário → ilustração + "Adicionar horários" + "Colar do SIGAA"; fora do período letivo → mostra o próximo semestre planejado como prévia, sem horários.
 - **Celular × computador:** no celular, um dia por vez deslizando de lado, com a semana numa faixa de dias no topo (hoje destacado); no computador, a semana inteira em colunas.
 
+### `/institutions/:slug` (a universidade)
+
+- **Objetivo:** a pessoa acha o curso dela dentro da universidade.
+- **Ação principal:** abrir um curso.
+- **Seções, em ordem:**
+
+| # | Seção | Componentes | Notas |
+|---|---|---|---|
+| 1 | `LandingHeader` | o mesmo da `/` | |
+| 2 | `InstitutionHero` | sigla grande, nome, cidade/UF, categoria (federal, estadual…), nº de cursos e campi | `Breadcrumb` discreto: Início › UFC |
+| 3 | `CourseFinder` | `Input` de busca + filtros (`Select` de campus, grau, turno) | a busca filtra na hora, sem botão; aceita sem acento ("computacao") |
+| 4 | `CourseList` | `CourseCard` agrupados por campus | grupo com cabeçalho do campus e contagem; no celular, grupos recolhíveis |
+| 5 | `InstitutionAbout` | fonte dos dados desta universidade, data da última atualização | liga para `/transparency/data` |
+
+- **Estados:** carregando (`Skeleton` dos cartões); busca sem resultado ("não achou o curso?" com pedido de inclusão); universidade inexistente → página "não encontrado" com a busca de universidades.
+- **Celular × computador:** no celular, filtros num `Sheet` aberto por um botão "Filtrar"; no computador, filtros em linha acima da lista e cartões em 3 colunas.
+
+### `/institutions/:slug/courses/:course` (o curso)
+
+- **Objetivo:** a pessoa entende como é o curso (duração, cadeiras, pré-requisitos) e decide planejar.
+- **Ação principal:** "Planejar este curso" (→ `/app/start?course=…&curriculum=…`).
+- **Seções, em ordem:**
+
+| # | Seção | Componentes | Notas |
+|---|---|---|---|
+| 1 | `LandingHeader` | o mesmo da `/` | |
+| 2 | `CourseHero` | nome, universidade e campus, grau, turno, modalidade, `Button` "Planejar este curso" | o botão fica fixo embaixo no celular ao rolar |
+| 3 | `CourseFacts` | `Card`s com duração (semestres), carga total, obrigatórias, optativas, atividades | números grandes, como no topo do app |
+| 4 | `CurriculumPicker` | estruturas do curso (`?curriculum=`) | a atual vem selecionada; trocar muda a URL |
+| 5 | `CourseTabs` | `Tabs`: Semestres, Mapa de pré-requisitos, Optativas e trilhas | |
+| 5a | Semestres | `TermColumn` por semestre com `ComponentChip` (modo leitura) | tocar numa cadeira abre `ComponentSheet` só de leitura (ementa resumida, carga, pré-requisitos, o que libera) |
+| 5b | Mapa de pré-requisitos | `PrerequisiteMap` | destaca o caminho crítico; tocar numa cadeira destaca o que ela exige e libera |
+| 5c | Optativas e trilhas | grupos de optativas e trilhas com suas cadeiras | |
+| 6 | `CourseNotes` | pré-requisitos sugeridos (não oficiais) quando o curso não tem PPC publicado; fonte e versão | aviso honesto, com `Alert` |
+| 7 | `FinalCta` | "Planejar este curso" | |
+
+- **SEO:** título e descrição próprios ("Grade de Engenharia de Computação da UFC: cadeiras, pré-requisitos e duração"); é a página que as pessoas acham no Google.
+- **Estados:** carregando; curso fora do catálogo → aviso "este curso saiu do catálogo em …" sem o botão de planejar; estrutura inexistente na URL → abre a atual com aviso.
+- **Celular × computador:** no celular, a aba Semestres mostra os semestres empilhados (não em linha do tempo), e o mapa abre em tela cheia com zoom; no computador, semestres em colunas lado a lado.
+
 ## 5. Próximas levas
 
-1. `/institutions/:slug` e `/institutions/:slug/courses/:course`.
-2. Modais (login, configurações, compartilhar).
-3. Admin.
-4. `/s/:code`, `/u/:username`, páginas de conteúdo.
+1. Modais (login, configurações, compartilhar).
+2. Admin.
+3. `/s/:code`, `/u/:username`, páginas de conteúdo.
 
 ## 6. Decisões para conferir
 
@@ -165,3 +205,8 @@ Segunda leva:
 7. Guia do primeiro uso com três dicas, só uma vez.
 8. "Colar do SIGAA" aceitando vários horários de uma vez (comprovante de matrícula).
 9. No celular, a Minha semana mostra um dia por vez, com a faixa da semana no topo.
+
+Terceira leva:
+10. Cursos da universidade agrupados por campus, com busca que filtra na hora.
+11. Página do curso em abas (Semestres, Mapa, Optativas e trilhas), com a cadeira abrindo a mesma folha do app em modo leitura.
+12. "Planejar este curso" fixo embaixo no celular; curso fora do catálogo sem o botão.
