@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: levas 1 a 5 aprovadas (09/12); sexta leva (compartilhado, perfil, conteúdo) em revisão.
+Data: 09/12/2026. Status: aprovado (09/12/2026), com a curadoria de blocks.
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -21,6 +21,8 @@ Nada de tela desenhada solta. Cada tela é montada de peças definidas antes, em
 - A **mesma coisa tem a mesma cara** em todo lugar: a cadeira, o semestre e o progresso não mudam de forma de uma tela para outra.
 - **Celular primeiro**; no computador a tela ganha largura, não outra estrutura.
 - Lógica nos composables; o template só liga (padrão já combinado).
+
+**Curadoria de blocks (decisão do usuário, 09/12):** cada seção parte de um block de referência de qualidade, não do zero. Para cada seção, 2–3 candidatos lado a lado com link (shadcn-vue blocks, shadcn/ui blocks, bibliotecas da comunidade como shadcnblocks e Origin UI); o usuário escolhe; o escolhido fica registrado na seção; a adaptação recebe as nossas cores, os componentes de domínio e os estados que os blocks não trazem, e é comparada com o original no `/ui`. Blocks em React são traduzidos para Vue (mesmos componentes); a licença de cada um é conferida antes de copiar — sem licença para copiar, o block vira só referência visual.
 
 **Para cada página:** objetivo (uma frase), ação principal, seções em ordem, componentes de cada seção, estados, diferença celular × computador.
 
@@ -265,9 +267,41 @@ Identidade de ferramenta: densa, legível, previsível. Mesma paleta e tipografi
 - **Estados:** carregando (`Skeleton` da tabela com o número certo de colunas); tabela vazia com texto; sem permissão → volta ao início (middleware).
 - **Celular × computador:** o admin é pensado para computador; no celular funciona com a sidebar em `Sheet` e tabelas com rolagem lateral, sem versão própria.
 
-## 5. Próximas levas
+### `/s/:code` (plano compartilhado)
 
-1. `/s/:code`, `/u/:username`, páginas de conteúdo.
+- **Objetivo:** quem recebe o link entende em segundos onde o aluno está no curso.
+- **Ação principal:** para quem não tem conta, "Planejar o meu curso" (→ `/app/start?course=…`).
+- **Seções:** cabeçalho mínimo (`Logo`, sem menu); `CourseStatus` com `ProgressRing`, `GraduationForecast`, curso e universidade, primeiro nome do aluno; se o aluno escolheu mostrar o plano, `TermTimeline` em modo leitura (sem folha de ações) e, se houver, a `WeekGrid` do semestre atual; rodapé "Feito com o Gradua Aí" + chamada.
+- **Nunca aparece:** reprovações, trancamentos, e-mail, cenários.
+- **Estados:** link desligado ou inexistente → "não encontrado" (sem dizer qual dos dois); `noindex`.
+- **Pré-visualização em redes:** a imagem do link é o `ShareCard`.
+
+### `/u/:username` (perfil acadêmico)
+
+- **Objetivo:** o aluno se apresenta para estágio, pesquisa ou monitoria com o que já fez.
+- **Ação principal:** para o visitante, nenhuma (é leitura); para o dono, "Editar perfil" (abre Configurações › Perfil público).
+- **Seções, só as que o aluno ligou:** cabeçalho com nome, curso, universidade, ingresso, `ProgressRing` e formatura; trilha; cadeiras concluídas por área (`ComponentChip` compactos agrupados); atividades fora da sala (monitoria, iniciação científica, extensão) como lista com período; disponibilidade (estágio a partir de…, bolsa); selo "declarado pelo aluno" ou "conferido com o histórico oficial"; "Baixar PDF".
+- **Estados:** perfil desligado ou inexistente → "não encontrado"; `noindex`.
+
+### Páginas de conteúdo (`/institutional/*`, `/transparency/*`)
+
+- **Objetivo:** responder dúvidas de confiança (quem faz, de onde vêm os dados, o que é guardado).
+- **Layout comum (`ContentPage`):** `LandingHeader`, título e resumo, índice lateral no computador (âncoras das seções), texto com largura de leitura, `LandingFooter`.
+- **Peças:** `Card` de destaque para números (cursos, instituições, versão do catálogo), `Alert` para avisos (pré-requisitos sugeridos), `Accordion` para perguntas frequentes.
+- **Páginas:** Sobre, Como funciona (reaproveita o `Tutorial` da `/`), Novidades (lista com data e tipo), Contato; Dados (fonte, versão, licença), Privacidade, Termos, Cookies.
+
+## 5. Ordem de construção do protótipo
+
+O mapa está completo. O protótipo (branch `ui-ux`, modo mock) segue a ordem do [04-ui-ux.md](04-ui-ux.md), seção 6:
+
+1. Base: shadcn-vue instalado, tema com as nossas cores, `/ui` com a camada 1.
+2. Curadoria de blocks e camada 2: os blocks escolhidos e os componentes de domínio no `/ui`, com todos os estados, aprovados antes das telas.
+3. Layouts: landing, app, admin, conteúdo.
+4. Landing: `/`, universidade, curso.
+5. App: `/app/start`, `/app`, `/app/week`.
+6. Modais.
+7. Admin.
+8. Compartilhado, perfil e conteúdo.
 
 ## 6. Decisões para conferir
 
@@ -299,3 +333,9 @@ Quinta leva:
 18. Toda ação sensível do admin passa por `ConfirmDialog` dizendo o que acontece.
 19. Calendário como linha do tempo de períodos, com o atual destacado.
 20. Admin pensado para computador; no celular, só funcional.
+
+Sexta leva:
+21. Plano compartilhado mostra o primeiro nome do aluno e, se ele quiser, a grade da semana.
+22. Link desligado e link inexistente respondem igual ("não encontrado").
+23. Perfil mostra só os blocos que o aluno ligou; o dono vê "Editar perfil".
+24. Páginas de conteúdo com layout único (índice lateral, largura de leitura); "Como funciona" reaproveita o tutorial da `/`.
