@@ -1,75 +1,14 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
 
-type View = 'login' | 'signup' | 'forgot' | 'reset' | 'confirm'
-const views: View[] = ['login', 'signup', 'forgot', 'reset', 'confirm']
-const titles: Record<View, string> = {
-  login: 'Entrar', signup: 'Criar conta', forgot: 'Esqueci a senha', reset: 'Nova senha', confirm: 'Confirmar e-mail',
-}
-
-const route = useRoute()
-const router = useRouter()
-const auth = useAuth()
-
-const view = computed(() => views.find(v => v === route.query.auth) ?? null)
-const token = computed(() => String(route.query.token ?? ''))
-const form = reactive({ name: '', email: '', password: '' })
-const error = ref('')
-const notice = ref('')
-const busy = ref(false)
-
-function open(next: View) {
-  error.value = ''
-  notice.value = ''
-  router.replace({ query: { ...route.query, auth: next, token: undefined, error: undefined } })
-}
-
-function close() {
-  router.replace({ query: { ...route.query, auth: undefined, token: undefined, error: undefined } })
-}
-
-async function run(action: () => Promise<unknown>, done?: () => void) {
-  busy.value = true
-  error.value = ''
-  try {
-    await action()
-    done ? done() : close()
-  } catch (e) {
-    error.value = errorMessage(e)
-  } finally {
-    busy.value = false
-  }
-}
-
-const submit = () => {
-  if (view.value === 'login') return run(() => auth.login(form.email, form.password))
-  if (view.value === 'signup') return run(() => auth.register(form.name, form.email, form.password))
-  if (view.value === 'forgot') {
-    return run(() => auth.forgot(form.email), () => { notice.value = 'Se existir uma conta com este e-mail, enviamos um link para criar a nova senha.' })
-  }
-  if (view.value === 'reset') {
-    return run(() => auth.reset(token.value, form.password), () => {
-      notice.value = 'Senha criada. Agora é só entrar.'
-      router.replace({ query: { ...route.query, auth: 'login', token: undefined } })
-    })
-  }
-}
-
-watch(() => route.query.error, (value) => {
-  if (value === 'google') error.value = 'Não foi possível entrar com o Google.'
-}, { immediate: true })
-
-watch([view, token], ([current, value]) => {
-  if (current !== 'confirm' || !value || import.meta.server) return
-  run(() => auth.confirm(value), () => { notice.value = 'E-mail confirmado. Obrigado!' })
-}, { immediate: true })
+const { view, form, busy, error, notice, google, open, close, submit } = useAuthModal()
 </script>
 
 <template lang="pug">
-.gradua-auth-modal(v-if="view" role="dialog" aria-modal="true" :aria-label="titles[view]" @click.self="close")
+.gradua-auth-modal(v-if="view" role="dialog" aria-modal="true" :aria-label="authTitles[view]" @click.self="close")
   .auth-modal-card
     .auth-modal-head
-      h2.auth-modal-title {{ titles[view] }}
+      h2.auth-modal-title {{ authTitles[view] }}
       button.auth-modal-close(type="button" aria-label="Fechar" @click="close")
         X.size-5
 
@@ -94,10 +33,10 @@ watch([view, token], ([current, value]) => {
           :autocomplete="view === 'login' ? 'current-password' : 'new-password'"
         )
         small.auth-modal-hint(v-if="view !== 'login'") Pelo menos 8 caracteres.
-      button.btn-primary.w-full(type="submit" :disabled="busy") {{ busy ? 'Aguarde…' : titles[view] }}
+      button.btn-primary.w-full(type="submit" :disabled="busy") {{ busy ? 'Aguarde…' : authTitles[view] }}
 
     template(v-if="view === 'login' || view === 'signup'")
-      a.btn-secondary.w-full(v-if="auth.google.value" href="/oauth2/authorization/google") Entrar com Google
+      a.btn-secondary.w-full(v-if="google" href="/oauth2/authorization/google") Entrar com Google
       .auth-modal-links
         button.auth-modal-link(v-if="view === 'login'" type="button" @click="open('forgot')") Esqueci a senha
         button.auth-modal-link(v-if="view === 'login'" type="button" @click="open('signup')") Criar conta

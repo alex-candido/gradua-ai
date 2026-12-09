@@ -1,53 +1,8 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
 
-type Tab = 'account' | 'security'
-const tabs: { id: Tab, label: string }[] = [{ id: 'account', label: 'Conta' }, { id: 'security', label: 'Segurança' }]
-
+const { me, tab, name, password, hasGoogle, nameChanged, busy, error, notice, go, saveName, savePassword } = useSettingsModal()
 const route = useRoute()
-const router = useRouter()
-const auth = useAuth()
-const me = auth.me
-
-const tab = computed(() => (me.value ? tabs.find(t => t.id === route.query.settings)?.id : undefined) ?? null)
-const name = ref('')
-const password = reactive({ current: '', next: '' })
-const error = ref('')
-const notice = ref('')
-const busy = ref(false)
-
-watch(tab, () => {
-  name.value = me.value?.name ?? ''
-  password.current = ''
-  password.next = ''
-  error.value = ''
-  notice.value = ''
-}, { immediate: true })
-
-function go(next: Tab | undefined) {
-  router.replace({ query: { ...route.query, settings: next } })
-}
-
-async function run(action: () => Promise<unknown>, done: string) {
-  busy.value = true
-  error.value = ''
-  notice.value = ''
-  try {
-    await action()
-    notice.value = done
-  } catch (e) {
-    error.value = errorMessage(e)
-  } finally {
-    busy.value = false
-  }
-}
-
-const saveName = () => run(() => auth.updateName(name.value), 'Nome atualizado.')
-const savePassword = () => run(async () => {
-  await auth.changePassword(password.current, password.next)
-  password.current = ''
-  password.next = ''
-}, 'Senha trocada.')
 </script>
 
 <template lang="pug">
@@ -59,7 +14,7 @@ const savePassword = () => run(async () => {
         X.size-5
     nav.settings-tabs(aria-label="Seções")
       button.settings-tab(
-        v-for="t in tabs" :key="t.id" type="button"
+        v-for="t in settingsTabs" :key="t.id" type="button"
         :class="{ 'is-active': t.id === tab }" @click="go(t.id)"
       ) {{ t.label }}
 
@@ -75,7 +30,7 @@ const savePassword = () => run(async () => {
         p.settings-value {{ me.email }}
         small.settings-hint(v-if="me.emailVerified") Confirmado.
         small.settings-hint(v-else) Ainda não confirmado: veja o link no seu e-mail.
-      button.btn-primary(type="submit" :disabled="busy || name.trim() === me.name") Salvar
+      button.btn-primary(type="submit" :disabled="busy || !nameChanged") Salvar
 
     template(v-else)
       form.settings-form(v-if="me.hasPassword" @submit.prevent="savePassword")
@@ -93,7 +48,7 @@ const savePassword = () => run(async () => {
         | .
       .settings-label
         span Google
-        p.settings-value {{ me.loginMethods.includes('GOOGLE') ? 'Conta Google ligada' : 'Não ligado' }}
+        p.settings-value {{ hasGoogle ? 'Conta Google ligada' : 'Não ligado' }}
 </template>
 
 <style>

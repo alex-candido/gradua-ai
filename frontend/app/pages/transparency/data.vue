@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import type { CatalogVersion } from '~/types/gradua'
 import { BadgeCheck, FileText, Info, Lightbulb, Table } from '@lucide/vue'
 
 const { fetchInstitutions } = useInstitutions()
 const { data: institutions } = await useAsyncData('transparency:institutions', () => fetchInstitutions())
+const { data: catalog } = await useAsyncData('transparency:catalog', () => $fetch<CatalogVersion | null>('/api/v1/public/catalog').catch(() => null))
+const importedAt = computed(() => catalog.value ? new Date(catalog.value.importedAt).toLocaleDateString('pt-BR') : '')
 const courses = computed(() => (institutions.value ?? []).reduce((sum, i) => sum + i.courseCount, 0))
 </script>
 
@@ -17,9 +20,9 @@ SiteSectionPage(section="transparency" title="De onde vêm os dados" lead="Tudo 
         .section-stat
           strong {{ courses }}
           span cursos de graduação
-        .section-stat
-          strong CSV
-          span formato aberto
+        .section-stat(v-if="catalog")
+          strong {{ catalog.version }}
+          span versão dos dados, de {{ importedAt }}
         .section-stat
           strong CC BY
           span licença 4.0
