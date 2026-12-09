@@ -21,7 +21,7 @@ header.gradua-curricula-course-facts
       span.course-facts-curricula-hint (trocar)
     ul.course-facts-curricula-list
       li(v-for="c in others" :key="c.slug")
-        NuxtLink.course-facts-curricula-link(:to="`/curricula/${c.slug}`") Estrutura {{ c.code }}
+        NuxtLink.course-facts-curricula-link(:to="{ path: `/courses/${detail.course.slug}`, query: { curriculum: c.code } }") Estrutura {{ c.code }}
   span.course-facts-curricula-only(v-else) Estrutura {{ detail.code }}
 </template>
 
