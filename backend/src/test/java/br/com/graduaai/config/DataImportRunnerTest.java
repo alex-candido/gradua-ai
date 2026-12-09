@@ -33,7 +33,7 @@ class DataImportRunnerTest {
 
 	@Test
 	void shouldRecordTheFailureAndKeepTheCatalogWhenTheSourceIsMissing() {
-		var properties = new GraduaProperties(new GraduaProperties.Data("v-inexistente", "file:/nao-existe/{version}/"));
+		var properties = new GraduaProperties(new GraduaProperties.Data("v-inexistente", "file:/nao-existe/{version}/"), "http://localhost:3000");
 		new DataImportRunner(properties, imports, reader, importer, Clock.systemUTC()).run(null);
 
 		assertThat(imports.findAll()).anySatisfy(i -> {

@@ -18,7 +18,7 @@ class GraduaPropertiesTest {
 	private final ApplicationContextRunner runner = new ApplicationContextRunner()
 			.withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class))
 			.withUserConfiguration(PropertiesOnly.class)
-			.withPropertyValues("gradua.data.base-url=https://cdn.example/{version}/");
+			.withPropertyValues("gradua.data.base-url=https://cdn.example/{version}/", "gradua.frontend-url=http://localhost:3000");
 
 	@Test
 	void shouldBuildTheDataUrlFromTheVersion() {

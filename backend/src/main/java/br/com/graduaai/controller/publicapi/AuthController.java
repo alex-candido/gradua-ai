@@ -1,0 +1,75 @@
+package br.com.graduaai.controller.publicapi;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import br.com.graduaai.config.AuthenticatedUser;
+import br.com.graduaai.controller.support.ApiPaths;
+import br.com.graduaai.dto.LoginRequest;
+import br.com.graduaai.dto.MeResponse;
+import br.com.graduaai.dto.RegisterRequest;
+import br.com.graduaai.service.AccountService;
+import br.com.graduaai.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+@Tag(name = "Autenticação", description = "Cadastro e login por e-mail e senha. O login com Google começa em /oauth2/authorization/google.")
+@RestController
+@RequestMapping(ApiPaths.API + "/public/auth")
+public class AuthController {
+
+	private final AuthService authService;
+	private final AccountService accountService;
+	private final AuthenticationManager authenticationManager;
+	private final SecurityContextRepository securityContextRepository;
+	private final SessionAuthenticationStrategy sessionStrategy = new ChangeSessionIdAuthenticationStrategy();
+
+	public AuthController(AuthService authService, AccountService accountService,
+			AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
+		this.authService = authService;
+		this.accountService = accountService;
+		this.authenticationManager = authenticationManager;
+		this.securityContextRepository = securityContextRepository;
+	}
+	@Operation(summary = "Cria uma conta com e-mail e senha e já entra (cria a sessão)")
+	@PostMapping("/register")
+	@ResponseStatus(HttpStatus.CREATED)
+	public MeResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
+			HttpServletResponse response) {
+		var user = authService.register(body);
+		authenticate(user.getEmail(), body.password(), request, response);
+		return accountService.getMe(user.getId());
+	}
+
+	@Operation(summary = "Entra com e-mail e senha (cria a sessão em cookie)")
+	@PostMapping("/login")
+	public MeResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
+			HttpServletResponse response) {
+		var authentication = authenticate(body.email(), body.password(), request, response);
+		return accountService.getMe(((AuthenticatedUser) authentication.getPrincipal()).getUserId());
+	}
+	private Authentication authenticate(String email, String password, HttpServletRequest request,
+			HttpServletResponse response) {
+		var authentication = authenticationManager.authenticate(
+				UsernamePasswordAuthenticationToken.unauthenticated(email.trim(), password));
+
+		sessionStrategy.onAuthentication(authentication, request, response);		var context = SecurityContextHolder.createEmptyContext();
+		context.setAuthentication(authentication);
+		SecurityContextHolder.setContext(context);
+		securityContextRepository.saveContext(context, request, response);
+		return authentication;
+	}
+}

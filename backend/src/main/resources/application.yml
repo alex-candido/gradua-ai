@@ -32,6 +32,7 @@ springdoc:
     tags-sorter: alpha
 
 gradua:
+  frontend-url: ${GRADUA_FRONTEND_URL:}
   data:
     version: ${GRADUA_DATA_VERSION:}
     base-url: ${GRADUA_DATA_BASE_URL:https://cdn.jsdelivr.net/gh/alex-candido/dados-curriculares@{version}/}
