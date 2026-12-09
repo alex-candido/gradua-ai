@@ -43,6 +43,7 @@ services:
     environment:
       GRADUA_API_URL: http://api:8080
       NUXT_PUBLIC_UI_CATALOG: ${GRADUA_UI_CATALOG:-true}
+      NUXT_PUBLIC_MOCK: ${GRADUA_MOCK:-true}
     ports:
       - "${GRADUA_WEB_PORT:-3001}:3000"
     depends_on:
@@ -56,6 +57,7 @@ services:
     environment:
       GRADUA_API_URL: http://api:8080
       NUXT_PUBLIC_UI_CATALOG: ${GRADUA_UI_CATALOG:-true}
+      NUXT_PUBLIC_MOCK: ${GRADUA_MOCK:-true}
       BUN_INSTALL_CACHE_DIR: /tmp/.bun-cache
     volumes:
       - ./frontend:/app

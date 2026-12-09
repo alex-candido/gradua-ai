@@ -1,21 +1,14 @@
 <script setup lang="ts">
 useSeoMeta({
   title: 'Gradua Aí · Planeje sua formatura',
-  description: 'Encontre sua instituição, marque o que já cursou e receba um plano até a formatura.',
+  description: 'Encontre sua universidade, marque o que já cursou e receba um plano até a formatura.',
 })
+const { institutions, loading } = useLandingInstitutions()
 </script>
 
 <template lang="pug">
 .gradua-page-home
-  HomeHero
-  #cursos
-    SiteSection(title="Encontre seu curso" subtitle="Busque pelo nome do curso, da instituição ou do campus.")
-      HomeCourseFinder
-  #como-funciona.gradua-page-home-how
-    SiteSection(title="Como funciona")
-      HomeHowItWorks
+  LandingHero(:institutions="institutions")
+  LandingInstitutionGrid(:institutions="institutions" :loading="loading")
+  LandingTutorial
 </template>
-
-<style>
-.gradua-page-home-how { @apply border-t border-line bg-white; }
-</style>

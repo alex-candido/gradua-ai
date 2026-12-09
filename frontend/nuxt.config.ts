@@ -15,7 +15,12 @@ const tailwindReference: Plugin = {
 export default defineNuxtConfig({
   modules: ['shadcn-nuxt'],
   shadcn: { prefix: '', componentDir: '@/components/ui' },
-  runtimeConfig: { public: { uiCatalog: process.env.GRADUA_UI_CATALOG === 'true' || process.env.NUXT_PUBLIC_UI_CATALOG === 'true' } },
+  runtimeConfig: {
+    public: {
+      uiCatalog: process.env.GRADUA_UI_CATALOG === 'true' || process.env.NUXT_PUBLIC_UI_CATALOG === 'true',
+      mock: process.env.GRADUA_MOCK === 'true' || process.env.NUXT_PUBLIC_MOCK === 'true',
+    },
+  },
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
