@@ -1,0 +1,21 @@
+name: gradua-ai
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${GRADUA_DB_NAME:?defina GRADUA_DB_NAME no .env}
+      POSTGRES_USER: ${GRADUA_DB_USER:?defina GRADUA_DB_USER no .env}
+      POSTGRES_PASSWORD: ${GRADUA_DB_PASSWORD:?defina GRADUA_DB_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:${GRADUA_DB_PORT:-5438}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
