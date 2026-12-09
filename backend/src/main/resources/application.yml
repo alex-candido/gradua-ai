@@ -19,6 +19,10 @@ spring:
       hibernate.default_batch_fetch_size: 100
   flyway:
     locations: classpath:db/migration
+  session:
+    jdbc:
+      initialize-schema: never
+    timeout: 30d
 
 springdoc:
   api-docs:
