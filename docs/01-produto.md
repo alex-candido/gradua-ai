@@ -73,7 +73,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 - Fim: "Como foi?" Para cada cadeira: aprovado, reprovado ou trancado; mais as horas de atividades. O plano se recalcula e mostra o que mudou ("a formatura passou de 2030.1 para 2030.2").
 - O Gradua Aí conhece as datas do calendário da instituição e lembra o aluno no início e no fim do semestre (no site primeiro; e-mail depois).
 
-**3. Ajustar a qualquer momento.** Adiar ou adicionar cadeiras, trocar a trilha, mudar a carga ou o limite de cadeiras por semestre. Tudo fica salvo.
+**3. Ajustar a qualquer momento.** Fixar uma cadeira num semestre, adiar ou tirar do plano (optativa que não quer), trocar a trilha, mudar a carga ou o limite de cadeiras por semestre. Tudo fica salvo.
 
 **4. E se?** Cria um cenário a partir do plano principal → altera → compara a formatura com a do principal → descarta, ou torna o cenário o novo principal.
 
@@ -136,8 +136,10 @@ Escolhido pelo usuário: **caminho 1**, porque tudo depende da conta e o ciclo d
 
 | Parte | Entrega | Depende de |
 |---|---|---|
-| A. Conta e plano salvo | cadastro, login, plano principal guardado, fluxos 0, 1, 3 e 6 | — |
-| B. Ciclo do semestre | fluxo 2, estados do semestre, lembretes no site | A |
+| A1. Esqueleto e catálogo | projeto novo, catálogo importado, páginas públicas e `/planner` (o que o Integra faz hoje) | — |
+| A2. Conta e acesso | cadastro, login (senha e Google), e-mails, papéis, admin, auditoria | A1 |
+| A3. Plano salvo | primeiro acesso, plano principal guardado e ajustes, fluxos 0, 1, 3 e 6 | A2 |
+| B. Ciclo do semestre | fluxo 2, estados do semestre, lembretes no site | A3 |
 | C. E se? | fluxos 4 e 5, cenários salvos | A |
 | D. Compartilhar e perfil | fluxos 7 e 8 | A (melhor com B) |
 | E. Importar o histórico | fluxo 9, selo "conferido" | A |

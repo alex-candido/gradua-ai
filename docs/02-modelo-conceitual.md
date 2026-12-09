@@ -46,7 +46,6 @@ erDiagram
   Student ||--o{ Enrollment : "cursa (1 ativo)"
   Enrollment }o--|| Curriculum : "na estrutura"
   Enrollment ||--o{ StudentTerm : "semestres cursados"
-  StudentTerm }o--|| AcademicTerm : "no período"
   StudentTerm ||--o{ Attempt : "cadeiras cursadas"
   Attempt }o--|| CurricularComponent : "da cadeira"
   Enrollment ||--o{ OfficialTranscript : "históricos importados"
@@ -97,7 +96,7 @@ Acesso segue o BRZN (modelo do Spring Security): `User → Role → Privilege`, 
 | Entidade | O que é | Cardinalidade | Exemplo |
 |---|---|---|---|
 | `Enrollment` | o vínculo do aluno com um curso, numa estrutura, desde um semestre de ingresso; **ativo** ou **encerrado** | 1 aluno → N vínculos, só 1 ativo | Alex em Eng. Computação 2024.1, desde 2024.1 |
-| `StudentTerm` | um semestre do aluno: **em curso**, **concluído** ou **trancado** | 1 vínculo → N semestres; cada um num `AcademicTerm` | Alex em 2026.2, concluído |
+| `StudentTerm` | um semestre do aluno: **em curso**, **concluído** ou **trancado** | 1 vínculo → N semestres; identificado pelo código (`2026.2`), com as datas buscadas em `AcademicTerm` quando cadastradas | Alex em 2026.2, concluído |
 | `Attempt` | o aluno cursando uma cadeira num semestre, com o resultado: **aprovado**, **reprovado**, **trancado** ou **aproveitado**; para atividade, as horas | 1 semestre → N tentativas | Cálculo II em 2026.2, reprovado |
 | `OfficialTranscript` | um histórico do SIGAA importado, com o código de autenticação e se foi conferido | 1 vínculo → N históricos | histórico emitido em 10/01/2027, conferido |
 
@@ -110,12 +109,12 @@ O primeiro acesso ("estou no 5º semestre") vira tentativas aprovadas nos semest
 | Entidade | O que é | Cardinalidade | Exemplo |
 |---|---|---|---|
 | `Plan` | as escolhas do aluno para o futuro: trilha, carga e limite de cadeiras por semestre; é o **principal** ou um **cenário** (o cenário lembra de qual plano veio) | 1 vínculo → 1 principal + N cenários | "Plano principal"; "E se eu reprovar Cálculo II" |
-| `PlanAdjustment` | um ajuste à mão: **adiar** ou **adicionar** uma cadeira num semestre | 1 plano → N ajustes | adiar CK0282 para 2027.2 |
+| `PlanAdjustment` | um ajuste à mão: **fixar** uma cadeira num semestre, **adiar** ou **tirar do plano** | 1 plano → N ajustes | adiar CK0282 para 2027.2 |
 | `ShareLink` | um link só de leitura do plano, com o que mostra (só progresso, ou o plano) e se está ativo | 1 plano → N links | `/s/k7x2p`, só progresso |
 
 Os semestres futuros do plano **não são guardados**: são calculados a cada vez pelo planejador (como no Integra), a partir da trajetória, do catálogo, das escolhas e dos ajustes. Assim o plano nunca fica desatualizado.
 
-Mudar de estrutura ou de curso (fluxo 5) cria um cenário sobre um vínculo novo; se o aluno aceitar, o vínculo novo vira o ativo e o antigo é encerrado.
+Mudar de estrutura ou de curso (fluxo 5) cria um cenário que aponta para a estrutura de destino; se o aluno aceitar, nasce o vínculo novo (ligado ao anterior), o antigo é encerrado e o cenário vira o plano principal.
 
 ## 5. O que não é entidade
 
