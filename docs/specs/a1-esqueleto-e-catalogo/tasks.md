@@ -15,4 +15,4 @@ Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar → mostrar
 | T08 | **Catálogo nas telas:** `/`, `/institutions`, `/institutions/:slug`, `/courses/:course` (seletor de estrutura, abas Estrutura e Mapa) | as quatro rotas mostram dados reais da UFC; `?curriculum=` troca a estrutura |
 | T09 | **Planejador:** `/planner` com o planejador do Integra (marcar, "estou no Nº semestre", opções, plano, "E se?"), rascunho no navegador | para um mesmo conjunto marcado, o plano é igual ao do Integra (conferido em 2 cursos) |
 | T10 | **Páginas institucionais:** `/institutional/*` e `/transparency/*` (com fonte e versão do catálogo) | todas respondem 200 e o rodapé leva a elas |
-| T11 | **Deploy:** `vercel.json`, variáveis na Vercel, banco no Neon (o usuário cria o projeto e o banco) | push no `main` publica; as páginas respondem 200 no `*.vercel.app` |
+| T11 | **Deploy (adiada: só quando o produto estiver pronto, decisão do usuário em 09/12/2026):** `vercel.json`, variáveis na Vercel, banco no Neon (o usuário cria o projeto e o banco) | push no `main` publica; as páginas respondem 200 no `*.vercel.app` |

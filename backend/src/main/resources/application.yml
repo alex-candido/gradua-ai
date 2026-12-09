@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: gradua-ai
+  datasource:
+    url: ${GRADUA_DB_URL:jdbc:postgresql://${PGHOST_UNPOOLED:${PGHOST:localhost}}/${PGDATABASE:}?sslmode=${PGSSLMODE:require}}
+    username: ${GRADUA_DB_USER:${PGUSER:}}
+    password: ${GRADUA_DB_PASSWORD:${PGPASSWORD:}}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 100
+  flyway:
+    locations: classpath:db/migration
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+
+gradua:
+  data:
+    version: ${GRADUA_DATA_VERSION:}
+    base-url: ${GRADUA_DATA_BASE_URL:https://cdn.jsdelivr.net/gh/alex-candido/dados-curriculares@{version}/}
