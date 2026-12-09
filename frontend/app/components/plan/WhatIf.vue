@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CatalogItem, PlanView } from '~/types/gradua'
 
-const props = defineProps<{ slug: string, plan: PlanView, catalog: Map<string, CatalogItem> }>()
+const props = defineProps<{ slug: string, curriculum?: string, plan: PlanView, catalog: Map<string, CatalogItem> }>()
 const { fetchPlan } = useCurricula()
 const { student } = useStudentState()
 const { options, deferTo } = usePlanOptions()
@@ -19,7 +19,7 @@ watch([kind, code, () => props.plan], async () => {
   if (kind.value !== 'fail' || !code.value || !first.value) return
   loading.value = true
   const skip = [...(options.value.skip ?? []), `${code.value}-${first.value.number}`]
-  scenario.value = await fetchPlan(props.slug, student.value, { ...options.value, skip })
+  scenario.value = await fetchPlan(props.slug, props.curriculum, student.value, { ...options.value, skip })
   loading.value = false
 })
 
