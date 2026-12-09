@@ -21,6 +21,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -56,6 +57,7 @@ public class Curriculum extends BaseEntity implements Removable {
 	private int standardSemesters;
 
 	@OneToMany(mappedBy = "curriculum", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("id")
 	private List<CurriculumComponent> components = new ArrayList<>();
 
 	@OneToMany(mappedBy = "curriculum", cascade = CascadeType.ALL, orphanRemoval = true)
