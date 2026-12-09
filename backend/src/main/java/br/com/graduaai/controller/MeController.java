@@ -34,6 +34,7 @@ public class MeController {
 		this.accountEmailService = accountEmailService;
 	}
 
+	// POST /api/v1/me/email/resend
 	@Operation(summary = "Reenvia o e-mail de confirmação")
 	@PostMapping("/email/resend")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
@@ -41,12 +42,14 @@ public class MeController {
 		accountEmailService.sendConfirmation(me.getUserId());
 	}
 
+	// GET /api/v1/me
 	@Operation(summary = "Usuário logado, com roles, authorities e formas de login")
 	@GetMapping
 	public MeResponse me(@AuthenticationPrincipal AuthenticatedUser me) {
 		return accountService.getMe(me.getUserId());
 	}
 
+	// PATCH /api/v1/me
 	@Operation(summary = "Atualiza o nome")
 	@PatchMapping
 	public MeResponse updateProfile(@AuthenticationPrincipal AuthenticatedUser me,
@@ -54,6 +57,7 @@ public class MeController {
 		return accountService.updateProfile(me.getUserId(), body);
 	}
 
+	// PUT /api/v1/me/password
 	@Operation(summary = "Troca a senha (exige a senha atual)")
 	@PutMapping("/password")
 	@ResponseStatus(HttpStatus.NO_CONTENT)

@@ -57,6 +57,7 @@ public class AuthController {
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 	}
+	// POST /api/v1/public/auth/register
 	@Operation(summary = "Cria uma conta com e-mail e senha e já entra (cria a sessão)")
 	@PostMapping("/register")
 	@ResponseStatus(HttpStatus.CREATED)
@@ -68,19 +69,24 @@ public class AuthController {
 		return accountService.getMe(user.getId());
 	}
 
+	// POST /api/v1/public/auth/login
 	@Operation(summary = "Entra com e-mail e senha (cria a sessão em cookie)")
 	@PostMapping("/login")
 	public MeResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
 			HttpServletResponse response) {
 		var authentication = authenticate(body.email(), body.password(), request, response);
-		return accountService.getMe(((AuthenticatedUser) authentication.getPrincipal()).getUserId());
+		var userId = ((AuthenticatedUser) authentication.getPrincipal()).getUserId();
+		accountService.recordLogin(userId);
+		return accountService.getMe(userId);
 	}
+	// GET /api/v1/public/auth/providers
 	@Operation(summary = "Formas de login ligadas neste ambiente")
 	@GetMapping("/providers")
 	public AuthProvidersResponse providers() {
 		return new AuthProvidersResponse(googleClient.getIfAvailable() != null);
 	}
 
+	// POST /api/v1/public/auth/password/forgot
 	@Operation(summary = "Envia o link para criar uma nova senha (responde igual se o e-mail não existir)")
 	@PostMapping("/password/forgot")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
@@ -88,6 +94,7 @@ public class AuthController {
 		accountEmailService.sendPasswordReset(body.email());
 	}
 
+	// POST /api/v1/public/auth/password/reset
 	@Operation(summary = "Cria a nova senha com o token do e-mail e encerra as sessões abertas")
 	@PostMapping("/password/reset")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
@@ -95,6 +102,7 @@ public class AuthController {
 		accountEmailService.resetPassword(body.token(), body.newPassword());
 	}
 
+	// POST /api/v1/public/auth/email/confirm
 	@Operation(summary = "Confirma o e-mail com o token do e-mail")
 	@PostMapping("/email/confirm")
 	@ResponseStatus(HttpStatus.NO_CONTENT)

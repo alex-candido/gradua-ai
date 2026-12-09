@@ -34,7 +34,9 @@ public class GoogleLoginService {
 		}
 		var linked = identities.findByProviderAndProviderUserId(IdentityProvider.GOOGLE, profile.subject());
 		if (linked.isPresent()) {
-			return ensureEnabled(linked.get().getUser()).getId();
+			var user = ensureEnabled(linked.get().getUser());
+			user.setLastLoginAt(clock.instant());
+			return user.getId();
 		}
 		var existing = users.findByEmailIgnoreCase(AuthService.normalizeEmail(profile.email()));
 		if (existing.isPresent()) {

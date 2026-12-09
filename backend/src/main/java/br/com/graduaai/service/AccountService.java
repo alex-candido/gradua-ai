@@ -42,6 +42,11 @@ public class AccountService {
 	}
 
 	@Transactional
+	public void recordLogin(Long userId) {
+		find(userId).setLastLoginAt(java.time.Instant.now());
+	}
+
+	@Transactional
 	public void changePassword(Long userId, ChangePasswordRequest request) {
 		var user = find(userId);
 		if (!user.hasPassword()) {

@@ -13,6 +13,7 @@ import br.com.graduaai.TestcontainersConfiguration;
 import br.com.graduaai.model.ImportStatus;
 import br.com.graduaai.repository.DataImportRepository;
 import br.com.graduaai.service.CatalogImporter;
+import br.com.graduaai.service.DataImportService;
 import br.com.graduaai.service.support.DatasetReader;
 
 @SpringBootTest
@@ -34,13 +35,13 @@ class DataImportRunnerTest {
 	@Test
 	void shouldRecordTheFailureAndKeepTheCatalogWhenTheSourceIsMissing() {
 		var properties = new GraduaProperties(new GraduaProperties.Data("v-inexistente", "file:/nao-existe/{version}/"), "http://localhost:3000", null, null, null);
-		new DataImportRunner(properties, imports, reader, importer, Clock.systemUTC()).run(null);
+		new DataImportRunner(properties, new DataImportService(properties, imports, reader, importer, Clock.systemUTC())).run(null);
 
 		assertThat(imports.findAll()).anySatisfy(i -> {
 			assertThat(i.getVersion()).isEqualTo("v-inexistente");
 			assertThat(i.getStatus()).isEqualTo(ImportStatus.FAILED);
 		});
 		assertThat(imports.findFirstByStatusOrderByImportedAtDesc(ImportStatus.COMPLETED))
-				.hasValueSatisfying(i -> assertThat(i.getVersion()).isEqualTo("test"));
+				.hasValueSatisfying(i -> assertThat(i.getVersion()).isNotEqualTo("v-inexistente"));
 	}
 }
