@@ -33,6 +33,9 @@ springdoc:
 
 gradua:
   frontend-url: ${GRADUA_FRONTEND_URL:}
+  google:
+    client-id: ${GRADUA_GOOGLE_CLIENT_ID:}
+    client-secret: ${GRADUA_GOOGLE_CLIENT_SECRET:}
   mail:
     resend-api-key: ${GRADUA_RESEND_API_KEY:}
     from: ${GRADUA_MAIL_FROM:}

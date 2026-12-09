@@ -1,5 +1,6 @@
 package br.com.graduaai.config;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
@@ -25,8 +27,9 @@ import org.springframework.security.web.context.SecurityContextRepository;
 @EnableMethodSecurity
 public class SecurityConfig {
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository)
-			throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository,
+			ObjectProvider<ClientRegistrationRepository> googleClient, GoogleOidcUserService googleOidcUserService,
+			GraduaProperties properties) throws Exception {
 		http
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/*/public/**", "/api/*/institutions/**", "/api/*/institutions",
@@ -42,6 +45,13 @@ public class SecurityConfig {
 				.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
 			.formLogin(form -> form.disable())
 			.httpBasic(basic -> basic.disable());
+		if (googleClient.getIfAvailable() != null) {
+			var frontendUrl = properties.frontendUrl();
+			http.oauth2Login(oauth -> oauth
+				.userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleOidcUserService))
+				.defaultSuccessUrl(frontendUrl, true)
+				.failureUrl(frontendUrl + "/?auth=login&error=google"));
+		}
 		return http.build();
 	}
 

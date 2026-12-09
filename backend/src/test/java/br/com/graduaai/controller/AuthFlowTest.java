@@ -85,6 +85,11 @@ class AuthFlowTest {
 	}
 
 	@Test
+	void shouldSayGoogleIsOffWithoutItsVariables() throws Exception {
+		mvc.perform(get("/api/v1/public/auth/providers")).andExpect(jsonPath("$.google").value(false));
+	}
+
+	@Test
 	void shouldAskForLoginOnMe() throws Exception {
 		mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized());
 	}

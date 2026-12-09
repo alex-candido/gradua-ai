@@ -14,7 +14,15 @@ public record GraduaProperties(
 		@NotNull @Valid Data data,
 		@NotBlank(message = "defina a variável de ambiente GRADUA_FRONTEND_URL (endereço do site)") String frontendUrl,
 		@Valid Superuser superuser,
-		@Valid Mail mail) {
+		@Valid Mail mail,
+		@Valid Google google) {
+	public record Google(String clientId, String clientSecret) {
+		@AssertTrue(message = "defina GRADUA_GOOGLE_CLIENT_ID e GRADUA_GOOGLE_CLIENT_SECRET juntas")
+		public boolean isComplete() {
+			return Superuser.isBlank(clientId) == Superuser.isBlank(clientSecret);
+		}
+	}
+
 	public record Mail(String resendApiKey, String from) {
 		@AssertTrue(message = "defina GRADUA_RESEND_API_KEY e GRADUA_MAIL_FROM juntas")
 		public boolean isComplete() {

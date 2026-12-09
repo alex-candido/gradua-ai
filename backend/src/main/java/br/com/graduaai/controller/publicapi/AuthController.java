@@ -8,6 +8,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +22,7 @@ import br.com.graduaai.controller.support.ApiPaths;
 import br.com.graduaai.dto.LoginRequest;
 import br.com.graduaai.dto.MeResponse;
 import br.com.graduaai.dto.RegisterRequest;
+import br.com.graduaai.dto.AuthProvidersResponse;
 import br.com.graduaai.dto.ForgotPasswordRequest;
 import br.com.graduaai.dto.ResetPasswordRequest;
 import br.com.graduaai.dto.TokenRequest;
@@ -38,15 +42,18 @@ public class AuthController {
 	private final AuthService authService;
 	private final AccountService accountService;
 	private final AccountEmailService accountEmailService;
+	private final ObjectProvider<ClientRegistrationRepository> googleClient;
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextRepository securityContextRepository;
 	private final SessionAuthenticationStrategy sessionStrategy = new ChangeSessionIdAuthenticationStrategy();
 
 	public AuthController(AuthService authService, AccountService accountService, AccountEmailService accountEmailService,
+			ObjectProvider<ClientRegistrationRepository> googleClient,
 			AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
 		this.authService = authService;
 		this.accountService = accountService;
 		this.accountEmailService = accountEmailService;
+		this.googleClient = googleClient;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 	}
@@ -68,6 +75,12 @@ public class AuthController {
 		var authentication = authenticate(body.email(), body.password(), request, response);
 		return accountService.getMe(((AuthenticatedUser) authentication.getPrincipal()).getUserId());
 	}
+	@Operation(summary = "Formas de login ligadas neste ambiente")
+	@GetMapping("/providers")
+	public AuthProvidersResponse providers() {
+		return new AuthProvidersResponse(googleClient.getIfAvailable() != null);
+	}
+
 	@Operation(summary = "Envia o link para criar uma nova senha (responde igual se o e-mail não existir)")
 	@PostMapping("/password/forgot")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
