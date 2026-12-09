@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: levas 1 a 3 aprovadas (09/12); quarta leva (modais) em revisão.
+Data: 09/12/2026. Status: levas 1 a 4 aprovadas (09/12); quinta leva (admin) em revisão.
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -186,11 +186,59 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 - **Estados:** carregando; curso fora do catálogo → aviso "este curso saiu do catálogo em …" sem o botão de planejar; estrutura inexistente na URL → abre a atual com aviso.
 - **Celular × computador:** no celular, a aba Semestres mostra os semestres empilhados (não em linha do tempo), e o mapa abre em tela cheia com zoom; no computador, semestres em colunas lado a lado.
 
+### Modais
+
+Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subindo de baixo (tela quase cheia). Abrem pela URL (`?auth=`, `?settings=`), então "voltar" do navegador fecha. Foco vai para o primeiro campo; `Esc` fecha; ao fechar, o foco volta para o botão que abriu. Erros do formulário aparecem embaixo do campo (`Form`), erros gerais num `Alert` no topo. Sucessos rápidos em `Sonner`.
+
+#### Login (`?auth=`)
+
+- **Objetivo:** entrar ou criar conta sem perder o que estava fazendo.
+- **Ação principal:** "Entrar com Google" quando ligado (menos atrito); senão, o botão do formulário.
+
+| Tela | Conteúdo | Notas |
+|---|---|---|
+| `login` | `Button` "Entrar com Google", `Separator` "ou", e-mail, senha (com mostrar/ocultar), "Entrar"; links "Esqueci a senha" e "Criar conta" | |
+| `signup` | Google, nome, e-mail, senha com indicador de força simples, "Criar conta"; link para termos e privacidade | vindo do "Salvar" do rascunho, o título muda para "Salve seu plano" e explica que o rascunho vira o plano |
+| `forgot` | e-mail, "Enviar link" → estado "Enviamos um link para …" com "reenviar" depois de 60 s | resposta igual para e-mail que não existe |
+| `reset` | nova senha, "Criar nova senha" → vai para `login` com aviso de sucesso | token inválido: texto + "pedir novo link" |
+| `confirm` | carregando → "E-mail confirmado" ou "link inválido" + "reenviar" | abre sozinho pelo link do e-mail |
+
+- **Estados:** enviando (botão com `Spinner`, campos travados); erro de credencial (mensagem genérica no `Alert`); Google com erro (`?error=google`) no `Alert`.
+- **Depois de entrar:** fecha e fica na mesma página; se veio do "Salvar", o rascunho é salvo e aparece o `Sonner` "Plano salvo".
+
+#### Configurações (`?settings=`)
+
+- **Objetivo:** ajustar a conta sem sair do app.
+- **Formato:** `Dialog` largo com `Tabs` verticais no computador (lista de seções à esquerda) e lista de seções → tela da seção no celular.
+
+| Seção | Conteúdo | Parte |
+|---|---|---|
+| Conta | `Avatar` com iniciais, nome (salvar), e-mail com situação da confirmação e "reenviar" | A2 |
+| Segurança | trocar senha (atual + nova) ou, sem senha, "criar senha" pelo link; Google ligado ou não | A2 |
+| Dados | exportar o plano (PDF, agenda `.ics`), excluir a conta (com confirmação digitando o e-mail) | A3 |
+| Notificações | lembretes de início e fim de semestre (`Switch`) | B |
+| Perfil público | ligar, escolher blocos, endereço `/u/…`, ver como os outros veem | D |
+
+- **Estados:** salvando por seção (não trava o modal todo); sucesso em `Sonner`; erro embaixo do campo.
+
+#### Compartilhar (no `/app`)
+
+- **Objetivo:** mandar o plano para alguém em dois toques.
+- **Ação principal:** "Copiar link".
+
+| # | Seção | Componentes | Notas |
+|---|---|---|---|
+| 1 | `ShareToggle` | `Switch` "Link ligado" | desligado: o link mostra "não encontrado" |
+| 2 | `ShareScope` | `RadioGroup`: só o progresso, ou progresso + plano semestre a semestre | nunca mostra reprovações, trancamentos, e-mail nem cenários (texto explicando) |
+| 3 | `ShareLink` | endereço `/s/…`, "Copiar link", "Compartilhar" (menu nativo do celular) | |
+| 4 | `ShareCard` | prévia do cartão em imagem (`ProgressRing`, `GraduationForecast`, curso), "Baixar imagem" | para mandar ou postar |
+
+- **Estados:** gerando o link (primeira vez); copiado (`Sonner`).
+
 ## 5. Próximas levas
 
-1. Modais (login, configurações, compartilhar).
-2. Admin.
-3. `/s/:code`, `/u/:username`, páginas de conteúdo.
+1. Admin.
+2. `/s/:code`, `/u/:username`, páginas de conteúdo.
 
 ## 6. Decisões para conferir
 
@@ -210,3 +258,9 @@ Terceira leva:
 10. Cursos da universidade agrupados por campus, com busca que filtra na hora.
 11. Página do curso em abas (Semestres, Mapa, Optativas e trilhas), com a cadeira abrindo a mesma folha do app em modo leitura.
 12. "Planejar este curso" fixo embaixo no celular; curso fora do catálogo sem o botão.
+
+Quarta leva:
+13. Modais viram `Drawer` de baixo no celular e abrem pela URL (o "voltar" fecha).
+14. "Entrar com Google" como primeira opção quando ligado.
+15. Cadastro vindo do "Salvar" do rascunho com título e texto próprios ("Salve seu plano").
+16. Configurações ganham a seção Dados (exportar e excluir) na A3; excluir pede para digitar o e-mail.
