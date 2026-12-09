@@ -1,6 +1,6 @@
 # Gradua Aí: documento do produto
 
-Data: 09/12/2026. Status: em revisão (MVP).
+Data: 09/12/2026. Status: aprovado (MVP).
 Origem: brainstorming de 09/12/2026, a partir do Integra Universidade (`projects/integra-universidade`).
 
 ## 1. O que é e por quê
