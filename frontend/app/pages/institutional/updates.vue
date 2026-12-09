@@ -3,7 +3,7 @@ const format = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('
 </script>
 
 <template lang="pug">
-SiteSectionPage(section="institutional" title="Novidades" lead="O que mudou no Integra: dados novos, ferramentas e melhorias.")
+SiteSectionPage(section="institutional" title="Novidades" lead="O que mudou no Gradua Aí: dados novos, ferramentas e melhorias.")
   section.section-band
     SiteContainer.section-band-stack
       ol.updates-list

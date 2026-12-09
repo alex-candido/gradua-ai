@@ -4,7 +4,7 @@ import { ChevronRight, Compass, GitBranch, Lock, Map, Route, Sparkles } from '@l
 const audiences = [
   { title: 'Sou estudante', text: 'Descubra quanto falta, o que dá para cursar agora e monte um plano até a formatura.', to: '/', cta: 'Buscar meu curso' },
   { title: 'Sou coordenação', text: 'Confira se a grade do seu curso está certa e veja onde a estrutura cria gargalos.', to: '/transparency/data', cta: 'Ver de onde vêm os dados' },
-  { title: 'Faço pesquisa', text: 'Use um banco aberto de matrizes e pré-requisitos, com a fonte de cada dado.', to: '/docs/research', cta: 'Ver a pesquisa' },
+  { title: 'Faço pesquisa', text: 'Use um banco aberto de matrizes e pré-requisitos, com a fonte de cada dado.', to: '/transparency/data', cta: 'Ver os dados' },
 ]
 const terms = [
   [{ n: 'Cálculo I', s: 'done' }, { n: 'Programação', s: 'done' }, { n: 'Física I', s: 'done' }],
@@ -14,7 +14,7 @@ const terms = [
 </script>
 
 <template lang="pug">
-SiteSectionPage(section="institutional" title="Sobre o Integra" highlight="Integra" lead="Um planejador de curso para quem faz graduação: quanto falta, o que dá para cursar agora e como chegar à formatura.")
+SiteSectionPage(section="institutional" title="Sobre o Gradua Aí" highlight="Gradua Aí" lead="Um planejador de curso para quem faz graduação: quanto falta, o que dá para cursar agora e como chegar à formatura.")
   section.section-band
     SiteContainer.section-split
       .section-block
@@ -22,14 +22,14 @@ SiteSectionPage(section="institutional" title="Sobre o Integra" highlight="Integ
         h2.section-h2 A grade do seu curso #[em não deveria] ser um quebra-cabeça.
         .section-text
           p Pré-requisitos espalhados em PDFs, cargas horárias que não fecham e a pergunta de todo começo de semestre: "o que eu posso pegar agora?".
-          p O Integra junta os dados oficiais do seu curso e responde isso em minutos. Você marca o que já cursou e recebe um plano, semestre a semestre, até a formatura.
+          p O Gradua Aí junta os dados oficiais do seu curso e responde isso em minutos. Você marca o que já cursou e recebe um plano, semestre a semestre, até a formatura.
       .about-preview(aria-hidden="true")
         .about-preview-col(v-for="(col, i) in terms" :key="i")
           p.about-preview-term {{ i + 1 }}º semestre
           .about-preview-card(v-for="c in col" :key="c.n" :class="`is-${c.s}`") {{ c.n }}
   section.section-band.is-dark
     SiteContainer.section-band-inner
-      h2.section-h2 Diga quem você é, #[em e a gente mostra] como o Integra ajuda.
+      h2.section-h2 Diga quem você é, #[em e a gente mostra] como o Gradua Aí ajuda.
       .section-cards.about-audiences
         NuxtLink.section-audience(v-for="a in audiences" :key="a.title" :to="a.to")
           div
@@ -72,14 +72,14 @@ SiteSectionPage(section="institutional" title="Sobre o Integra" highlight="Integ
         p.section-kicker De onde veio
         h2.section-h2 Nasceu na sala de aula, #[em cresceu] para todos os cursos.
         .section-text
-          p O Integra começou como trabalho final de Programação Orientada a Objetos (SMD0017) na Universidade Federal do Ceará. Hoje cobre todos os cursos de graduação da UFC, com as grades do SIGAA e os pré-requisitos dos projetos pedagógicos.
+          p O Gradua Aí nasceu do Integra Universidade, que começou como trabalho final de Programação Orientada a Objetos (SMD0017) na Universidade Federal do Ceará. Hoje cobre todos os cursos de graduação da UFC, com as grades do SIGAA e os pré-requisitos dos projetos pedagógicos.
           p O próximo passo são as outras instituições do Ceará.
   section#equipe.section-band.is-white
     SiteContainer
       .section-block
         p.section-kicker Quem faz
-        h2.section-h2 A #[em equipe] do Integra
-        p.section-text Estudantes da UFC que criaram o Integra na disciplina de Programação Orientada a Objetos (SMD0017).
+        h2.section-h2 A #[em equipe] da primeira versão
+        p.section-text Estudantes da UFC que criaram o Integra Universidade, a primeira versão, na disciplina de Programação Orientada a Objetos (SMD0017).
         SiteTeam
 </template>
 

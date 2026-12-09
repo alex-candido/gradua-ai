@@ -3,7 +3,7 @@ import { CircleCheck } from '@lucide/vue'
 </script>
 
 <template lang="pug">
-SiteSectionPage(section="transparency" title="Privacidade" lead="O Integra foi feito para funcionar sabendo o mínimo possível sobre você." draft)
+SiteSectionPage(section="transparency" title="Privacidade" lead="O Gradua Aí foi feito para funcionar sabendo o mínimo possível sobre você." draft)
   section.section-band
     SiteContainer.section-band-stack
       section.section-block
@@ -32,5 +32,5 @@ SiteSectionPage(section="transparency" title="Privacidade" lead="O Integra foi f
           | navegador, horário) por um período limitado, para segurança e diagnóstico.
       section.section-block
         h2.section-h2 Quando houver contas
-        p.section-text Se o Integra passar a oferecer contas, esta página será atualizada antes, explicando o que muda e pedindo o seu consentimento.
+        p.section-text Se o Gradua Aí passar a oferecer contas, esta página será atualizada antes, explicando o que muda e pedindo o seu consentimento.
 </template>

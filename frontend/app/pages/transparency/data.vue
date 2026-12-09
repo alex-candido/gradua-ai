@@ -7,7 +7,7 @@ const courses = computed(() => (institutions.value ?? []).reduce((sum, i) => sum
 </script>
 
 <template lang="pug">
-SiteSectionPage(section="transparency" title="De onde vêm os dados" lead="Tudo o que o Integra mostra vem de documentos públicos das instituições, e fica aberto para qualquer pessoa conferir.")
+SiteSectionPage(section="transparency" title="De onde vêm os dados" lead="Tudo o que o Gradua Aí mostra vem de documentos públicos das instituições, e fica aberto para qualquer pessoa conferir.")
   section.section-band
     SiteContainer.section-band-stack
       section.section-stats(v-if="institutions")

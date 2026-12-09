@@ -1,4 +1,3 @@
-/** Equipe do Integra (do trabalho final de POO, SMD0017 · UFC). */
 export const team = [
   { name: 'Alex Candido Mourão', course: 'Engenharia de Computação · UFC', role: 'Desenvolvedor' },
   { name: 'Ícaro Adriano de Santana Marreira', course: 'Engenharia de Computação · UFC', role: 'Desenvolvedor' },

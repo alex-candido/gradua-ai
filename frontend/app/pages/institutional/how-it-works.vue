@@ -16,7 +16,7 @@ SiteSectionPage(section="institutional" title="Como funciona" lead="Três passos
             p Use o atalho "Em que semestre você está?" para marcar tudo de uma vez e depois ajuste o que ficou para trás. Optativas e horas de atividades também contam.
           li.section-step(data-step="3")
             h3 Receba e ajuste seu plano
-            p O Integra monta os próximos semestres respeitando pré-requisitos. Mude o limite de horas, escolha uma trilha, defina a meta de formatura, simule cenários e salve como PDF.
+            p O Gradua Aí monta os próximos semestres respeitando pré-requisitos. Mude o limite de horas, escolha uma trilha, defina a meta de formatura, simule cenários e salve como PDF.
       section.section-block
         h2.section-h2 Como o plano é montado
         .section-cards.is-two

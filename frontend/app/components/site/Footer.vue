@@ -10,7 +10,7 @@ footer.gradua-site-footer
         ul.site-footer-links
           li(v-for="link in s.links" :key="link.to")
             NuxtLink.site-footer-link(:to="link.to") {{ link.label }}
-    p.site-footer-notes Dados públicos das estruturas curriculares (SIGAA) e dos PPCs · Nasceu como trabalho final de POO (SMD0017) · UFC
+    p.site-footer-notes Dados públicos das estruturas curriculares (SIGAA) e dos PPCs · Nasceu do Integra Universidade, trabalho final de POO (SMD0017) · UFC
 </template>
 
 <style>
