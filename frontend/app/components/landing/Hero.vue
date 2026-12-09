@@ -96,7 +96,7 @@ section.gradua-landing-hero
 
 <style>
 .gradua-landing-hero {
-  @apply relative overflow-hidden;
+  @apply relative -mt-17 overflow-hidden pt-17;
   .hero-backdrop {
     @apply absolute inset-0 -z-10;
     background:
