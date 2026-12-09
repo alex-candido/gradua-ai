@@ -24,6 +24,8 @@ services:
       GRADUA_DB_USER: ${GRADUA_DB_USER:?defina GRADUA_DB_USER no .env}
       GRADUA_DB_PASSWORD: ${GRADUA_DB_PASSWORD:?defina GRADUA_DB_PASSWORD no .env}
       GRADUA_FRONTEND_URL: ${GRADUA_FRONTEND_URL:-http://localhost:${GRADUA_WEB_PORT:-3001}}
+      GRADUA_SUPERUSER_EMAIL: ${GRADUA_SUPERUSER_EMAIL:-}
+      GRADUA_SUPERUSER_PASSWORD: ${GRADUA_SUPERUSER_PASSWORD:-}
       GRADUA_DATA_VERSION: ${GRADUA_DATA_VERSION:?defina GRADUA_DATA_VERSION no .env}
       GRADUA_DATA_BASE_URL: ${GRADUA_DATA_BASE_URL:-https://cdn.jsdelivr.net/gh/alex-candido/dados-curriculares@{version}/}
     ports:

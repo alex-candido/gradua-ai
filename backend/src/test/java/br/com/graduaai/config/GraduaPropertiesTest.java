@@ -33,4 +33,11 @@ class GraduaPropertiesTest {
 				assertThat(context).hasFailed().getFailure().rootCause()
 						.hasMessageContaining("GRADUA_DATA_VERSION"));
 	}
+
+	@Test
+	void shouldNotStartWithOnlyTheSuperuserEmail() {
+		runner.withPropertyValues("gradua.data.version=v1", "gradua.superuser.email=a@b.c")
+				.run(context -> assertThat(context).hasFailed().getFailure().rootCause()
+						.hasMessageContaining("GRADUA_SUPERUSER_PASSWORD"));
+	}
 }

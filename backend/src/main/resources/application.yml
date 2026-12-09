@@ -33,6 +33,9 @@ springdoc:
 
 gradua:
   frontend-url: ${GRADUA_FRONTEND_URL:}
+  superuser:
+    email: ${GRADUA_SUPERUSER_EMAIL:}
+    password: ${GRADUA_SUPERUSER_PASSWORD:}
   data:
     version: ${GRADUA_DATA_VERSION:}
     base-url: ${GRADUA_DATA_BASE_URL:https://cdn.jsdelivr.net/gh/alex-candido/dados-curriculares@{version}/}
