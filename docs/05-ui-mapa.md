@@ -126,6 +126,8 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 ### `/app` (Meu curso)
 
+- **Referências escolhidas (11/12):** barra de cima com abas, sem menu lateral ([shadcnblocks Dashboard 10](https://www.shadcnblocks.com/block/dashboard10)); linha de números no topo ([shadcn/studio Dashboard Shell 10](https://shadcnstudio.com/blocks/dashboard-and-application/dashboard-shell)); semestres como quadro, com contagem no cabeçalho da coluna ([ReUI Kanban Board 3](https://reui.io/blocks/application/kanban-board/kanban-board-3)). Os três são pagos: só referência visual.
+- **Feito (11/12):** `AppTopBar` (curso, abas Meu curso / Minha semana, conta), `CourseStat` × 4 (% feito, formatura, semestres que faltam, próximo semestre), `TaskCard` (e-mail não confirmado; cadeiras fora do plano; "Agora não" esconde), `TermTimeline` com "Já feitas" (4 visíveis, "Ver as outras") e os semestres do plano; `AppTabBar` no celular. O plano vem do rascunho do `/app/start` guardado no navegador (store `plan`); guardar o plano na conta depende de uma parte nova do backend.
 - **Objetivo:** a aluna sabe onde está no curso e o que fazer agora.
 - **Ação principal:** a do `TaskCard` (quando houver); sem pendência, tocar numa cadeira para ajustar.
 - **Seções, em ordem:**

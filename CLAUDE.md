@@ -15,10 +15,15 @@ Ciclo: produto → modelo conceitual → modelo lógico → por parte: spec → 
 
 | Pasta | Conteúdo |
 |---|---|
-| `docs/` | `01-produto`, `02-modelo-conceitual`, `03-modelo-logico` |
+| `docs/` | `01-produto`, `02-modelo-conceitual`, `03-modelo-logico`, `04-ui-ux`, `05-ui-mapa`, `06-processo-de-tela` |
 | `docs/specs/<parte>/` | `spec.md` e `tasks.md` de cada parte (A1, A2, A3, B...) |
 | `backend/` | Spring Boot 4.1, Java 21, pacote `br.com.graduaai` (camadas + `exception/` para erros da API) |
 | `frontend/` | Nuxt 4, bun, Tailwind v4, Vue com Pug |
+
+## Telas
+
+- Toda página ou modal nova segue o [`docs/06-processo-de-tela.md`](docs/06-processo-de-tela.md), do passo 0 ao 9: referências mostradas e escolhidas antes de construir, peça no `/ui` antes da tela, conferência no Chrome e no celular antes de mostrar.
+- Credenciais de teste só no `test-account.local.txt` (fora do git), nunca no chat.
 
 ## Convenções
 
