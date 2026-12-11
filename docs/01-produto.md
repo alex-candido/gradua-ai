@@ -1,6 +1,6 @@
 # Gradua Aí: documento do produto
 
-Data: 09/12/2026. Status: aprovado (MVP).
+Data: 11/12/2026. Status: em revisão (conta para ver e salvar o plano, decisão de 11/12).
 Origem: brainstorming de 09/12/2026, a partir do Integra Universidade (`projects/integra-universidade`).
 
 ## 1. O que é e por quê
@@ -15,7 +15,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 
 - **Aluno de graduação** (usuário principal). Começa pela UFC; o escopo de instituições é o Ceará.
 - **Quem lê o perfil público do aluno** (sem conta): o **recrutador de estágio** (quando ele se forma, o que já sabe, se está disponível) e o **professor que escolhe bolsista ou monitor** (se já cursou os pré-requisitos, se já fez pesquisa ou monitoria).
-- **Visitante sem conta:** usa o planejamento avulso (como o Integra hoje) e cria a conta quando quer guardar.
+- **Visitante sem conta:** consulta universidades e cursos e responde as perguntas do criar o plano; para ver e guardar o plano, cria a conta.
 
 ## 3. Objetivos, não objetivos e antiobjetivos
 
@@ -64,7 +64,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 
 ### 6.2 Fluxos do aluno
 
-**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/start`), marca o que já cursou, vê o plano. Ao clicar em "Salvar", cria a conta e o rascunho vira o plano dele.
+**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/start`), marca o que já cursou e gera o plano. Para ver e salvar o plano, cria a conta (conta no fim, decisão de 11/12); as respostas ficam no navegador até lá.
 
 **1. Primeiro acesso.** Cria a conta → escolhe instituição, curso, estrutura curricular e semestre de ingresso → marca o que já cursou (atalho "estou no Nº semestre", que marca tudo até o anterior, e depois ajusta) → o plano é gerado → ajusta trilha, carga e cadeiras → este é o plano principal.
 
@@ -107,7 +107,7 @@ Três áreas, cada uma com um papel e uma identidade visual:
 
 **Regra:** o catálogo é para ver (landing, público); o plano é para fazer (só no app). Não há planejador na landing: o `/planner` do Integra deixa de existir.
 
-**Ponto de partida:** sempre `/app/start`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/start?course=...`, pulando a escolha do curso). O app abre sem conta: o rascunho fica no navegador e "Salvar" pede o cadastro.
+**Ponto de partida:** sempre `/app/start`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/start?course=...`, pulando a escolha do curso). O `/app/start` funciona sem conta (as respostas ficam no navegador); ao gerar o plano, "Salvar meu plano" pede o cadastro. O resto do app (`/app`, `/app/week`) exige conta.
 
 Rotas em inglês, textos em português.
 
@@ -120,9 +120,9 @@ Rotas em inglês, textos em português.
 | `/u/:username` | público | perfil acadêmico, só leitura |
 | `/institutional/*` | público | sobre, como funciona, novidades, contato |
 | `/transparency/*` | público | dados, privacidade, termos, cookies |
-| `/app` | aluno (sem conta: rascunho) | **Meu curso:** progresso e formatura no topo, pendência do momento, linha do tempo dos semestres (passados = histórico, atual, futuros = plano); tocar numa cadeira abre as ações; "E se?" liga o modo simulação na mesma tela |
+| `/app` | aluno (com conta) | **Meu curso:** progresso e formatura no topo, pendência do momento, linha do tempo dos semestres (passados = histórico, atual, futuros = plano); tocar numa cadeira abre as ações; "E se?" liga o modo simulação na mesma tela |
 | `/app/week` | aluno | **Minha semana:** grade de horários do semestre atual |
-| `/app/start` | aluno (sem conta: rascunho) | criar o plano (primeiro acesso) |
+| `/app/start` | qualquer pessoa; conta pedida no fim | criar o plano (primeiro acesso) |
 | `/admin` | admin | painel com números agregados |
 | `/admin/users` | admin | contas (sem acesso aos planos) |
 | `/admin/imports` | admin | versões do catálogo |

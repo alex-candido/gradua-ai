@@ -82,8 +82,9 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 |---|---|---|---|
 | `InstitutionCard` | uma universidade no catálogo | `/`, busca | com logo/sigla, nº de cursos, cidade; carregando |
 | `CourseCard` | um curso | universidade, busca, criar o plano | grau, turno, campus; selecionado |
-| `ComponentChip` | **a cadeira**, sempre igual | linha do tempo, folha, página do curso, semana, criar o plano | feita, em curso, planejada, disponível, bloqueada (pré-requisito), fixada, reprovada; com a cor da cadeira; compacto ou completo |
-| `TermColumn` | **um semestre** com suas cadeiras | linha do tempo, página do curso, compartilhado | passado (verde), atual ("agora"), futuro; carga e nº de cadeiras; acima do limite |
+| `ComponentChip` | **a cadeira**, sempre igual | linha do tempo, folha, página do curso, semana, criar o plano | feita, em curso, planejada, disponível, bloqueada (pré-requisito), fixada, reprovada; linha extra opcional ("Exige: …"); **um formato só** |
+| `TermColumn` | **um semestre** com suas cadeiras | linha do tempo, página do curso, compartilhado | passado (verde), atual ("agora"), futuro; carga e nº de cadeiras (ou "3 de 5 feitas"); acima do limite; ação no topo ("Marcar todas") |
+| `TermTimeline` | **a linha do tempo de semestres**, a mesma em todas as telas | criar o plano (o que já cursou e o resultado), `/app`, compartilhado | rola para o lado com setas no computador e deslizando no celular; cada semestre é um `TermColumn` |
 | `ProgressRing` | % concluído | topo do app, compartilhado, perfil | tamanho grande e pequeno; toque abre detalhes |
 | `GraduationForecast` | formatura prevista | topo do app, modo simulação, compartilhado | normal; comparando ("2030.1 → 2030.2", melhor/pior) |
 | `RequirementGroups` | quanto falta por grupo (obrigatórias, optativas, atividades) | detalhes do progresso, página do curso | barras por grupo |
@@ -95,6 +96,13 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | `TermShortcut` | "Estou no Nº semestre": marca as obrigatórias dos semestres anteriores | criar o plano, editar histórico | escolha do semestre; resumo do que foi marcado |
 | `CurriculumPicker` | escolher a estrutura curricular de um curso | página do curso, criar o plano | atual marcada; antigas; fora do catálogo |
 | `ScheduleInput` | o horário de uma cadeira | Minha semana | colar código do SIGAA (`24M12`) com prévia; ou dias e horas manuais; sala e professor opcionais; código inválido |
+
+### Regra de padronização
+
+- Semestres aparecem sempre pela `TermTimeline`; não existe outra lista ou carrossel de semestres.
+- A cadeira (`ComponentChip`) tem um formato só em todas as telas.
+- Antes de ser usada numa tela, a peça existe no `/ui`.
+- Variação nova entra na peça, como propriedade, e não na tela.
 
 ## 4. Páginas
 
@@ -143,17 +151,18 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 | Passo | Pergunta | Componentes | Notas |
 |---|---|---|---|
-| 1 | Qual a sua universidade? | `Command` de busca + `InstitutionCard` | as mais usadas aparecem antes de digitar |
-| 2 | Qual o seu curso? | busca + `CourseCard` (campus, turno) | filtro por campus quando houver vários |
-| 3 | Qual a sua estrutura curricular? | `Card` por estrutura, a atual marcada como "a mais comum" | pula sozinho se só houver uma; texto curto explicando o que é |
-| 4 | Quando você entrou? | `Select` de período (2025.2…) | mostra "você está no Nº semestre" calculado pelo calendário |
-| 5 | O que você já cursou? | `TermShortcut` + lista por semestre com `ComponentChip` marcável | o atalho marca tudo até o semestre anterior; depois ajusta (ex.: tocar em Cálculo II → "reprovei"); busca de cadeira para achar rápido |
+| 1 | Qual a sua universidade? | busca + filtro por tipo (pílulas) e estado (`Select`) + cartões em grade | sem filtro, mostra as 6 mais buscadas; com filtro, 12 por vez e "ver mais" |
+| 2 | Qual o seu curso? | busca + `Select` de campus, grau e turno + cartões agrupados por campus | o grupo mostra a quantidade de cursos; o nome do curso vem sem o campus |
+| 3 | Qual a sua estrutura curricular? | `Select` com a estrutura em vigor já marcada | sempre aparece; abaixo, carga total e nº de semestres |
+| 4 | Quando você entrou? | botões de período, do mais recente ao mais antigo, cada um com "Nº sem." | embaixo, uma linha: "Em 2026.2, você está no 6º semestre" |
+| 5 | O que você já cursou? | abas Obrigatórias (atalho + `TermTimeline`), Optativas (busca + cadeiras), Atividades (horas feitas de cada uma) | a cadeira mostra o que exige (e o sugerido, marcado como não oficial); progresso na barra de baixo; aviso de cadeira sem pré-requisito |
+| 6 | Como você quer cursar? | trilha (cartões, se o curso tiver), horas por semestre, cadeiras por semestre | horas mostram quanto dá por semana; cadeiras acima do que cabe nas horas ficam bloqueadas |
 | — | Gerando seu plano | animação curta montando as colunas | não é espera falsa: é o cálculo de verdade |
-| — | Seu plano está pronto | `ProgressRing`, `GraduationForecast`, prévia da `TermTimeline` | "Ver meu plano" → `/app`; sem conta, "Salvar" → cadastro |
+| — | Seu plano está pronto | frase com %, semestres que faltam e formatura; barras por grupo; `TermTimeline` com todos os semestres | "Salvar meu plano" → `/app`; sem conta, abre o cadastro |
 
 - **Guia do primeiro uso:** na primeira abertura do `/app` depois daqui, três dicas curtas apontando a formatura, uma cadeira ("toque para ajustar") e o "E se?". Pode pular; não volta depois.
 - **Estados:** catálogo carregando (`Skeleton` dos cartões); universidade sem o curso (pedido de inclusão); sem conta, o progresso dos passos fica no navegador e sobrevive a recarregar a página.
-- **Celular × computador:** no celular, tela cheia com o botão "Continuar" fixo embaixo; no computador, cartão central largo e, no passo 5, os semestres lado a lado.
+- **Celular × computador:** no celular, tela cheia com o botão "Continuar" fixo embaixo; no computador, cartão central da mesma largura em todos os passos; os semestres sempre na `TermTimeline`.
 
 ### `/app/week` (Minha semana)
 
