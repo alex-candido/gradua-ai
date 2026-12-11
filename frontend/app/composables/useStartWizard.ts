@@ -142,7 +142,7 @@ export function useStartWizard() {
     wantsToSave.value = true
     router.replace({ query: { ...route.query, auth: 'signup' } })
   }
-  watch(me, (user) => { if (user && wantsToSave.value) navigateTo('/app') })
+  watch([me, () => route.query.auth], ([user, auth]) => { if (user && wantsToSave.value && !auth) navigateTo('/app') })
 
   const loading = computed(() => ({
     institutions: institutionsStatus.value === 'pending',
@@ -313,7 +313,7 @@ export function usePlanPreferences(draft: Ref<StartDraft>, curriculum: Ref<Curri
 export function usePlanResult(plan: Ref<PlanView | null>) {
   const percentDone = computed(() => {
     const total = plan.value?.progress.total
-    return total ? Math.round((total.doneHours / total.requiredHours) * 100) : 0
+    return total ? percent(total.doneHours, total.requiredHours) : 0
   })
   const graduation = computed(() => plan.value?.terms.at(-1)?.label ?? currentTerm())
   const remaining = computed(() => plan.value?.terms.length ?? 0)

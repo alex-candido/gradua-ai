@@ -39,6 +39,13 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
         GraduationForecast(term="2028.2" :remaining="4")
         GraduationForecast(term="2029.1" previous="2028.2")
         GraduationForecast(term="2028.1" previous="2028.2")
+      h3.ui-catalog-sub Números do curso
+      .ui-catalog-stats
+        CourseStat(label="Do curso feito" value="53%" hint="1896 de 3600 h")
+        CourseStat(label="Formatura prevista" value="2029.1" hint="6º semestre agora (2026.2)" highlight)
+        CourseStat(label="Semestres que faltam" value="5" hint="até 384 h por semestre")
+      h3.ui-catalog-sub Pendência do momento
+      TaskCard(title="Confirme o seu e-mail" text="Mandamos um link para ana@exemplo.com. Sem confirmar, não dá para recuperar a conta." action="Reenviar e-mail" dismissible)
 
     section#buttons.ui-catalog-section
       h2.ui-catalog-section-title Botões
@@ -281,6 +288,7 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
 </template>
 
 <style>
+.ui-catalog-stats { @apply grid gap-3 sm:grid-cols-3; }
 .gradua-ui-catalog {
   @apply min-h-screen bg-background;
   .ui-catalog-container { @apply mx-auto w-full max-w-5xl px-4; }

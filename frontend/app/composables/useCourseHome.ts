@@ -1,0 +1,66 @@
+import { useSessionStorage } from '@vueuse/core'
+import { storeToRefs } from 'pinia'
+import type { ChipStatus } from '~/components/domain/ComponentChip.vue'
+
+export interface HomeChip { code: string, name: string, hours: number, status: ChipStatus }
+export interface HomeTerm { key: string, name: string, hours: number, count: number, when: 'past' | 'current' | 'future', chips: HomeChip[] }
+
+export function useCourseHome() {
+  const store = usePlanStore()
+  const { plan, curriculum, status, hasPlan, draft } = storeToRefs(store)
+  const { me } = useAuth()
+  const now = currentTerm()
+
+  onMounted(() => { if (hasPlan.value && !plan.value) store.load() })
+
+  const course = computed(() => curriculum.value?.course)
+  const total = computed(() => plan.value?.progress.total)
+  const percentDone = computed(() => total.value ? percent(total.value.doneHours, total.value.requiredHours) : 0)
+  const graduation = computed(() => plan.value?.graduation ?? plan.value?.terms.at(-1)?.label ?? '')
+  const remaining = computed(() => plan.value?.terms.length ?? 0)
+  const semester = computed(() => draft.value?.entry ? semesterNumber(draft.value.entry) : 0)
+  const next = computed(() => plan.value?.terms[0])
+
+  const stats = computed(() => [
+    { key: 'done', label: 'Do curso feito', value: `${percentDone.value}%`, hint: total.value ? `${total.value.doneHours} de ${total.value.requiredHours} h` : '' },
+    { key: 'graduation', label: 'Formatura prevista', value: graduation.value, hint: `${semester.value}º semestre agora (${now})`, highlight: true },
+    { key: 'remaining', label: 'Semestres que faltam', value: String(remaining.value), hint: `até ${plan.value?.maxHoursPerTerm ?? 0} h por semestre` },
+    { key: 'next', label: `Próximo semestre${next.value ? ` (${next.value.label})` : ''}`, value: next.value ? `${next.value.hours} h` : '—', hint: next.value ? `${next.value.components.length} cadeiras` : '' },
+  ])
+
+  const showAllDone = ref(false)
+  const DONE_PREVIEW = 4
+  const hiddenDone = computed(() => showAllDone.value ? 0 : Math.max(0, (plan.value?.completed.length ?? 0) - DONE_PREVIEW))
+
+  const terms = computed<HomeTerm[]>(() => {
+    if (!plan.value) return []
+    const completed = plan.value.completed
+    const past: HomeTerm[] = completed.length
+      ? [{
+          key: 'done', name: 'Já feitas', when: 'past', count: completed.length,
+          hours: completed.reduce((n, c) => n + c.completedHours, 0),
+          chips: (showAllDone.value ? completed : completed.slice(0, DONE_PREVIEW)).map(c => ({ code: c.code, name: c.name, hours: c.completedHours, status: 'done' as const })),
+        }]
+      : []
+    return [...past, ...plan.value.terms.map(t => ({
+      key: t.label, name: t.label, when: 'future' as const, count: t.components.length, hours: t.hours,
+      chips: t.components.map(c => ({ code: c.code, name: c.name, hours: c.workloadHours, status: 'planned' as const })),
+    }))]
+  })
+
+  const dismissed = useSessionStorage<string[]>('gradua.dismissed-tasks', [])
+  const dismissTask = (kind: string) => { dismissed.value = [...dismissed.value, kind] }
+
+  const task = computed(() => {
+    if (me.value && !me.value.emailVerified && !dismissed.value.includes('email')) {
+      return { title: 'Confirme o seu e-mail', text: `Mandamos um link para ${me.value.email}. Sem confirmar, não dá para recuperar a conta.`, action: 'Reenviar e-mail', kind: 'email' as const }
+    }
+    if (plan.value?.unplanned.length && !dismissed.value.includes('pace')) {
+      const n = plan.value.unplanned.length
+      return { title: `${n} ${n === 1 ? 'cadeira ficou' : 'cadeiras ficaram'} fora do plano`, text: 'Elas não couberam nos semestres com o limite atual de horas. Ajuste o ritmo para encaixar.', action: 'Ajustar o ritmo', kind: 'pace' as const }
+    }
+    return null
+  })
+
+  return { status, hasPlan, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.load() }
+}

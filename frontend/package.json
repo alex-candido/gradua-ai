@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.89.0",
+    "@pinia/nuxt": "^1.0.3",
     "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "embla-carousel-vue": "^8.6.0",
     "nuxt": "4.7.0",
+    "pinia": "^4.1.0",
     "reka-ui": "^2.12.0",
     "shadcn-nuxt": "2.9.0",
     "vue-sonner": "^2.0.9"
