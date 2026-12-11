@@ -24,12 +24,14 @@ export function useUiCatalog() {
     { name: 'Redes de Computadores', code: 'CK0117', hours: 64, status: 'planned', pinned: true },
     { name: 'Banco de Dados', code: 'CK0114', hours: 64, status: 'available' },
     { name: 'Compiladores', code: 'CK0115', hours: 64, status: 'blocked' },
-    { name: 'Física II', code: 'CB0602', hours: 64, status: 'failed' },
+    { name: 'Física II', code: 'CB0602', hours: 64, status: 'failed', detail: 'Exige: Física I, Cálculo I' },
   ] as const
   const terms = [
-    { name: '2026.1', when: 'past', hours: 352, limit: 0, items: [{ name: 'Cálculo I', status: 'done' }, { name: 'Física I', status: 'done' }, { name: 'Física II', status: 'failed' }] },
-    { name: '2026.2', when: 'current', hours: 384, limit: 0, items: [{ name: 'Estruturas de Dados', status: 'current' }, { name: 'Cálculo II', status: 'current' }, { name: 'Física II', status: 'current' }] },
-    { name: '2027.1', when: 'future', hours: 448, limit: 416, items: [{ name: 'Redes de Computadores', status: 'planned' }, { name: 'Banco de Dados', status: 'available' }, { name: 'Compiladores', status: 'blocked' }] },
+    { key: '2026.1', count: 3, name: '2026.1', when: 'past', hours: 352, limit: 0, items: [{ name: 'Cálculo I', status: 'done' }, { name: 'Física I', status: 'done' }, { name: 'Física II', status: 'failed' }] },
+    { key: '2026.2', count: 3, name: '2026.2', when: 'current', hours: 384, limit: 0, items: [{ name: 'Estruturas de Dados', status: 'current' }, { name: 'Cálculo II', status: 'current' }, { name: 'Física II', status: 'current' }] },
+    { key: '2027.1', count: 3, name: '2027.1', when: 'future', hours: 448, limit: 416, items: [{ name: 'Redes de Computadores', status: 'planned' }, { name: 'Banco de Dados', status: 'available' }, { name: 'Compiladores', status: 'blocked' }] },
+    { key: '2027.2', count: 2, name: '2027.2', when: 'future', hours: 128, limit: 0, items: [{ name: 'Compiladores', status: 'planned' }, { name: 'Sistemas Operacionais', status: 'planned' }] },
+    { key: '2028.1', count: 2, name: '2028.1', when: 'future', hours: 128, limit: 0, items: [{ name: 'TCC I', status: 'planned' }, { name: 'Estágio', status: 'planned' }] },
   ] as const
   return { chips, terms, sections, form, progress, step, steps, rows, notify, notifyError }
 }

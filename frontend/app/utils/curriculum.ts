@@ -4,7 +4,7 @@ type Item = CurriculumDetail['components'][number]
 
 export function courseCrumbs(detail: CurriculumDetail) {
   const course = detail.course
-  const institutionPath = `/institutions/${course.institutionSlug}`
+  const institutionPath = `/old/institutions/${course.institutionSlug}`
   return [
     { label: 'Início', to: '/' },
     { label: course.institutionAcronym, to: institutionPath },

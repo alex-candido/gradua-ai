@@ -8,7 +8,7 @@ const others = computed(() => props.course.curricula.filter(c => !c.current))
 
 <template lang="pug">
 article.gradua-institutions-course-card
-  NuxtLink.course-card-link(:to="`/courses/${course.slug}`")
+  NuxtLink.course-card-link(:to="`/old/courses/${course.slug}`")
     span.course-card-name {{ course.name }}
     span.course-card-kind {{ course.degreeLabel }} · {{ course.shiftLabel }}
     span.course-card-profile {{ course.standardSemesters }} semestres · {{ hours(course.totalHours) }}
@@ -19,7 +19,7 @@ article.gradua-institutions-course-card
     summary.course-card-others-toggle Entrou antes? Outras estruturas
     ul.course-card-others-list
       li(v-for="c in others" :key="c.slug")
-        NuxtLink.course-card-others-link(:to="{ path: `/courses/${course.slug}`, query: { curriculum: c.code } }") Estrutura {{ c.code }}
+        NuxtLink.course-card-others-link(:to="{ path: `/old/courses/${course.slug}`, query: { curriculum: c.code } }") Estrutura {{ c.code }}
 </template>
 
 <style>

@@ -32,8 +32,8 @@ const firstOpen = terms.value.find(t => !t.complete)?.anchor
 const termNumbers = computed(() => terms.value.map(t => Number(t.anchor.replace('term-', ''))))
 const currentTerm = termNumbers.value.find((_, i) => !terms.value[i]!.complete)
 const total = computed(() => check.value?.progress.total)
-const mapTo = computed(() => ({ path: `/courses/${slug}/map`, query: route.query }))
-const planTo = computed(() => ({ path: '/planner', query: { course: slug, ...route.query } }))
+const mapTo = computed(() => ({ path: `/old/courses/${slug}/map`, query: route.query }))
+const planTo = computed(() => ({ path: '/old/planner', query: { course: slug, ...route.query } }))
 </script>
 
 <template lang="pug">

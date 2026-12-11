@@ -6,7 +6,7 @@ defineProps<{ item: InstitutionSummary }>()
 </script>
 
 <template lang="pug">
-NuxtLink.gradua-home-institution-card(:to="`/institutions/${item.slug}`")
+NuxtLink.gradua-home-institution-card(:to="`/old/institutions/${item.slug}`")
   .institution-card-head
     span.institution-card-acronym {{ item.acronym }}
     span.badge.institution-card-category {{ item.categoryLabel }}

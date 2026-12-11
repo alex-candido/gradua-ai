@@ -5,6 +5,7 @@ const props = withDefaults(defineProps<{
   count: number
   when?: 'past' | 'current' | 'future'
   limit?: number
+  progress?: string
 }>(), { when: 'future', limit: 0 })
 
 const overLimit = computed(() => props.limit > 0 && props.hours > props.limit)
@@ -15,10 +16,11 @@ section.gradua-term-column(:class="[`is-${when}`, { 'is-over': overLimit }]" :ar
   header.term-head
     .term-title-row
       h3.term-title {{ name }}
+      slot(name="actions")
       Badge.term-now(v-if="when === 'current'") agora
       Badge.term-done(v-else-if="when === 'past'" variant="secondary") cursado
     p.term-meta
-      span {{ count }} {{ count === 1 ? 'cadeira' : 'cadeiras' }}
+      span {{ progress ?? `${count} ${count === 1 ? 'cadeira' : 'cadeiras'}` }}
       span.term-hours(:title="overLimit ? `Acima do limite de ${limit} h` : undefined") {{ hours }} h
   .term-body
     slot
@@ -26,7 +28,7 @@ section.gradua-term-column(:class="[`is-${when}`, { 'is-over': overLimit }]" :ar
 
 <style>
 .gradua-term-column {
-  @apply flex w-full min-w-60 flex-col gap-3 rounded-2xl border bg-muted/50 p-3;
+  @apply flex w-full flex-col gap-3 rounded-2xl border bg-muted/50 p-3;
   &.is-current { @apply border-highlight/40 bg-highlight-soft/40 ring-4 ring-highlight/10; }
   &.is-past { @apply border-success/20 bg-success-soft/40; }
   .term-head { @apply px-1; }

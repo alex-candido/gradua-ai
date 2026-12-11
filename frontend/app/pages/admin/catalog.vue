@@ -22,7 +22,7 @@ const { data, onlyRemoved, courses } = await useAdminCatalog()
       tbody
         tr(v-for="course in courses" :key="course.slug")
           td
-            NuxtLink(class="text-brand hover:underline" :to="`/courses/${course.slug}`") {{ course.name }}
+            NuxtLink(class="text-brand hover:underline" :to="`/old/courses/${course.slug}`") {{ course.name }}
             .admin-muted {{ course.slug }}
             span.admin-tag.is-bad(v-if="course.removedAt") fora desde {{ formatDate(course.removedAt) }}
           td {{ course.institution }} · {{ course.campus }}

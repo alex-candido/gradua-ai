@@ -16,10 +16,6 @@ section#universidades.gradua-landing-institutions
         p.institutions-lead
           | {{ institutions.length }} universidades e {{ totalCourses.toLocaleString('pt-BR') }} cursos,
           | com as estruturas curriculares oficiais.
-      Button(variant="outline" as-child)
-        NuxtLink(to="/institutions")
-          | Ver todas
-          ArrowUpRight
 
     Tabs.institutions-tabs(v-model="state")
       TabsList.institutions-tablist

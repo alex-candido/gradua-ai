@@ -24,15 +24,14 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
     section#domain.ui-catalog-section
       h2.ui-catalog-section-title Domínio
       p.ui-catalog-lead A cadeira, o semestre, o progresso e a formatura: as peças que só o Gradua Aí tem.
-      h3.ui-catalog-sub Cadeira · todos os estados
+      h3.ui-catalog-sub Cadeira · todos os estados (sempre o mesmo formato)
       .ui-catalog-chips
         ComponentChip(v-for="c in chips" :key="c.name" v-bind="c")
-      .ui-catalog-row
-        ComponentChip.ui-catalog-compact(v-for="c in chips" :key="`c-${c.name}`" :name="c.name" :status="c.status" compact)
-      h3.ui-catalog-sub Semestres · cursado, agora, futuro acima do limite
-      .ui-catalog-terms
-        TermColumn(v-for="t in terms" :key="t.name" :name="t.name" :when="t.when" :hours="t.hours" :count="t.items.length" :limit="t.limit")
-          ComponentChip(v-for="i in t.items" :key="i.name" :name="i.name" :status="i.status" compact)
+      h3.ui-catalog-sub Linha do tempo · a mesma em todas as telas
+      TermTimeline(:terms="terms")
+        template(#term="{ term }")
+          TermColumn(:name="term.name" :when="term.when" :hours="term.hours" :count="term.count" :limit="term.limit")
+            ComponentChip(v-for="i in term.items" :key="i.name" :name="i.name" :status="i.status")
       h3.ui-catalog-sub Progresso e formatura
       .ui-catalog-domain-row
         ProgressRing(:value="62")
@@ -306,8 +305,6 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
   .ui-catalog-carousel { @apply mx-12; }
   .ui-catalog-sub { @apply pt-2 text-sm font-semibold text-muted-foreground; }
   .ui-catalog-chips { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
-  .ui-catalog-compact { @apply w-auto; }
-  .ui-catalog-terms { @apply flex gap-4 overflow-x-auto pb-2; }
   .ui-catalog-domain-row { @apply flex flex-wrap items-center gap-6; }
 }
 </style>

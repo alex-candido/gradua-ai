@@ -23,7 +23,7 @@ export function useLandingSearch(institutions: Ref<InstitutionSummary[]>) {
   function go(slug?: string) {
     open.value = false
     const target = slug ?? results.value[0]?.slug
-    navigateTo(target ? `/institutions/${target}` : { path: '/institutions', query: { q: query.value || undefined } })
+    navigateTo(target ? `/institutions/${target}` : { path: '/', hash: '#universidades' })
   }
 
   return { query, open, results, popular, go }

@@ -13,7 +13,7 @@ useSeoMeta({ title: () => `Mapa de pré-requisitos · ${course.value.name} · Gr
 
 const { done } = useStudentState()
 const crumbs = computed(() => courseCrumbs(curriculum.value))
-const editTo = computed(() => ({ path: `/courses/${slug}`, query: route.query }))
+const editTo = computed(() => ({ path: `/old/courses/${slug}`, query: route.query }))
 </script>
 
 <template lang="pug">

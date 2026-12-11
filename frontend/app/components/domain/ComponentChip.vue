@@ -8,28 +8,29 @@ const props = withDefaults(defineProps<{
   status: ChipStatus
   code?: string
   hours?: number
+  detail?: string
   pinned?: boolean
-  compact?: boolean
-}>(), { code: '', hours: 0 })
+}>(), { code: '', hours: 0, detail: '' })
 
 const labels: Record<ChipStatus, string> = {
-  done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'Disponível', blocked: 'Falta pré-requisito', failed: 'Reprovada',
+  done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada',
 }
 const statusLabel = computed(() => labels[props.status])
 </script>
 
 <template lang="pug">
-button.gradua-component-chip(type="button" :class="[`is-${status}`, { 'is-compact': compact }]" :aria-label="`${name}, ${statusLabel}`")
+button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="`${name}, ${statusLabel}`")
   span.chip-dot(aria-hidden="true")
     Check(v-if="status === 'done'")
     Lock(v-else-if="status === 'blocked'")
     X(v-else-if="status === 'failed'")
   span.chip-body
-    span.chip-name {{ name }}
-    span.chip-meta(v-if="!compact")
+    span.chip-name(:title="name") {{ name }}
+    span.chip-meta
       span(v-if="code") {{ code }}
       span(v-if="hours") {{ hours }} h
       span.chip-status {{ statusLabel }}
+    span.chip-detail(v-if="detail") {{ detail }}
   Pin.chip-pin(v-if="pinned" aria-label="Fixada")
 </template>
 
@@ -37,7 +38,7 @@ button.gradua-component-chip(type="button" :class="[`is-${status}`, { 'is-compac
 .gradua-component-chip {
   --chip: var(--primary);
   --chip-soft: var(--secondary);
-  @apply flex w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left transition;
+  @apply flex w-full items-start gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left transition;
   &:hover { @apply border-(--chip)/50 shadow-sm; }
   &:focus-visible { @apply ring-4 ring-ring/20 outline-none; }
   &.is-done { --chip: var(--color-success); --chip-soft: var(--color-success-soft); }
@@ -46,19 +47,19 @@ button.gradua-component-chip(type="button" :class="[`is-${status}`, { 'is-compac
   &.is-blocked { --chip: var(--color-blocked); --chip-soft: var(--color-blocked-soft); @apply bg-muted/60 text-muted-foreground; }
   &.is-failed { --chip: var(--destructive); --chip-soft: color-mix(in oklab, var(--destructive) 12%, white); }
   &.is-done, &.is-current, &.is-failed { @apply border-(--chip)/25 bg-(--chip-soft); }
-  &.is-compact { @apply gap-2 rounded-lg px-2.5 py-1.5; }
 
   .chip-dot {
-    @apply grid size-5 shrink-0 place-items-center rounded-full border-2 border-(--chip) text-white [&_svg]:size-3;
+    @apply mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 border-(--chip) text-white [&_svg]:size-3;
     .is-done &, .is-failed & { @apply bg-(--chip); }
     .is-current & { @apply border-[3px] bg-card; }
+    .is-planned & { @apply border-primary/30 bg-secondary; }
     .is-blocked & { @apply border-0 text-(--chip) [&_svg]:size-3.5; }
-    .is-compact & { @apply size-4 [&_svg]:size-2.5; }
   }
   .chip-body { @apply flex min-w-0 flex-1 flex-col; }
-  .chip-name { @apply truncate text-sm font-medium; .is-compact & { @apply text-xs; } }
-  .chip-meta { @apply mt-0.5 flex gap-2 text-xs text-muted-foreground; }
+  .chip-name { @apply line-clamp-2 text-sm leading-snug font-medium; }
+  .chip-meta { @apply mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground; }
   .chip-status { @apply font-medium text-(--chip); .is-blocked & { @apply text-muted-foreground; } }
+  .chip-detail { @apply mt-1 text-xs text-muted-foreground; }
   .chip-pin { @apply size-3.5 shrink-0 rotate-45 text-primary; }
 }
 </style>

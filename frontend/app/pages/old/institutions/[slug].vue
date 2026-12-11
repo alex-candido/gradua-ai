@@ -24,7 +24,7 @@ const summary = computed(() => [
   .institution-top
     SiteContainer
       .institution-top-inner
-        SiteBreadcrumb(:items="[{ label: 'Início', to: '/' }, { label: institution.acronym }]")
+        SiteBreadcrumb(:items="[{ label: 'Início', to: '/old/institutions' }, { label: institution.acronym }]")
         InstitutionsHeader(:institution="institution" :summary="summary")
   SiteContainer
     .institution-body

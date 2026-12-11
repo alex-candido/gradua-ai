@@ -34,7 +34,7 @@ const catalog = computed(() => {
 
 const crumbs = computed(() => courseCrumbs(curriculum.value))
 const context = computed(() => curriculumContext(curriculum.value))
-const editTo = computed(() => ({ path: `/courses/${slug}`, query: withoutCourse(route.query) }))
+const editTo = computed(() => ({ path: `/old/courses/${slug}`, query: withoutCourse(route.query) }))
 const summary = computed(() => {
   if (!plan.value) return ''
   const total = plan.value.progress.total
@@ -66,7 +66,7 @@ function withoutCourse(query: Record<string, unknown>) {
           div
             h1.plan-title {{ course.name }}
             p.plan-facts {{ context }}
-            NuxtLink.plan-map-link(:to="{ path: `/courses/${slug}/map`, query: withoutCourse(route.query) }") Ver mapa de pré-requisitos
+            NuxtLink.plan-map-link(:to="{ path: `/old/courses/${slug}/map`, query: withoutCourse(route.query) }") Ver mapa de pré-requisitos
           PlanActions(:edit-to="editTo" :course="course.name" :context="context" :summary="summary")
         CommonSteps(:current="3" :links="[crumbs[2]?.to, editTo, undefined]")
   SiteContainer

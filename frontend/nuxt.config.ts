@@ -35,6 +35,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/institutional': { redirect: '/institutional/about' },
     '/transparency': { redirect: '/transparency/data' },
+    '/app/**': { ssr: false },
   },
   app: {
     head: {
