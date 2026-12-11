@@ -24,6 +24,32 @@ Nada de tela desenhada solta. Cada tela é montada de peças definidas antes, em
 
 **Curadoria de blocks (decisão do usuário, 09/12):** cada seção parte de um block de referência de qualidade, não do zero. Para cada seção, 2–3 candidatos lado a lado com link (shadcn-vue blocks, shadcn/ui blocks, bibliotecas da comunidade: [shadcn-ui-blocks.com](https://www.shadcn-ui-blocks.com/), [shadcnstudio.com/blocks](https://shadcnstudio.com/blocks), [shadcnuikit.com/blocks](https://shadcnuikit.com/blocks), shadcnblocks (tem versão em Vue), Tailark (landing), Aceternity UI (animações de landing), ReUI e Shadcn Space (app e painel, calendário), Origin UI Vue, Inspira UI e UI Thing (já em Vue/Nuxt), shadcn.io e outras); o usuário escolhe; o escolhido fica registrado na seção; a adaptação recebe as nossas cores, os componentes de domínio e os estados que os blocks não trazem, e é comparada com o original no `/ui`. Blocks em React são traduzidos para Vue (mesmos componentes); a licença de cada um é conferida antes de copiar — sem licença para copiar, o block vira só referência visual.
 
+**Fontes de referência** (todas entram na curadoria; licença conferida antes de copiar código):
+
+| Tipo | Biblioteca | Para quê | Observação |
+|---|---|---|---|
+| Blocks | [shadcn-vue blocks](https://www.shadcn-vue.com/blocks) | app e admin (sidebar, login, painel, calendário) | Vue, grátis; acessível pelo MCP `shadcnVue` |
+| Blocks | [shadcn-ui-blocks.com](https://www.shadcn-ui-blocks.com/) | landing (features, stats, CTA, footers) | grátis; React |
+| Blocks | [shadcnblocks](https://www.shadcnblocks.com/blocks) / [Vue](https://www.shadcnblocksvue.com) | landing e app; footer, navbar | grátis e pagos |
+| Blocks | [shadcnuikit](https://shadcnuikit.com/blocks) | herói, how it works, navbars | maioria paga (só referência visual) |
+| Blocks | [shadcnstudio](https://shadcnstudio.com/blocks) | bento, kanban, estatísticas | grátis e pagos |
+| Blocks | [Tailark](https://tailark.com/) | landing | |
+| Blocks | [ReUI](https://reui.io/) e Shadcn Space | app, painel, filtros, calendário | ReUI pago |
+| Blocks | [shadcn.io](https://www.shadcn.io/) | catálogo grande, MCP pago | independente do shadcn |
+| Componentes | [Kibo UI](https://www.kibo-ui.com/) | status, pill, kanban | aberto; React |
+| Componentes | [Dice UI](https://www.diceui.com/) | kanban, circular progress, stat | aberto; React |
+| Componentes Vue | Origin UI Vue, [Inspira UI](https://inspira-ui.com/), UI Thing | portes em Vue/Nuxt | Inspira = Magic UI/Aceternity em Vue |
+| Animação | [Magic UI](https://magicui.design/docs/components) | number ticker, progresso circular, confete, animated beam, blur fade | React + motion |
+| Animação | [Aceternity UI](https://ui.aceternity.com/) | efeitos de landing | React |
+| Animação | [Animata](https://animata.design/components) | timeline animada, progress, counter | React |
+| Animação | [Cult UI](https://www.cult-ui.com/docs/components) | onboarding, wizard expandable, dynamic island, toast | React + motion |
+| Animação | [Eldora UI](https://www.eldoraui.site/docs/components) | título palavra por palavra, badge animado, botão brilhante | React |
+| Animação | [Lukacho UI](https://ui.lukacho.com/components) | fundo do herói (grid beam), skeleton, marquee | React |
+| Tema | [tweakcn](https://tweakcn.com/) | editar o tema; colar o `:root` em `theme.css` | |
+| Produtos | Stellic, Coursicle, Degree Works, MyPlan | fluxos de planejamento acadêmico | só referência de produto |
+
+Componentes de animação em React são refeitos com a animação do Vue e do Tailwind, sem acrescentar `motion`.
+
 **Para cada página:** objetivo (uma frase), ação principal, seções em ordem, componentes de cada seção, estados, diferença celular × computador.
 
 ## 2. Inventário do que existe
