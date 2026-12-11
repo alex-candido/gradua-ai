@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ArrowRight, Check, GraduationCap, Search, Sparkles } from '@lucide/vue'
+import { ArrowRight, Check, GraduationCap, Search } from '@lucide/vue'
 import { onClickOutside } from '@vueuse/core'
 import type { InstitutionSummary } from '~/types/gradua'
 
+const latestUpdate = updates[0]!
 const props = defineProps<{ institutions: InstitutionSummary[] }>()
 const { query, open, results, popular, go } = useLandingSearch(toRef(props, 'institutions'))
 const box = useTemplateRef<HTMLElement>('box')
@@ -14,9 +15,10 @@ section.gradua-landing-hero
   .hero-backdrop(aria-hidden="true")
   SiteContainer.hero-layout
     .hero-copy
-      Badge.hero-eyebrow(variant="outline")
-        Sparkles
-        | Gratuito e feito com dados oficiais
+      NuxtLink.hero-eyebrow(to="/institutional/updates")
+        span.hero-eyebrow-new Novo
+        span.hero-eyebrow-text {{ latestUpdate.title }}
+        ArrowRight.hero-eyebrow-arrow
       h1.hero-title
         | Saiba quanto falta e
         span.hero-title-accent  o caminho até a formatura.
@@ -112,7 +114,12 @@ section.gradua-landing-hero
   }
   .hero-layout { @apply grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.15fr_1fr]; }
   .hero-copy { @apply flex flex-col items-start; }
-  .hero-eyebrow { @apply gap-1.5 rounded-full bg-card/70 px-3 py-1 text-xs font-medium backdrop-blur [&_svg]:size-3.5 [&_svg]:text-highlight; }
+  .hero-eyebrow {
+    @apply inline-flex max-w-full items-center gap-2 rounded-full border bg-card/70 py-1 pr-3 pl-1 text-xs font-medium backdrop-blur transition hover:border-primary/40 hover:bg-card;
+  }
+  .hero-eyebrow-new { @apply shrink-0 rounded-full bg-highlight px-2 py-0.5 font-semibold text-white; }
+  .hero-eyebrow-text { @apply truncate; }
+  .hero-eyebrow-arrow { @apply size-3.5 shrink-0 text-muted-foreground; }
   .hero-title { @apply mt-5 font-heading text-4xl leading-[1.05] font-bold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl; }
   .hero-title-accent { @apply text-primary; }
   .hero-lead { @apply mt-5 max-w-xl text-lg text-pretty text-muted-foreground; }
