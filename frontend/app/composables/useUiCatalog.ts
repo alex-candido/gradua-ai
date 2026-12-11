@@ -2,6 +2,7 @@ import { toast } from 'vue-sonner'
 
 export function useUiCatalog() {
   const sections = [
+    { id: 'domain', label: 'Domínio' },
     { id: 'buttons', label: 'Botões' }, { id: 'fields', label: 'Campos' }, { id: 'choices', label: 'Escolhas' },
     { id: 'feedback', label: 'Avisos e situação' }, { id: 'overlays', label: 'Sobreposições' },
     { id: 'navigation', label: 'Navegação' }, { id: 'data', label: 'Dados' }, { id: 'loading', label: 'Carregando' },
@@ -17,5 +18,18 @@ export function useUiCatalog() {
   ]
   const notify = () => toast.success('Plano salvo', { description: 'Formatura prevista em 2030.1' })
   const notifyError = () => toast.error('Não deu certo', { description: 'Tente de novo em instantes.' })
-  return { sections, form, progress, step, steps, rows, notify, notifyError }
+  const chips = [
+    { name: 'Cálculo I', code: 'CB0703', hours: 96, status: 'done' },
+    { name: 'Estruturas de Dados', code: 'CK0109', hours: 64, status: 'current' },
+    { name: 'Redes de Computadores', code: 'CK0117', hours: 64, status: 'planned', pinned: true },
+    { name: 'Banco de Dados', code: 'CK0114', hours: 64, status: 'available' },
+    { name: 'Compiladores', code: 'CK0115', hours: 64, status: 'blocked' },
+    { name: 'Física II', code: 'CB0602', hours: 64, status: 'failed' },
+  ] as const
+  const terms = [
+    { name: '2026.1', when: 'past', hours: 352, limit: 0, items: [{ name: 'Cálculo I', status: 'done' }, { name: 'Física I', status: 'done' }, { name: 'Física II', status: 'failed' }] },
+    { name: '2026.2', when: 'current', hours: 384, limit: 0, items: [{ name: 'Estruturas de Dados', status: 'current' }, { name: 'Cálculo II', status: 'current' }, { name: 'Física II', status: 'current' }] },
+    { name: '2027.1', when: 'future', hours: 448, limit: 416, items: [{ name: 'Redes de Computadores', status: 'planned' }, { name: 'Banco de Dados', status: 'available' }, { name: 'Compiladores', status: 'blocked' }] },
+  ] as const
+  return { chips, terms, sections, form, progress, step, steps, rows, notify, notifyError }
 }

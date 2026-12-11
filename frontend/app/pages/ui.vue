@@ -3,7 +3,7 @@ import { ChevronDown, Plus, Search, Settings } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
-const { sections, form, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
+const { chips, terms, sections, form, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
 </script>
 
 <template lang="pug">
@@ -20,6 +20,26 @@ const { sections, form, progress, step, steps, rows, notify, notifyError } = use
     section.ui-catalog-intro
       h1.ui-catalog-title Base de componentes
       p.ui-catalog-lead shadcn-vue (estilo Vega) com a paleta e a tipografia do Gradua Aí. Tudo o que as telas usam sai daqui.
+
+    section#domain.ui-catalog-section
+      h2.ui-catalog-section-title Domínio
+      p.ui-catalog-lead A cadeira, o semestre, o progresso e a formatura: as peças que só o Gradua Aí tem.
+      h3.ui-catalog-sub Cadeira · todos os estados
+      .ui-catalog-chips
+        ComponentChip(v-for="c in chips" :key="c.name" v-bind="c")
+      .ui-catalog-row
+        ComponentChip.ui-catalog-compact(v-for="c in chips" :key="`c-${c.name}`" :name="c.name" :status="c.status" compact)
+      h3.ui-catalog-sub Semestres · cursado, agora, futuro acima do limite
+      .ui-catalog-terms
+        TermColumn(v-for="t in terms" :key="t.name" :name="t.name" :when="t.when" :hours="t.hours" :count="t.items.length" :limit="t.limit")
+          ComponentChip(v-for="i in t.items" :key="i.name" :name="i.name" :status="i.status" compact)
+      h3.ui-catalog-sub Progresso e formatura
+      .ui-catalog-domain-row
+        ProgressRing(:value="62")
+        ProgressRing(:value="62" size="sm")
+        GraduationForecast(term="2028.2" :remaining="4")
+        GraduationForecast(term="2029.1" previous="2028.2")
+        GraduationForecast(term="2028.1" previous="2028.2")
 
     section#buttons.ui-catalog-section
       h2.ui-catalog-section-title Botões
@@ -284,5 +304,10 @@ const { sections, form, progress, step, steps, rows, notify, notifyError } = use
   .ui-catalog-step-separator { @apply absolute top-4 left-[calc(50%+1.25rem)] right-[calc(-50%+1.25rem)] h-px; }
   .ui-catalog-command { @apply rounded-lg border shadow-sm md:max-w-md; }
   .ui-catalog-carousel { @apply mx-12; }
+  .ui-catalog-sub { @apply pt-2 text-sm font-semibold text-muted-foreground; }
+  .ui-catalog-chips { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+  .ui-catalog-compact { @apply w-auto; }
+  .ui-catalog-terms { @apply flex gap-4 overflow-x-auto pb-2; }
+  .ui-catalog-domain-row { @apply flex flex-wrap items-center gap-6; }
 }
 </style>

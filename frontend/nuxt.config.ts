@@ -25,7 +25,10 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
   imports: { dirs: ['composables/api'] },
-  components: [{ path: '~/components', ignore: ['ui/**'] }],
+  components: [
+    { path: '~/components/domain', pathPrefix: false },
+    { path: '~/components', ignore: ['ui/**', 'domain/**'] },
+  ],
   build: { transpile: ['@lucide/vue'] },
   typescript: { tsConfig: { vueCompilerOptions: { plugins: ['@vue/language-plugin-pug'] } } },
   vite: { plugins: [tailwindReference, tailwindcss()] },
