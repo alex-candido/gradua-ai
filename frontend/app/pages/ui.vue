@@ -46,6 +46,14 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
         CourseStat(label="Semestres que faltam" value="5" hint="até 384 h por semestre")
       h3.ui-catalog-sub Pendência do momento
       TaskCard(title="Confirme o seu e-mail" text="Mandamos um link para ana@exemplo.com. Sem confirmar, não dá para recuperar a conta." action="Reenviar e-mail" dismissible)
+      h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
+      CourseGroup(title="Pici" :count="3")
+        CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")
+        CourseCard(name="Matemática" degree="licentiate" degree-label="Licenciatura" shift-label="Noturno" :semesters="9" :total-hours="3270" to="/ui")
+        CourseCard(name="Gestão de Políticas Públicas" degree="technologist" degree-label="Tecnólogo" shift-label="Noturno" :semesters="6" :total-hours="1800" campus="Benfica" to="/ui")
+      CourseGroup(title="Crateús" :count="6" :open="false")
+      .ui-catalog-course-loading
+        Skeleton.h-24.rounded-2xl(v-for="n in 3" :key="n")
 
     section#buttons.ui-catalog-section
       h2.ui-catalog-section-title Botões
@@ -289,6 +297,7 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
 
 <style>
 .ui-catalog-stats { @apply grid gap-3 sm:grid-cols-3; }
+.ui-catalog-course-loading { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
 .gradua-ui-catalog {
   @apply min-h-screen bg-background;
   .ui-catalog-container { @apply mx-auto w-full max-w-5xl px-4; }
