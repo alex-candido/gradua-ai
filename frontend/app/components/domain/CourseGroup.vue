@@ -3,17 +3,17 @@ import { ChevronDown } from '@lucide/vue'
 
 defineProps<{ title: string, count: number }>()
 const open = defineModel<boolean>('open', { default: true })
+const contentId = useId()
 </script>
 
 <template lang="pug">
-Collapsible.gradua-course-group(v-model:open="open")
-  CollapsibleTrigger.course-group-head
+section.gradua-course-group
+  button.course-group-head(type="button" :aria-expanded="open" :aria-controls="contentId" @click="open = !open")
     span.course-group-title {{ title }}
     span.course-group-count {{ count }} {{ count === 1 ? 'curso' : 'cursos' }}
     ChevronDown.course-group-chevron(:class="{ 'is-open': open }")
-  CollapsibleContent
-    .course-group-grid
-      slot
+  .course-group-grid(v-show="open" :id="contentId")
+    slot
 </template>
 
 <style>

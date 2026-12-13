@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CurriculumItem } from '~/types/gradua'
 
-const props = defineProps<{ items: CurriculumItem[], done: string[] }>()
+const props = defineProps<{ items: CurriculumItem[], done: string[], catalog?: boolean }>()
 const selected = ref<string | null>(null)
 const showCritical = ref(false)
 
@@ -23,7 +23,7 @@ const related = computed(() => {
 function classes(item: CurriculumItem) {
   const r = related.value
   return [
-    `is-${mapState(item, props.done)}`,
+    props.catalog ? 'is-catalog' : `is-${mapState(item, props.done)}`,
     {
       'is-selected': selected.value === item.code,
       'is-before': r?.before.has(item.code),
@@ -43,7 +43,7 @@ function toggle(code: string) {
 <template lang="pug">
 .gradua-curricula-prerequisite-map
   .prerequisite-map-bar
-    ul.prerequisite-map-legend
+    ul.prerequisite-map-legend(v-if="!catalog")
       li.is-done Cursada
       li.is-available Pode cursar
       li.is-blocked Bloqueada
@@ -86,6 +86,7 @@ function toggle(code: string) {
     &.is-done { @apply border-success/50 bg-success-soft; }
     &.is-available { @apply border-brand/50; }
     &.is-blocked { @apply border-line text-muted-foreground; }
+    &.is-catalog { @apply border-line; }
     &.is-suggested { @apply border-dashed; }
     &.is-critical { @apply ring-2 ring-highlight; }
     &.is-before { @apply bg-highlight-soft; }

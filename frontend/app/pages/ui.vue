@@ -3,6 +3,7 @@ import { ChevronDown, Plus, Search, Settings } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
+const sheetOpen = ref(false)
 const { chips, terms, sections, form, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
 </script>
 
@@ -27,6 +28,13 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
       h3.ui-catalog-sub Cadeira · todos os estados (sempre o mesmo formato)
       .ui-catalog-chips
         ComponentChip(v-for="c in chips" :key="c.name" v-bind="c")
+        ComponentChip(name="Cálculo Diferencial e Integral II" status="catalog" code="CB0535" :hours="96" detail="Exige: Cálculo I" @click="sheetOpen = true")
+      h3.ui-catalog-sub Folha da cadeira (toque na última cadeira acima, ou aqui)
+      Button(variant="outline" @click="sheetOpen = true") Abrir a folha da cadeira
+      ComponentSheet(
+        v-model:open="sheetOpen" :item="{ code: 'CB0535', name: 'Cálculo Diferencial e Integral II', hours: 96, badge: 'Obrigatória · 2º semestre' }"
+        :requires="[{ code: 'CB0534', name: 'Cálculo Diferencial e Integral I' }]" :suggested="[{ code: 'CK0211', name: 'Fundamentos de Programação' }]"
+        :unlocks="[{ code: 'CB0536', name: 'Cálculo III' }, { code: 'CK0215', name: 'Probabilidade e Estatística' }]")
       h3.ui-catalog-sub Linha do tempo · a mesma em todas as telas
       TermTimeline(:terms="terms")
         template(#term="{ term }")

@@ -11,7 +11,7 @@ section.gradua-university-hero
     SiteBreadcrumb(:items="[{ label: 'Início', to: '/' }, { label: institution.acronym }]")
     .university-hero-layout
       .university-hero-heading
-        p.university-hero-eyebrow
+        .university-hero-eyebrow
           Badge(variant="outline") {{ institution.categoryLabel }}
           span.university-hero-place
             MapPin

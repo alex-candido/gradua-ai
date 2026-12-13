@@ -136,6 +136,17 @@ export function useStartWizard() {
     }
   }
 
+  // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
+  onMounted(() => {
+    const { institution: i, course: c, curriculum: cu } = route.query
+    if (typeof i !== 'string' || typeof c !== 'string') return
+    const code = typeof cu === 'string' ? cu : ''
+    if (draft.value.course !== c) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: i, course: c, curriculum: code })
+    else if (code) selectCurriculum(code)
+    go(code ? 'entry' : 'curriculum')
+    router.replace({ query: {} })
+  })
+
   const wantsToSave = ref(false)
   function save() {
     if (me.value) return navigateTo('/app')

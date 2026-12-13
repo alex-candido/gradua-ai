@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Check, Lock, Pin, X } from '@lucide/vue'
 
-export type ChipStatus = 'done' | 'current' | 'planned' | 'available' | 'blocked' | 'failed'
+export type ChipStatus = 'done' | 'current' | 'planned' | 'available' | 'blocked' | 'failed' | 'catalog'
 
 const props = withDefaults(defineProps<{
   name: string
@@ -13,14 +13,14 @@ const props = withDefaults(defineProps<{
 }>(), { code: '', hours: 0, detail: '' })
 
 const labels: Record<ChipStatus, string> = {
-  done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada',
+  done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada', catalog: '',
 }
 const statusLabel = computed(() => labels[props.status])
 </script>
 
 <template lang="pug">
-button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="`${name}, ${statusLabel}`")
-  span.chip-dot(aria-hidden="true")
+button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="statusLabel ? `${name}, ${statusLabel}` : name")
+  span.chip-dot(v-if="status !== 'catalog'" aria-hidden="true")
     Check(v-if="status === 'done'")
     Lock(v-else-if="status === 'blocked'")
     X(v-else-if="status === 'failed'")
@@ -29,7 +29,7 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
     span.chip-meta
       span(v-if="code") {{ code }}
       span(v-if="hours") {{ hours }} h
-      span.chip-status {{ statusLabel }}
+      span.chip-status(v-if="statusLabel") {{ statusLabel }}
     span.chip-detail(v-if="detail") {{ detail }}
   Pin.chip-pin(v-if="pinned" aria-label="Fixada")
 </template>
