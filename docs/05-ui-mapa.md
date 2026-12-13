@@ -224,7 +224,8 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 - **SEO:** título e descrição próprios ("Grade de Engenharia de Computação da UFC: cadeiras, pré-requisitos e duração"); é a página que as pessoas acham no Google.
 - **Estados:** carregando; curso fora do catálogo → aviso "este curso saiu do catálogo em …" sem o botão de planejar; estrutura inexistente na URL → abre a atual com aviso.
-- **Celular × computador:** no celular, a aba Semestres mostra os semestres empilhados (não em linha do tempo), e o mapa abre em tela cheia com zoom; no computador, semestres em colunas lado a lado.
+- **Celular × computador:** os semestres ficam sempre na `TermTimeline` (no celular, deslizando para o lado; no computador, com setas); o mapa abre em tela cheia com zoom no celular.
+- **Referências escolhidas (13/12):** duas colunas com o conteúdo à esquerda e um cartão fixo à direita com a estrutura e "Planejar este curso" ([shadcn/studio Product Overview 10](https://shadcnstudio.com/blocks/ecommerce/product-overview), pago: só referência visual); folha da cadeira com selo, título, linha de dados e listas "Exige" e "Libera" ([shadcn/studio Product Quick View 1](https://shadcnstudio.com/blocks/ecommerce/product-quick-view), pago: só referência visual). A API não tem ementa: a folha mostra carga, semestre, pré-requisitos e o que a cadeira libera.
 
 ### Modais
 
