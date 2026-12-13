@@ -239,13 +239,15 @@ Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subind
 | Tela | Conteúdo | Notas |
 |---|---|---|
 | `login` | `Button` "Entrar com Google", `Separator` "ou", e-mail, senha (com mostrar/ocultar), "Entrar"; links "Esqueci a senha" e "Criar conta" | |
-| `signup` | Google, nome, e-mail, senha com indicador de força simples, "Criar conta"; link para termos e privacidade | vindo do "Salvar" do rascunho, o título muda para "Salve seu plano" e explica que o rascunho vira o plano |
+| `signup` | Google, nome, e-mail, senha com indicador de força simples, caixa obrigatória "Li e aceito os Termos de uso e a Política de privacidade" (links em nova aba), "Criar conta" | vindo do "Salvar" do rascunho, o título muda para "Salve seu plano" e explica que o rascunho vira o plano |
 | `forgot` | e-mail, "Enviar link" → estado "Enviamos um link para …" com "reenviar" depois de 60 s | resposta igual para e-mail que não existe |
 | `reset` | nova senha, "Criar nova senha" → vai para `login` com aviso de sucesso | token inválido: texto + "pedir novo link" |
+| `consent` | caixa obrigatória com os dois links e "Continuar"; sem fechar e sem clicar fora | abre sozinho quando o `/me` diz `consentRequired` (primeiro login pelo Google ou texto novo) |
 | `confirm` | carregando → "E-mail confirmado" ou "link inválido" + "reenviar" | abre sozinho pelo link do e-mail |
 
 - **Estados:** enviando (botão com `Spinner`, campos travados); erro de credencial (mensagem genérica no `Alert`); Google com erro (`?error=google`) no `Alert`.
 - **Depois de entrar:** fecha e fica na mesma página; se veio do "Salvar", o rascunho é salvo e aparece o `Sonner` "Plano salvo".
+- **Referências escolhidas (13/12):** cartão centrado com Google em cima, separador "ou continue com", "Esqueci a senha" ao lado do rótulo da senha, link para criar conta e linha de termos embaixo ([shadcn-vue login-03](https://www.shadcn-vue.com/blocks/login), MIT). Abre no `Dialog`; no celular, ocupa a largura e fica presa ao rodapé.
 
 #### Configurações (`?settings=`)
 

@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026. Status: aprovado (blocos 1 a 4).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -19,6 +19,7 @@ Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrati
 erDiagram
   users ||--o{ user_identities : "entra com"
   users ||--o{ user_tokens : "recebe"
+  users ||--o{ user_consents : "aceita"
   users ||--o{ users_roles : ""
   roles ||--o{ users_roles : ""
   roles ||--o{ roles_privileges : ""
@@ -68,6 +69,19 @@ Excluir a conta (LGPD) apaga a linha e tudo o que depende dela em cascata. Não 
 | `expires_at` | TIMESTAMPTZ | NOT NULL |
 | `used_at` | TIMESTAMPTZ | nulo até ser usado; uso único |
 | `created_at` | TIMESTAMPTZ | NOT NULL |
+
+### `user_consents`: aceite dos termos e da política de privacidade
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | BIGINT | PK |
+| `user_id` | BIGINT | FK `users`, NOT NULL, ON DELETE CASCADE |
+| `document` | SMALLINT | NOT NULL; `1` = termos de uso, `2` = política de privacidade |
+| `version` | VARCHAR(10) | NOT NULL; data do texto aceito (`AAAA-MM-DD`) |
+| `ip_address` | INET | IP de quem aceitou; nulo se não vier |
+| `accepted_at` | TIMESTAMPTZ | NOT NULL |
+
+Único: (`user_id`, `document`, `version`). Só inserção: um texto novo gera um aceite novo, e o antigo fica como histórico. Sai junto com a conta (LGPD).
 
 ### `roles`, `privileges` e as junções
 

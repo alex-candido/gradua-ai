@@ -1,6 +1,6 @@
 # Tarefas A2: conta e acesso
 
-Data: 09/12/2026. Status: em revisão.
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (13/12/2026).
 Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar (saída resumida) → mostrar → commit com aprovação. Branch `a2-conta-e-acesso`.
 
 | # | Tarefa | Pronto quando |
@@ -14,3 +14,4 @@ Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar (saída res
 | T07 | **Login no site:** cliente com CSRF e cookie, estado da sessão, cabeçalho com menu, modal de login (`?auth=`), aviso de e-mail não confirmado | entrar, sair, cadastrar, esqueci e nova senha funcionam pela tela (conferido local) |
 | T08 | **Configurações:** modal com Conta e Segurança | mudar o nome e a senha pela tela |
 | T09 | **Telas do admin:** layout com menu lateral e as seis telas; versão do catálogo em `/transparency/data` | admin e superuser veem o que podem; aluno é mandado para o início |
+| T10 | **Aceite dos termos e da política:** migration e model de `user_consents`; versão atual numa constante; `acceptedTerms` no cadastro; `consentRequired` no `/me`; `POST /me/consents`; `server.forward-headers-strategy=framework` | testes: cadastro sem aceite 400; com aceite grava os dois documentos com versão e IP; IP do `X-Forwarded-For` gravado; Google sem aceite com `consentRequired`; aceitar de novo a mesma versão não duplica |
