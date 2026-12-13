@@ -201,6 +201,7 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 - **Estados:** carregando (`Skeleton` dos cartões); busca sem resultado ("não achou o curso?" com pedido de inclusão); universidade inexistente → página "não encontrado" com a busca de universidades.
 - **Celular × computador:** no celular, filtros num `Sheet` aberto por um botão "Filtrar"; no computador, filtros em linha acima da lista e cartões em 3 colunas.
+- **Referências escolhidas (13/12):** herói com título em dois tons e linha de números com fio em cima ([Tailark Dusk Stats](https://tailark.com/blocks/dusk/stats), gratuito); barra de busca com título e contagem, busca, agrupar e `Select` numa linha só ([shadcn/studio Datatable Grouping 01](https://shadcnstudio.com/blocks/datatable/datatable-grouping), pago: só referência visual); cartões discretos em grade de 3 colunas ([Tailark Quartz Integrations](https://tailark.com/blocks/quartz/integrations), pago: só referência visual).
 
 ### `/institutions/:slug/courses/:course` (o curso)
 
