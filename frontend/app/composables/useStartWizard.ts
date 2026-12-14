@@ -262,8 +262,7 @@ export function useStartWizard() {
       const saved = await api<SavedPlan>(`/api/v1/me/plans/${draft.value.id}`, {
         method: 'PUT', query: replace ? { replace: true } : undefined, body: saveBody(),
       })
-      planStore.draft = { ...draft.value, id: saved.id }
-      planStore.currentId = saved.id
+      planStore.opened(saved.id)
       conflict.value = ''
       return navigateTo('/app')
     }

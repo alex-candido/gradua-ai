@@ -1,36 +1,57 @@
 import { StorageSerializers, useLocalStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
-import type { CurriculumDetail, PlanView } from '~/types/gradua'
+import type { CurriculumDetail, PlanDetail, PlanSummary } from '~/types/gradua'
 import type { StartDraft } from '~/composables/useStartWizard'
 
 export const usePlanStore = defineStore('plan', () => {
-  const { fetchCurriculum, fetchPlan } = useCurricula()
-  // O plano salvo (até a parte A3 guardar no banco); o rascunho do /app/start fica à parte, na sessão.
+  const api = useApi()
+  const { fetchCurriculum } = useCurricula()
+
+  // Plano que ficou no navegador antes da A3; oferecido uma vez para ir para a conta.
   if (import.meta.client && !localStorage.getItem('gradua.plan') && localStorage.getItem('gradua.start')) {
     localStorage.setItem('gradua.plan', localStorage.getItem('gradua.start')!)
     localStorage.removeItem('gradua.start')
   }
-  const draft = useLocalStorage<StartDraft | null>('gradua.plan', null, { serializer: StorageSerializers.object })
-  // O último plano aberto na conta; o /app passa a ler da conta na T08 da A3.
+  const browserPlan = useLocalStorage<StartDraft | null>('gradua.plan', null, { serializer: StorageSerializers.object })
   const currentId = useLocalStorage<string>('gradua.current-plan', '')
-  const plan = ref<PlanView | null>(null)
+
+  const plans = ref<PlanSummary[]>([])
+  const detail = ref<PlanDetail | null>(null)
   const curriculum = ref<CurriculumDetail | null>(null)
-  const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const status = ref<'idle' | 'loading' | 'ready' | 'empty' | 'error'>('idle')
+  const plan = computed(() => detail.value?.plan ?? null)
 
-  const hasPlan = computed(() => !!draft.value?.course && !!draft.value.entry)
+  // Outra conta (ou saiu): nada do plano anterior fica na tela.
+  const { me } = useAuth()
+  watch(() => me.value?.id, (now, before) => {
+    if (before === undefined || now === before) return
+    plans.value = []
+    detail.value = null
+    curriculum.value = null
+    status.value = 'idle'
+    if (!now) currentId.value = ''
+  })
+  const offerBrowserPlan = computed(() => status.value === 'empty' && !!browserPlan.value?.course && !!browserPlan.value.entry)
 
+  async function open(id: string) {
+    const loaded = await api<PlanDetail>(`/api/v1/me/plans/${id}`)
+    curriculum.value = await fetchCurriculum(loaded.course, loaded.curriculum).catch(() => null)
+    detail.value = loaded
+    currentId.value = loaded.id
+  }
+
+  // Recarrega sempre ao abrir o /app; o esqueleto só aparece quando ainda não há plano na tela.
   async function load() {
-    const d = draft.value
-    if (!d?.course) return
-    status.value = 'loading'
+    if (!detail.value) status.value = 'loading'
     try {
-      const options = { track: d.track || undefined, hours: d.maxHours, courses: d.maxCourses || undefined }
-      const [detail, view] = await Promise.all([
-        fetchCurriculum(d.course, d.curriculum || undefined),
-        fetchPlan(d.course, d.curriculum, studentQuery(d), options),
-      ])
-      curriculum.value = detail
-      plan.value = view
+      plans.value = await api<PlanSummary[]>('/api/v1/me/plans')
+      if (!plans.value.length) {
+        detail.value = null
+        status.value = 'empty'
+        return
+      }
+      const id = plans.value.some(p => p.id === currentId.value) ? currentId.value : plans.value[0]!.id
+      await open(id)
       status.value = 'ready'
     }
     catch {
@@ -38,5 +59,42 @@ export const usePlanStore = defineStore('plan', () => {
     }
   }
 
-  return { draft, currentId, plan, curriculum, status, hasPlan, load }
+  async function switchTo(id: string) {
+    if (id === detail.value?.id) return
+    status.value = 'loading'
+    try {
+      await open(id)
+      status.value = 'ready'
+    }
+    catch {
+      status.value = 'error'
+    }
+  }
+
+  async function importBrowserPlan() {
+    const d = browserPlan.value
+    if (!d) return
+    const saved = await api<{ id: string }>(`/api/v1/me/plans/${crypto.randomUUID()}`, {
+      method: 'PUT',
+      body: {
+        course: d.course, curriculum: d.curriculum, entry: d.entry, done: d.done, activityHours: d.activityHours,
+        track: d.track || null, maxHours: Number(d.maxHours) || null, maxCourses: Number(d.maxCourses) || null,
+      },
+    })
+    browserPlan.value = null
+    currentId.value = saved.id
+    await load()
+  }
+
+  function dismissBrowserPlan() {
+    browserPlan.value = null
+  }
+
+  // Depois de salvar no /app/start: o /app abre o plano salvo e recarrega da conta.
+  function opened(id: string) {
+    currentId.value = id
+    status.value = 'idle'
+  }
+
+  return { plans, detail, curriculum, plan, status, currentId, offerBrowserPlan, load, switchTo, importBrowserPlan, dismissBrowserPlan, opened }
 })

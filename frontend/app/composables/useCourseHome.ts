@@ -7,18 +7,19 @@ export interface HomeTerm { key: string, name: string, hours: number, count: num
 
 export function useCourseHome() {
   const store = usePlanStore()
-  const { plan, curriculum, status, hasPlan, draft } = storeToRefs(store)
+  const { plan, detail, curriculum, status, offerBrowserPlan } = storeToRefs(store)
   const { me } = useAuth()
   const now = currentTerm()
 
-  onMounted(() => { if (hasPlan.value && !plan.value) store.load() })
+  onMounted(() => store.load())
+  watch(status, (s) => { if (s === 'empty' && !offerBrowserPlan.value) navigateTo('/app/start', { replace: true }) }, { immediate: true })
 
   const course = computed(() => curriculum.value?.course)
   const total = computed(() => plan.value?.progress.total)
   const percentDone = computed(() => total.value ? percent(total.value.doneHours, total.value.requiredHours) : 0)
   const graduation = computed(() => plan.value?.graduation ?? plan.value?.terms.at(-1)?.label ?? '')
   const remaining = computed(() => plan.value?.terms.length ?? 0)
-  const semester = computed(() => draft.value?.entry ? semesterNumber(draft.value.entry) : 0)
+  const semester = computed(() => detail.value?.entry ? semesterNumber(detail.value.entry) : 0)
   const next = computed(() => plan.value?.terms[0])
 
   const stats = computed(() => [
@@ -62,5 +63,5 @@ export function useCourseHome() {
     return null
   })
 
-  return { status, hasPlan, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.load() }
+  return { status, detail, offerBrowserPlan, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.load() }
 }

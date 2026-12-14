@@ -4,10 +4,23 @@ import { CalendarCheck, Clock, GraduationCap, PieChart, RefreshCw, Sparkles } fr
 definePageMeta({ layout: false, middleware: 'account' })
 useSeoMeta({ title: 'Meu curso · Gradua Aí', robots: 'noindex' })
 
-const { status, hasPlan, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
+const { status, detail, offerBrowserPlan, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
 const icons: Record<string, unknown> = { done: PieChart, graduation: GraduationCap, remaining: CalendarCheck, next: Clock }
 const { resend } = useAuth()
 const planStore = usePlanStore()
+const importing = ref(false)
+const importFailed = ref(false)
+async function importPlan() {
+  importing.value = true
+  importFailed.value = false
+  try { await planStore.importBrowserPlan() }
+  catch { importFailed.value = true }
+  finally { importing.value = false }
+}
+function startFresh() {
+  planStore.dismissBrowserPlan()
+  navigateTo('/app/start')
+}
 const sent = ref(false)
 async function act(kind: string) {
   if (kind === 'email') { await resend().catch(() => {}); sent.value = true }
@@ -20,14 +33,19 @@ async function act(kind: string) {
   AppTopBar(:course="course?.name" :institution="course?.institutionAcronym")
 
   main.app-main
-    template(v-if="!hasPlan")
+    template(v-if="offerBrowserPlan")
       section.app-empty
         span.app-empty-icon
           Sparkles
-        h1.app-empty-title Você ainda não tem um plano
-        p.app-empty-text Responda algumas perguntas sobre o seu curso e o Gradua Aí monta os semestres até a formatura.
-        Button(as-child)
-          NuxtLink(to="/app/start") Criar meu plano
+        h1.app-empty-title Encontramos um plano neste navegador
+        p.app-empty-text Ele foi montado antes de você ter conta. Trazer para a sua conta? Assim ele fica salvo em qualquer aparelho.
+        p.app-empty-error(v-if="importFailed") Não deu para trazer o plano. Tente de novo ou monte um novo.
+        .app-empty-actions
+          Button(variant="outline" :disabled="importing" @click="startFresh") Montar um novo
+          Button(:disabled="importing" @click="importPlan") {{ importing ? 'Trazendo…' : 'Trazer para a conta' }}
+
+    template(v-else-if="status === 'empty'")
+      section.app-plan-loading
 
     template(v-else-if="status === 'error'")
       Alert(variant="destructive")
@@ -44,7 +62,7 @@ async function act(kind: string) {
           p.app-kicker {{ course?.institutionAcronym }} · {{ course?.campusName }}
           h1.app-title {{ course?.name ?? 'Meu curso' }}
         Button(variant="outline" size="sm" as-child)
-          NuxtLink(:to="planStore.currentId ? `/app/start/${planStore.currentId}/completed` : '/app/start'") Ajustar respostas
+          NuxtLink(:to="detail ? `/app/start/${detail.id}/completed` : '/app/start'") Ajustar respostas
 
       section.app-stats(aria-label="Situação do curso")
         template(v-if="status === 'ready'")
@@ -83,6 +101,8 @@ async function act(kind: string) {
   .app-empty-icon { @apply grid size-12 place-items-center rounded-2xl bg-secondary text-primary [&_svg]:size-6; }
   .app-empty-title { @apply font-heading text-xl font-bold; }
   .app-empty-text { @apply mb-2 max-w-sm text-sm text-muted-foreground; }
+  .app-empty-error { @apply text-sm text-destructive; }
+  .app-empty-actions { @apply flex flex-wrap justify-center gap-2; }
   .app-head { @apply flex flex-wrap items-end justify-between gap-3; }
   .app-kicker { @apply text-xs font-semibold tracking-wide text-muted-foreground uppercase; }
   .app-title { @apply font-heading text-2xl font-bold tracking-tight sm:text-3xl; }
