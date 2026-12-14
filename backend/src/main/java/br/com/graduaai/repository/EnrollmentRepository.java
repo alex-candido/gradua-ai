@@ -1,0 +1,17 @@
+package br.com.graduaai.repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import br.com.graduaai.model.Enrollment;
+import br.com.graduaai.model.EnrollmentStatus;
+import br.com.graduaai.model.Student;
+
+public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
+	Optional<Enrollment> findByPublicId(UUID publicId);
+
+	List<Enrollment> findByStudentAndStatusOrderByCreatedAtDesc(Student student, EnrollmentStatus status);
+}
