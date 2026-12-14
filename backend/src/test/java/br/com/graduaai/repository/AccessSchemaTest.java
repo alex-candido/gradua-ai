@@ -44,8 +44,8 @@ class AccessSchemaTest {
 	void shouldSeedThreeRolesWithTheirPrivileges() {
 		assertThat(roles.findByName(Role.STUDENT).orElseThrow().getPrivileges()).isEmpty();
 		assertThat(roles.findByName(Role.ADMIN).orElseThrow().getPrivileges()).extracting("name")
-				.containsExactlyInAnyOrder("catalog:import", "calendar:manage", "users:read");
-		assertThat(roles.findByName(Role.SUPERUSER).orElseThrow().getPrivileges()).hasSize(5);
+				.containsExactlyInAnyOrder("catalog:import", "calendar:manage", "users:read", "tasks:run");
+		assertThat(roles.findByName(Role.SUPERUSER).orElseThrow().getPrivileges()).hasSize(6);
 	}
 
 	@Test

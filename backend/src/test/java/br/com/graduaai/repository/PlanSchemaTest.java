@@ -119,9 +119,10 @@ class PlanSchemaTest {
 	}
 
 	@Test
-	void shouldKeepTheCreationIdAsThePublicId() {
-		var id = UUID.randomUUID();
-		var plan = plans.saveAndFlush(Plan.main(id, enrollments.getReferenceById(enrollment)));
+	void shouldGenerateThePublicIdOfANewPlan() {
+		var plan = plans.saveAndFlush(Plan.main(enrollments.getReferenceById(enrollment)));
+		var id = plan.getPublicId();
+		assertThat(id).isNotNull();
 		var drop = new PlanAdjustment(plan, components.getReferenceById(calculo), AdjustmentKind.DROP, "2027.1");
 		adjustments.saveAndFlush(drop);
 

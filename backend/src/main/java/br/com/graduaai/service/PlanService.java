@@ -39,6 +39,7 @@ import br.com.graduaai.repository.PlanAdjustmentRepository;
 import br.com.graduaai.repository.PlanRepository;
 import br.com.graduaai.repository.StudentRepository;
 import br.com.graduaai.repository.UserRepository;
+import br.com.graduaai.service.support.DraftOwner;
 import br.com.graduaai.service.support.PlanOptions;
 import br.com.graduaai.service.support.Semester;
 import lombok.RequiredArgsConstructor;
@@ -77,6 +78,11 @@ public class PlanService {
 			});
 		}
 		return summaries;
+	}
+
+	@Transactional(readOnly = true)
+	public PlanDetailResponse draft(DraftOwner owner, UUID id) {
+		return detail(planSave.ownDraft(owner, id));
 	}
 
 	@Transactional(readOnly = true)

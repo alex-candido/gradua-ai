@@ -1,6 +1,8 @@
 package br.com.graduaai.service;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -15,8 +17,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.graduaai.dto.DraftCreateRequest;
+import br.com.graduaai.dto.DraftUpdateRequest;
 import br.com.graduaai.dto.HistoryRequest;
-import br.com.graduaai.dto.SavePlanRequest;
 import br.com.graduaai.dto.SavedPlanResponse;
 import br.com.graduaai.exception.BusinessException;
 import br.com.graduaai.exception.NotFoundException;
@@ -30,7 +33,6 @@ import br.com.graduaai.model.Enrollment;
 import br.com.graduaai.model.EnrollmentStatus;
 import br.com.graduaai.model.Plan;
 import br.com.graduaai.model.PlanAdjustment;
-import br.com.graduaai.model.PlanKind;
 import br.com.graduaai.model.Student;
 import br.com.graduaai.model.StudentTerm;
 import br.com.graduaai.model.StudentTermStatus;
@@ -43,6 +45,7 @@ import br.com.graduaai.repository.PlanRepository;
 import br.com.graduaai.repository.StudentRepository;
 import br.com.graduaai.repository.StudentTermRepository;
 import br.com.graduaai.repository.UserRepository;
+import br.com.graduaai.service.support.DraftOwner;
 import br.com.graduaai.service.support.Semester;
 import lombok.RequiredArgsConstructor;
 
@@ -51,6 +54,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PlanSaveService {
 	static final int MAX_ACTIVE_COURSES = 3;
+	static final int MAX_DRAFTS_PER_HOUR = 20;
 
 	private final UserRepository users;
 	private final StudentRepository students;
@@ -62,51 +66,97 @@ public class PlanSaveService {
 	private final PlanAdjustmentRepository adjustments;
 	private final Clock clock;
 
-	public SavedPlanResponse save(Long userId, UUID id, SavePlanRequest request, boolean replace) {
-		var student = student(userId);
-		var curriculum = curriculum(request);
+	public UUID createDraft(DraftOwner owner, DraftCreateRequest request) {
+		var student = owner.userId() == null ? null : student(owner.userId());
+		var hourAgo = Instant.now().minus(Duration.ofHours(1));
+		long recent = student == null
+				? enrollments.countByStatusAndDraftTokenHashAndCreatedAtAfter(EnrollmentStatus.DRAFT, owner.tokenHash(), hourAgo)
+				: enrollments.countByStatusAndStudentAndCreatedAtAfter(EnrollmentStatus.DRAFT, student, hourAgo);
+		if (recent >= MAX_DRAFTS_PER_HOUR) {
+			throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "draft.too-many");
+		}
+		// O ingresso ainda não foi perguntado: começa como calouro do próximo semestre.
+		var entry = Semester.after(LocalDate.now(clock)).code();
+		var enrollment = enrollments.save(Enrollment.draft(student, owner.tokenHash(),
+				curriculum(request.course(), request.curriculum()), entry));
+		return plans.save(Plan.main(enrollment)).getPublicId();
+	}
+
+	public void updateDraft(DraftOwner owner, UUID id, DraftUpdateRequest request) {
+		var plan = ownDraft(owner, id);
+		var enrollment = plan.getEnrollment();
+		if (request.course() != null) {
+			var curriculum = curriculum(request.course(), request.curriculum());
+			if (!curriculum.equals(enrollment.getCurriculum())) {
+				enrollment.moveTo(curriculum, enrollment.getEntryTerm());
+				studentTerms.deleteByEnrollment(enrollment);
+				studentTerms.flush();
+				plan.choose(null, plan.getMaxHoursPerTerm(), plan.getMaxComponentsPerTerm());
+			}
+		}
+		var curriculum = enrollment.getCurriculum();
 		var next = Semester.after(LocalDate.now(clock));
-		var entry = Semester.parse(request.entry());
-		if (entry.isAfter(next)) {
-			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.entry.future", next.code());
-		}
-		var track = track(curriculum, request.track());
-		var history = history(curriculum, request.doneOrEmpty(), request.activityHoursOrEmpty());
-
-		var existing = plans.findByPublicId(id);
-		Plan plan;
-		boolean created = false;
-		if (existing.isPresent()) {
-			plan = existing.get();
-			if (!plan.getEnrollment().getStudent().equals(student) || !plan.getEnrollment().isActive()) {
-				throw BusinessException.conflict("plan.id-taken");
+		Map<String, Done> history = null;
+		if (request.entry() != null && !request.entry().equals(enrollment.getEntryTerm())) {
+			var entry = Semester.parse(request.entry());
+			if (entry.isAfter(next)) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.entry.future", next.code());
 			}
-			freeCurriculum(student, curriculum, plan.getEnrollment(), replace);
-			plan.getEnrollment().moveTo(curriculum, request.entry());
-		} else {
-			var same = enrollments.findByStudentAndCurriculumAndStatus(student, curriculum, EnrollmentStatus.ACTIVE);
-			if (same.isPresent()) {
-				if (!replace) {
-					throw conflict(curriculum);
-				}
-				plan = mainPlanOf(same.get());
-				plan.getEnrollment().moveTo(curriculum, request.entry());
-			} else {
-				long active = enrollments.countByStudentAndStatus(student, EnrollmentStatus.ACTIVE);
-				if (active >= MAX_ACTIVE_COURSES) {
-					throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.limit", MAX_ACTIVE_COURSES);
-				}
-				var enrollment = enrollments.save(new Enrollment(student, curriculum, request.entry()));
-				plan = plans.save(Plan.main(id, enrollment));
-				created = true;
-			}
+			history = currentHistory(enrollment, curriculum);
+			enrollment.moveTo(curriculum, request.entry());
 		}
+		if (request.history() != null) {
+			history = history(curriculum, request.history().doneOrEmpty(), request.history().activityHoursOrEmpty());
+		}
+		if (history != null) {
+			rebuildHistory(enrollment, Semester.parse(enrollment.getEntryTerm()), next, history);
+		}
+		if (request.preferences() != null) {
+			var preferences = request.preferences();
+			plan.choose(track(curriculum, preferences.track()), preferences.maxHours(),
+					preferences.maxCourses() == null ? null : preferences.maxCourses().shortValue());
+		}
+		enrollment.changed();
+	}
 
-		plan.choose(track, request.maxHours(), request.maxCourses() == null ? null : request.maxCourses().shortValue());
-		rebuildHistory(plan.getEnrollment(), entry, next, history);
-		keepPendingAdjustments(plan, curriculum, history);
+	public SavedPlanResponse saveDraft(DraftOwner owner, UUID id, boolean replace) {
+		var student = student(owner.userId());
+		var plan = plans.findByPublicId(id).orElseThrow(() -> new NotFoundException("plan.not-found"));
+		var enrollment = plan.getEnrollment();
+		var curriculum = enrollment.getCurriculum();
+		var saved = new SavedPlanResponse(id, curriculum.getCourse().getSlug(), curriculum.getCode(), false);
+		if (enrollment.isActive() && student.equals(enrollment.getStudent())) {
+			return saved;
+		}
+		if (!enrollment.isDraft() || !owns(owner, student, enrollment)) {
+			throw new NotFoundException("plan.not-found");
+		}
+		var same = enrollments.findByStudentAndCurriculumAndStatus(student, curriculum, EnrollmentStatus.ACTIVE);
+		if (same.isPresent()) {
+			if (!replace) {
+				throw conflict(curriculum);
+			}
+			same.get().close(clock.instant());
+			enrollments.flush();
+		} else if (enrollments.countByStudentAndStatus(student, EnrollmentStatus.ACTIVE) >= MAX_ACTIVE_COURSES) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.limit", MAX_ACTIVE_COURSES);
+		}
+		enrollment.claim(student);
+		return new SavedPlanResponse(id, saved.course(), saved.curriculum(), true);
+	}
 
-		return new SavedPlanResponse(plan.getPublicId(), curriculum.getCourse().getSlug(), curriculum.getCode(), created);
+	Plan ownDraft(DraftOwner owner, UUID id) {
+		var student = owner.userId() == null ? null : students.findByUser(users.getReferenceById(owner.userId())).orElse(null);
+		return plans.findByPublicId(id)
+				.filter(plan -> plan.getEnrollment().isDraft() && owns(owner, student, plan.getEnrollment()))
+				.orElseThrow(() -> new NotFoundException("plan.not-found"));
+	}
+
+	private static boolean owns(DraftOwner owner, Student student, Enrollment draft) {
+		if (draft.getStudent() != null) {
+			return draft.getStudent().equals(student);
+		}
+		return owner.tokenHash() != null && owner.tokenHash().equals(draft.getDraftTokenHash());
 	}
 
 	public void replaceHistory(Long userId, UUID id, HistoryRequest request) {
@@ -135,10 +185,10 @@ public class PlanSaveService {
 				.orElseThrow(() -> new NotFoundException("student.not-found"));
 	}
 
-	private Curriculum curriculum(SavePlanRequest request) {
-		var found = request.curriculum() == null || request.curriculum().isBlank()
-				? curricula.findFirstByCourse_SlugAndCurrentTrueAndRemovedAtIsNull(request.course())
-				: curricula.findByCourse_SlugAndCode(request.course(), request.curriculum());
+	private Curriculum curriculum(String course, String code) {
+		var found = code == null || code.isBlank()
+				? curricula.findFirstByCourse_SlugAndCurrentTrueAndRemovedAtIsNull(course)
+				: curricula.findByCourse_SlugAndCode(course, code);
 		return found.filter(c -> c.getRemovedAt() == null).orElseThrow(() -> new NotFoundException("course.not-found"));
 	}
 
@@ -150,24 +200,6 @@ public class PlanSaveService {
 				.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "plan.track.unknown"));
 	}
 
-	private void freeCurriculum(Student student, Curriculum curriculum, Enrollment own, boolean replace) {
-		var other = enrollments.findByStudentAndCurriculumAndStatus(student, curriculum, EnrollmentStatus.ACTIVE)
-				.filter(enrollment -> !enrollment.equals(own));
-		if (other.isEmpty()) {
-			return;
-		}
-		if (!replace) {
-			throw conflict(curriculum);
-		}
-		other.get().close(clock.instant());
-		enrollments.flush();
-	}
-
-	private Plan mainPlanOf(Enrollment enrollment) {
-		return plans.findByEnrollmentAndKind(enrollment, PlanKind.MAIN)
-				.orElseGet(() -> plans.save(Plan.main(UUID.randomUUID(), enrollment)));
-	}
-
 	private static BusinessException conflict(Curriculum curriculum) {
 		return BusinessException.conflict("plan.curriculum-exists", curriculum.getCourse().getName(), curriculum.getCode());
 	}
@@ -176,8 +208,7 @@ public class PlanSaveService {
 	}
 
 	private static Map<String, Done> history(Curriculum curriculum, List<String> done, Map<String, Integer> hours) {
-		Map<String, CurriculumComponent> byCode = curriculum.getComponents().stream()
-				.collect(Collectors.toMap(item -> item.getComponent().getCode(), Function.identity(), (a, b) -> a));
+		Map<String, CurriculumComponent> byCode = byCode(curriculum);
 		var history = new LinkedHashMap<String, Done>();
 		for (var code : done) {
 			history.put(code, new Done(known(byCode, code), null));
@@ -190,6 +221,21 @@ public class PlanSaveService {
 			history.put(code, new Done(item, spent));
 		});
 		return history;
+	}
+
+	private Map<String, Done> currentHistory(Enrollment enrollment, Curriculum curriculum) {
+		Map<String, CurriculumComponent> byCode = byCode(curriculum);
+		var history = new LinkedHashMap<String, Done>();
+		for (var attempt : attempts.findByStudentTermEnrollment(enrollment)) {
+			var item = known(byCode, attempt.getComponent().getCode());
+			history.put(item.getComponent().getCode(), new Done(item, isActivity(item) ? attempt.getHours() : null));
+		}
+		return history;
+	}
+
+	private static Map<String, CurriculumComponent> byCode(Curriculum curriculum) {
+		return curriculum.getComponents().stream()
+				.collect(Collectors.toMap(item -> item.getComponent().getCode(), Function.identity(), (x, y) -> x));
 	}
 
 	private static CurriculumComponent known(Map<String, CurriculumComponent> byCode, String code) {

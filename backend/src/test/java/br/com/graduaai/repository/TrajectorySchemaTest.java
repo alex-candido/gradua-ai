@@ -81,6 +81,38 @@ class TrajectorySchemaTest {
 	}
 
 	@Test
+	void shouldAllowADraftWithoutStudentWhenItHasAToken() {
+		draft(null, "a".repeat(64));
+		assertThat(count("enrollments")).isEqualTo(1);
+	}
+
+	@Test
+	void shouldRejectADraftWithoutStudentNorToken() {
+		assertThatThrownBy(() -> draft(null, null)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void shouldRejectAnActiveEnrollmentWithoutStudent() {
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO enrollments (public_id, curriculum_id, entry_term, status, "
+				+ "draft_token_hash, created_at, updated_at) VALUES (gen_random_uuid(), ?, '2024.1', 0, ?, now(), now())",
+				computacao, "a".repeat(64))).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void shouldRejectATokenOutsideADraft() {
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO enrollments (public_id, student_id, curriculum_id, entry_term, "
+				+ "status, draft_token_hash, created_at, updated_at) VALUES (gen_random_uuid(), ?, ?, '2024.1', 0, ?, now(), now())",
+				student, computacao, "a".repeat(64))).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void shouldLetADraftSitNextToAnActiveEnrollmentOfTheSameCurriculum() {
+		enrollment(computacao, 0);
+		draft(student, null);
+		assertThat(count("enrollments")).isEqualTo(2);
+	}
+
+	@Test
 	void shouldRequireClosedAtWhenNotActive() {
 		assertThatThrownBy(() -> enrollment(computacao, 2)).isInstanceOf(DataIntegrityViolationException.class);
 	}
@@ -151,6 +183,12 @@ class TrajectorySchemaTest {
 		return id(("INSERT INTO curricula (course_id, code, total_min_hours, mandatory_hours, elective_min_hours, "
 				+ "activity_hours, min_semesters, max_semesters, standard_semesters) "
 				+ "VALUES (%d, '2024.1', 3200, 2800, 200, 200, 8, 14, 10) RETURNING id").formatted(course));
+	}
+
+	private void draft(Long owner, String tokenHash) {
+		jdbc.update("INSERT INTO enrollments (public_id, student_id, curriculum_id, entry_term, status, draft_token_hash, "
+				+ "created_at, updated_at) VALUES (gen_random_uuid(), ?, ?, '2024.1', 3, ?, now(), now())",
+				owner, computacao, tokenHash);
 	}
 
 	private long enrollment(long curriculum, int status) {

@@ -50,10 +50,7 @@ class AccountDataFlowTest {
 				.content("{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"senha-forte-1\",\"acceptedTerms\":true}"
 						.formatted(email)))
 				.andExpect(status().isCreated()).andReturn().getResponse().getCookie("SESSION");
-		plan = UUID.randomUUID();
-		mvc.perform(put("/api/v1/me/plans/" + plan).with(csrf()).cookie(session).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"course\":\"ufc-pici-ciencia-de-dados\",\"curriculum\":\"2024.1\",\"entry\":\"2024.1\",\"done\":[\"CK0001\"]}"))
-				.andExpect(status().isOk());
+		plan = new Drafts(mvc).saved(session, "2024.1", "\"CK0001\"", "{}");
 		mvc.perform(put("/api/v1/me/plans/" + plan + "/adjustments/CK0004").with(csrf()).cookie(session)
 				.contentType(MediaType.APPLICATION_JSON).content("{\"kind\":\"drop\"}")).andExpect(status().isOk());
 	}

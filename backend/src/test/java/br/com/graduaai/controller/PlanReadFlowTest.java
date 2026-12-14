@@ -101,12 +101,7 @@ class PlanReadFlowTest {
 	}
 
 	private UUID save(String done, String hours) throws Exception {
-		var id = UUID.randomUUID();
-		mvc.perform(put("/api/v1/me/plans/" + id).with(csrf()).cookie(session).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"course\":\"%s\",\"curriculum\":\"2024.1\",\"entry\":\"2024.1\",\"done\":[%s],\"activityHours\":%s,\"maxHours\":256}"
-						.formatted(COURSE, done, hours)))
-				.andExpect(status().isOk());
-		return id;
+		return new Drafts(mvc).saved(session, "2024.1", done, hours);
 	}
 
 	private ResultActions preferences(UUID id, String content) throws Exception {

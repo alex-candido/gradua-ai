@@ -9,7 +9,8 @@ import lombok.RequiredArgsConstructor;
 public enum EnrollmentStatus {
 	ACTIVE(0, "Ativo"),
 	GRADUATED(1, "Formado"),
-	CLOSED(2, "Encerrado");
+	CLOSED(2, "Encerrado"),
+	DRAFT(3, "Rascunho");
 
 	@EnumeratedValue
 	private final int value;

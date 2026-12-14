@@ -19,22 +19,25 @@ import lombok.Getter;
  *
  *   id                      bigint                    primary key, not null, identity
  *   public_id               uuid                      not null
- *   student_id              bigint                    not null
+ *   student_id              bigint                    null (Nulo só em rascunho de quem não entrou na conta)
  *   curriculum_id           bigint                    not null
  *   entry_term              character varying(6)      not null
- *   status                  smallint                  not null (0 ativo, 1 formado, 2 encerrado (mudou de curso ou estrutura, ou saiu))
+ *   status                  smallint                  not null (0 ativo, 1 formado, 2 encerrado (mudou de curso ou estrutura, ou saiu), 3 rascunho (passo a passo ainda não salvo))
  *   closed_at               timestamp with time zone  null
  *   previous_enrollment_id  bigint                    null (O vínculo de onde veio (mudança de curso ou estrutura))
  *   created_at              timestamp with time zone  not null
  *   updated_at              timestamp with time zone  not null
+ *   draft_token_hash        character varying(64)     null (SHA-256 do token do cookie do navegador que criou o rascunho)
  *
  * Unique:
  *   uq_enrollments_public_id: UNIQUE (public_id)
  *
  * Checks:
- *   ck_enrollments_closed_at: CHECK (((status = 0) = (closed_at IS NULL)))
+ *   ck_enrollments_closed_at: CHECK (((status = ANY (ARRAY[1, 2])) = (closed_at IS NOT NULL)))
+ *   ck_enrollments_draft_token: CHECK ((((draft_token_hash IS NULL) OR (status = 3)) AND ((student_id IS NOT NULL) OR (draft_token_hash IS NOT NULL))))
  *   ck_enrollments_entry_term: CHECK (((entry_term)::text ~ '^\d{4}\.[1-4]$'::text))
- *   ck_enrollments_status: CHECK ((status = ANY (ARRAY[0, 1, 2])))
+ *   ck_enrollments_status: CHECK ((status = ANY (ARRAY[0, 1, 2, 3])))
+ *   ck_enrollments_student: CHECK (((status = 3) OR (student_id IS NOT NULL)))
  *
  * Foreign keys:
  *   enrollments_curriculum_id_fkey: FOREIGN KEY (curriculum_id) REFERENCES curricula(id)
@@ -42,6 +45,8 @@ import lombok.Getter;
  *   enrollments_student_id_fkey: FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
  *
  * Indexes:
+ *   ix_enrollments_draft_token: btree (draft_token_hash) WHERE (status = 3)
+ *   ix_enrollments_draft_updated: btree (updated_at) WHERE (status = 3)
  *   ix_enrollments_student: btree (student_id)
  *   uq_enrollments_active_curriculum: UNIQUE btree (student_id, curriculum_id) WHERE (status = 0)
  */
@@ -49,8 +54,8 @@ import lombok.Getter;
 @Table(name = "enrollments")
 @Getter
 public class Enrollment extends PublicEntity {
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "student_id", nullable = false, updatable = false)
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "student_id")
 	private Student student;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -67,6 +72,9 @@ public class Enrollment extends PublicEntity {
 	@Column(name = "closed_at")
 	private Instant closedAt;
 
+	@Column(name = "draft_token_hash")
+	private String draftTokenHash;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "previous_enrollment_id")
 	private Enrollment previous;
@@ -78,6 +86,28 @@ public class Enrollment extends PublicEntity {
 		this.student = student;
 		this.curriculum = curriculum;
 		this.entryTerm = entryTerm;
+	}
+
+	// Sem aluno, o dono do rascunho é o navegador com o cookie deste hash.
+	public static Enrollment draft(Student student, String draftTokenHash, Curriculum curriculum, String entryTerm) {
+		var draft = new Enrollment(student, curriculum, entryTerm);
+		draft.status = EnrollmentStatus.DRAFT;
+		draft.draftTokenHash = student == null ? draftTokenHash : null;
+		return draft;
+	}
+
+	public void claim(Student owner) {
+		student = owner;
+		status = EnrollmentStatus.ACTIVE;
+		draftTokenHash = null;
+	}
+
+	public void changed() {
+		touch();
+	}
+
+	public boolean isDraft() {
+		return status == EnrollmentStatus.DRAFT;
 	}
 
 	public void moveTo(Curriculum curriculum, String entryTerm) {

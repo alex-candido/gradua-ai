@@ -2,7 +2,10 @@ package br.com.graduaai.model;
 
 import java.util.UUID;
 
+import org.hibernate.annotations.UuidGenerator;
+
 import br.com.graduaai.model.support.TimestampedEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -56,7 +59,7 @@ import lombok.Getter;
 public class Plan extends TimestampedEntity {
 	public static final String MAIN_NAME = "Plano principal";
 
-	// Vem do id da criação no /app/start, por isso não é gerado aqui.
+	@UuidGenerator(style = UuidGenerator.Style.VERSION_7)
 	@Column(name = "public_id", nullable = false, updatable = false, unique = true)
 	private UUID publicId;
 
@@ -95,9 +98,8 @@ public class Plan extends TimestampedEntity {
 	protected Plan() {
 	}
 
-	public static Plan main(UUID publicId, Enrollment enrollment) {
+	public static Plan main(Enrollment enrollment) {
 		var plan = new Plan();
-		plan.publicId = publicId;
 		plan.enrollment = enrollment;
 		plan.kind = PlanKind.MAIN;
 		plan.name = MAIN_NAME;

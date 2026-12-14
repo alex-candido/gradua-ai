@@ -46,10 +46,7 @@ class PlanAdjustFlowTest {
 				.content("{\"name\":\"Ana\",\"email\":\"aluno-%s@exemplo.com\",\"password\":\"senha-forte-1\",\"acceptedTerms\":true}"
 						.formatted(UUID.randomUUID())))
 				.andExpect(status().isCreated()).andReturn().getResponse().getCookie("SESSION");
-		id = UUID.randomUUID();
-		mvc.perform(put("/api/v1/me/plans/" + id).with(csrf()).cookie(session).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"course\":\"ufc-pici-ciencia-de-dados\",\"curriculum\":\"2024.1\",\"entry\":\"2024.1\",\"done\":[],\"maxHours\":256}"))
-				.andExpect(status().isOk());
+		id = new Drafts(mvc).saved(session, "2024.1", "", "{}");
 	}
 
 	@Test
@@ -83,8 +80,8 @@ class PlanAdjustFlowTest {
 
 	@Test
 	void shouldRejectAComponentAlreadyDone() throws Exception {
-		mvc.perform(put("/api/v1/me/plans/" + id).with(csrf()).cookie(session).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"course\":\"ufc-pici-ciencia-de-dados\",\"curriculum\":\"2024.1\",\"entry\":\"2024.1\",\"done\":[\"CK0001\"]}"));
+		mvc.perform(put("/api/v1/me/plans/" + id + "/history").with(csrf()).cookie(session)
+				.contentType(MediaType.APPLICATION_JSON).content("{\"done\":[\"CK0001\"]}")).andExpect(status().isOk());
 		adjust("CK0001", "defer", "2027.2").andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("plan.adjustment.done"));
 	}
