@@ -73,7 +73,7 @@ public class CurriculumService {
 		return new TranscriptCheck(report, CoherenceAlerts.of(curriculum, informed));
 	}
 
-	private PlanView plan(Curriculum curriculum, List<String> done, Map<String, Integer> hours, String trackSlug,
+	public PlanView plan(Curriculum curriculum, List<String> done, Map<String, Integer> hours, String trackSlug,
 			PlanOptions requested) {
 		var track = Optional.ofNullable(trackSlug).flatMap(curriculum::findTrack);
 		var limits = curriculum.getLimits();

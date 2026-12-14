@@ -1,9 +1,12 @@
 package br.com.graduaai.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -15,9 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.graduaai.config.AuthenticatedUser;
 import br.com.graduaai.controller.support.ApiPaths;
+import br.com.graduaai.dto.PlanDetailResponse;
+import br.com.graduaai.dto.PlanPreferencesRequest;
+import br.com.graduaai.dto.PlanSummaryResponse;
 import br.com.graduaai.dto.SavePlanRequest;
 import br.com.graduaai.dto.SavedPlanResponse;
 import br.com.graduaai.service.PlanSaveService;
+import br.com.graduaai.service.PlanService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -29,6 +36,29 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PlanController {
 	private final PlanSaveService planSave;
+	private final PlanService plans;
+
+	// GET /api/v1/me/plans
+	@Operation(summary = "Cursos ativos do aluno, com % feito e formatura prevista")
+	@GetMapping
+	public List<PlanSummaryResponse> list(@AuthenticationPrincipal AuthenticatedUser me) {
+		return plans.list(me.getUserId());
+	}
+
+	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10
+	@Operation(summary = "Um plano: as escolhas do aluno e o plano calculado")
+	@GetMapping("/{publicId}")
+	public PlanDetailResponse get(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		return plans.get(me.getUserId(), publicId);
+	}
+
+	// PATCH /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10  {"track":"ia","maxHours":320,"maxCourses":5}
+	@Operation(summary = "Troca as preferências (trilha, carga, limite de cadeiras) e devolve o plano recalculado")
+	@PatchMapping("/{publicId}")
+	public PlanDetailResponse choose(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@Valid @RequestBody PlanPreferencesRequest body) {
+		return plans.choose(me.getUserId(), publicId, body);
+	}
 
 	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10?replace=true
 	@Operation(summary = "Salva o passo a passo: cria o curso e o plano, ou atualiza o plano com este id")
