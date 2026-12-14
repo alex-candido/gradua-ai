@@ -23,7 +23,7 @@ Ciclo: produto → modelo conceitual → modelo lógico → por parte: spec → 
 ## Telas
 
 - Toda página ou modal nova segue o [`docs/06-processo-de-tela.md`](docs/06-processo-de-tela.md), do passo 0 ao 9: referências mostradas e escolhidas antes de construir, peça no `/ui` antes da tela, conferência no Chrome e no celular antes de mostrar.
-- Credenciais de teste só no `test-account.local.txt` (fora do git), nunca no chat.
+- Credenciais de teste ficam no `test-account.local.txt` (fora do git). Em desenvolvimento podem aparecer no chat; nunca em commit, doc ou código.
 
 ## Convenções
 
