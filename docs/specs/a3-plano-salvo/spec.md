@@ -1,6 +1,6 @@
 # Spec A3: plano salvo
 
-Data: 14/12/2026. Status: aprovado em 14/12/2026 (14/12/2026: o passo a passo só cria; a edição fica no `/app`; o id do plano vai na URL do `/app`; o rascunho do passo a passo fica na API).
+Data: 14/12/2026. Status: aprovado em 14/12/2026 (15/12/2026: excluir a conta vira arquivar, com 30 dias para resgatar). Mudanças de 14/12/2026: o passo a passo só cria; a edição fica no `/app`; o id do plano vai na URL do `/app`; o rascunho do passo a passo fica na API.
 Base: [01-produto.md](../../01-produto.md) (fluxos 0, 1, 3 e 6; seção 6.3), [02-modelo-conceitual.md](../../02-modelo-conceitual.md) (seção 2.1, termos da tela), [03-modelo-logico.md](../../03-modelo-logico.md) (blocos 3 e 4).
 
 ## 1. Objetivo
@@ -31,7 +31,7 @@ O plano criado no `/app/new` passa a ficar na conta, e não mais no navegador. O
 
 Uma migration por model, depois das da A2: `enrollments`, `student_terms`, `attempts`, `plans`, `plan_adjustments`. Exatamente como no modelo lógico, com enums em `SMALLINT`, CHECK e `COMMENT ON COLUMN`.
 
-O rascunho (14/12) entra em migrations novas, sem editar as já commitadas: uma que muda `enrollments` (`student_id` pode ser nulo, `status = 3` rascunho, `draft_token_hash`, os CHECKs e os índices do modelo lógico) e uma de seed com o privilégio `tasks:run` para `ROLE_ADMIN` e `ROLE_SUPERUSER`.
+O rascunho (14/12) entra em migrations novas, sem editar as já commitadas: uma que muda `enrollments` (`student_id` pode ser nulo, `status = 3` rascunho, `draft_token_hash`, os CHECKs e os índices do modelo lógico) e uma de seed com o privilégio `tasks:run` para `ROLE_ADMIN` e `ROLE_SUPERUSER`. A conta arquivada (15/12) entra numa migration nova que muda `users` (`archived_at`).
 
 ## 4. Do passo a passo para as tabelas
 
@@ -79,7 +79,8 @@ O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um 
 - Página **Admin → Tarefas**, para quem tem `tasks:run`. Cada tarefa é um cartão com o que faz, quantos itens vai afetar e um botão que pede confirmação.
 - Primeira tarefa: **"Apagar rascunhos abandonados"**: apaga os vínculos com `status = 3` e `updated_at` há mais de 30 dias, com tudo abaixo deles em cascata.
 - `GET /api/v1/admin/tasks` lista as tarefas com a contagem; `POST /api/v1/admin/tasks/purge-drafts` executa e devolve quantos apagou.
-- Cada execução grava em `audit_entries` (`tasks:purge-drafts`, `details` com o total e o prazo).
+- Segunda tarefa (15/12): **"Apagar contas arquivadas"**: apaga as contas com `archived_at` há mais de 30 dias, com tudo abaixo delas em cascata (seção 9). `POST /api/v1/admin/tasks/purge-accounts`.
+- Cada execução grava em `audit_entries` (`tasks:purge-drafts` ou `tasks:purge-accounts`, `details` com o total e o prazo, sem dados pessoais).
 - Não há rotina automática: a tarefa só roda pelo botão.
 
 ## 7. Ajustes (fluxo 3)
@@ -104,7 +105,10 @@ O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um 
 ## 9. Conta (fluxo 6)
 
 - **Baixar meus dados:** um JSON com a conta, os aceites, os vínculos, os semestres, as cadeiras e os planos com ajustes. Sem hash de senha nem tokens.
-- **Excluir a conta:** pede a senha, ou a palavra "EXCLUIR" para quem só entra pelo Google. Apaga tudo em cascata, encerra as sessões e grava em `audit_entries` uma linha sem dados pessoais. A ação não pode ser desfeita, e a tela diz isso.
+- **Excluir a conta (15/12: arquiva, com 30 dias para resgatar):** pede a senha, ou a palavra "EXCLUIR" para quem só entra pelo Google. A conta não é apagada na hora: recebe `archived_at`, as sessões são encerradas e `audit_entries` ganha uma linha sem dados pessoais (`account.archived`). Os dados ficam como estão, sem aparecer para ninguém.
+- **Resgatar:** entrar de novo (senha ou Google) nos 30 dias funciona, mas a conta só mostra o aviso "Sua conta será excluída em N dias", com "Manter minha conta" e "Sair". Até a pessoa escolher, as rotas `/me` (fora `GET /me`, o resgate e o sair) respondem 403 `account.archived`. "Manter minha conta" limpa `archived_at` e grava `account.restored`.
+- **Apagar de vez:** depois dos 30 dias, a tarefa manual "Apagar contas arquivadas" (seção 6.1) apaga a conta e tudo em cascata. Até lá o e-mail continua ocupado: cadastrar de novo com ele responde que o e-mail já tem conta, e entrar leva ao aviso de resgate.
+- A conta do superusuário não pode ser excluída. A tela de excluir diz que a conta é apagada de vez depois de 30 dias e que, até lá, basta entrar para mantê-la.
 
 ## 10. API
 
@@ -124,7 +128,9 @@ O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um 
 | `PUT /api/v1/me/plans/{publicId}/adjustments/{code}` | aluno | cria ou troca o ajuste da cadeira |
 | `DELETE /api/v1/me/plans/{publicId}/adjustments/{code}` | aluno | desfaz o ajuste |
 | `GET /api/v1/me/export` | aluno | baixa os dados em JSON |
-| `DELETE /api/v1/me` | logado | exclui a conta (senha ou confirmação no corpo) |
+| `DELETE /api/v1/me` | logado | arquiva a conta (senha ou confirmação no corpo) e encerra as sessões |
+| `POST /api/v1/me/restore` | logado, conta arquivada | resgata a conta |
+| `POST /api/v1/admin/tasks/purge-accounts` | `tasks:run` | apaga as contas arquivadas há mais de 30 dias (seção 6.1) |
 
 O cálculo reaproveita o `CurriculumService.plan` do `GET /courses/{slug}/plan`, alimentado pelas tabelas em vez dos parâmetros da URL. O endpoint público continua igual, porque o passo a passo sem conta precisa dele.
 
@@ -142,7 +148,8 @@ O cálculo reaproveita o `CurriculumService.plan` do `GET /courses/{slug}/plan`,
   - **Folha "Seu histórico":** as cadeiras feitas e as horas de atividades, com a mesma lista do passo "O que já cursou"; salva pelo `PUT …/history` e recalcula o plano. Não existe mais "Ajustar respostas".
   - **Folha da cadeira** (ao tocar numa cadeira do plano): fixar em…, adiar para…, tirar do plano (só optativa), desfazer o ajuste. A cadeira mostra uma marca quando tem ajuste.
 - **Admin → Tarefas:** os cartões da seção 6.1, com confirmação antes de executar.
-- **Configurações → Conta:** "Baixar meus dados" e "Excluir conta", esta numa folha de confirmação.
+- **Configurações → Conta:** "Baixar meus dados" e "Excluir conta", esta numa folha de confirmação que explica os 30 dias.
+- **Aviso de conta arquivada:** depois de entrar numa conta arquivada, um aviso que não fecha sozinho, com os dias que faltam, "Manter minha conta" e "Sair".
 
 Toda tela nova ou mudada segue o `06-processo-de-tela`.
 
@@ -162,7 +169,9 @@ Toda tela nova ou mudada segue o `06-processo-de-tela`.
 - `PATCH /me/plans/{id}` com trilha de outra estrutura responde 400.
 - Aluno não vê nem muda o plano de outro aluno (as rotas só existem em `/me`).
 - O export não traz senha nem tokens.
-- Excluir a conta apaga a conta, o aluno, os vínculos, os semestres, as tentativas e os planos, encerra as sessões e grava a auditoria. Senha errada responde 403.
+- Excluir a conta a arquiva (`archived_at`), encerra as sessões e grava a auditoria, sem apagar nada. Senha errada responde 403.
+- Entrar numa conta arquivada funciona, mas as rotas `/me` fora `GET /me`, o resgate e o sair respondem 403 até "Manter minha conta"; resgatar limpa `archived_at`.
+- A tarefa "Apagar contas arquivadas" apaga só as arquivadas há mais de 30 dias, com o aluno, os vínculos, os semestres, as tentativas e os planos em cascata, e grava a auditoria; as recentes e as ativas ficam.
 - O plano do navegador é oferecido uma vez e o `localStorage` é limpo.
 
 ## 13. Testes
@@ -182,9 +191,10 @@ Toda tela nova ou mudada segue o `06-processo-de-tela`.
 7. **Excluir pelo Google:** quem só entra pelo Google confirma digitando "EXCLUIR", em vez de reautenticar no Google.
 8. **Plano do navegador:** é oferecido uma vez e depois apagado, mesmo se o aluno recusar.
 9. **`/app` sem plano:** vai direto para o `/app/new`, sem uma tela vazia própria. Com vários, abre o último curso aberto.
-10. **Política de privacidade:** precisa citar o histórico e o plano guardados, o export e a exclusão antes de a A3 ir ao ar.
+10. **Política de privacidade:** precisa citar o histórico e o plano guardados, o export e a exclusão (com os 30 dias para resgatar) antes de a A3 ir ao ar.
 11. **Passo a passo só cria (14/12):** editar pelo passo a passo obrigava a sair do `/app` para mudar pouco, deixava trocar de curso por dentro da edição e regravava o histórico inteiro, o que apagaria os fatos do ciclo do semestre (parte B). A edição passa para as folhas do `/app`, e a rota vira `/app/new`.
 12. **Id na URL do `/app`, não do passo a passo (14/12):** no passo a passo o id fica guardado na aba; no `/app` ele diz qual curso está aberto, e ir na URL permite recarregar, voltar e abrir por link no mesmo curso.
 13. **Rascunho na API (14/12):** o navegador gerava o id e o `PUT` criava o plano se ele não existisse, ou seja, quem decidia que a entidade nascia era o navegador. Agora a API cria o rascunho e todos os ids desde a escolha do curso, mesmo sem conta, e isso também dá números de quem começa e de quem salva. O estado fica no vínculo, porque o rascunho tem curso e histórico.
 14. **Tarefas manuais (14/12):** limpeza e manutenção rodam por botão no admin, não por rotina agendada, porque a hospedagem pode não ter tarefa em segundo plano.
 15. **Prazo e limite do rascunho:** 30 dias parado para a limpeza; 20 rascunhos por hora por navegador. O limite por navegador é fraco (basta apagar o cookie), mas evita o abuso por engano sem guardar IP.
+16. **Excluir arquiva por 30 dias (15/12):** quem exclui por engano, ou se arrepende, ainda tem como voltar. Resgatar é entrar de novo, sem e-mail nem token. Apagar de vez é tarefa manual do admin, como a dos rascunhos (decisão 14); o risco é a conta passar dos 30 dias se ninguém rodar a tarefa, e a política de privacidade precisa dizer o prazo.

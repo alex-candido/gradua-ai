@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -42,9 +42,10 @@ erDiagram
 | `enabled` | BOOLEAN | NOT NULL, padrão `true`; `false` bloqueia o login |
 | `email_verified_at` | TIMESTAMPTZ | nulo até confirmar o e-mail |
 | `last_login_at` | TIMESTAMPTZ | |
+| `archived_at` | TIMESTAMPTZ | nulo; preenchido quando a pessoa exclui a conta, que fica 30 dias para resgatar |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-Excluir a conta (LGPD) apaga a linha e tudo o que depende dela em cascata. Não há exclusão lógica.
+Excluir a conta (LGPD) primeiro a arquiva: `archived_at` preenchido, sessões encerradas, nada apagado. Entrar de novo nos 30 dias permite resgatar (limpa `archived_at`). Depois dos 30 dias, a tarefa manual do admin apaga a linha e tudo o que depende dela em cascata. Esse arquivamento de 30 dias é a única exclusão lógica do banco.
 
 ### `user_identities`: login com Google
 
