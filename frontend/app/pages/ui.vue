@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Plus, RefreshCw, Save, Search, Settings, SlidersHorizontal, Trash2, X } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, ChevronDown, Download, ChevronLeft, ChevronRight, Plus, RefreshCw, Save, Search, Settings, SlidersHorizontal, Trash2, X } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
+const deletePasswordOpen = ref(false)
+const deleteWordOpen = ref(false)
 const adjustSheetOpen = ref(false)
 const adjustTerms = ['2027.1', '2027.2', '2028.1', '2028.2', '2029.1']
 const adjustStates = [
@@ -334,6 +336,21 @@ const uiFilter = ref('all')
 
     section#overlays.ui-catalog-section
       h2.ui-catalog-section-title Sobreposições
+      h3.ui-catalog-sub Configurações → Conta: seus dados e excluir conta
+      .ui-catalog-settings-data
+        SettingsActionRow(title="Seus dados" text="Baixe tudo o que o Gradua Aí guarda sobre você, num arquivo JSON.")
+          Button(variant="outline")
+            Download(data-icon="inline-start")
+            | Baixar meus dados
+        SettingsActionRow(title="Excluir conta" text="Apaga a conta, os cursos e os planos. Não dá para desfazer." danger)
+          Button(variant="destructive" @click="deletePasswordOpen = true")
+            Trash2(data-icon="inline-start")
+            | Excluir conta
+      .ui-catalog-row
+        Button(variant="outline" @click="deletePasswordOpen = true") Confirmar com a senha
+        Button(variant="outline" @click="deleteWordOpen = true") Confirmar com EXCLUIR (só Google)
+      SettingsDeleteAccountDialog(v-model:open="deletePasswordOpen" uses-password error="Senha incorreta.")
+      SettingsDeleteAccountDialog(v-model:open="deleteWordOpen" :uses-password="false")
       .ui-catalog-row
         Dialog
           DialogTrigger(as-child)
@@ -517,6 +534,7 @@ const uiFilter = ref('all')
   .ui-catalog-carousel { @apply mx-12; }
   .ui-catalog-sub { @apply pt-2 text-sm font-semibold text-muted-foreground; }
   .ui-catalog-chips { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+  .ui-catalog-settings-data { @apply max-w-md space-y-4 rounded-xl bg-white p-6; }
   .ui-catalog-adjust { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
   .ui-catalog-adjust-item { @apply rounded-2xl border bg-card p-4; }
   .ui-catalog-adjust-label { @apply mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase; }

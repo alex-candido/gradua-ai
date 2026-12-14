@@ -136,6 +136,7 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 - **Feito na T08 (14/12):** `PanelSheet` (folha do painel, ao lado ou por baixo), `NumberStepper`, `FirstSteps` e `CourseSwitcher` no `/ui`; o `/app` lê os planos da conta, troca de curso (sempre visível, para dar acesso a "Adicionar outro curso" e "Encerrar este curso" mesmo com um curso só), encerra com confirmação, mostra "Primeiros passos" por plano e a folha "Preferências" (`PATCH`). Com "Primeiros passos" na tela, o aviso de e-mail sai do `TaskCard`.
 - **Endereços (14/12):** `/app/<id do plano>` e `/app/<id do plano>/week`; `/app` redireciona para o último curso aberto. A troca de curso muda o endereço.
 - **Folha da cadeira no `/app` (14/12):** a mesma `ComponentSheet` da página do curso (referência já escolhida, shadcn/studio Product Quick View 1), com a peça `AdjustmentForm` no topo: pílulas da ação (Fixar em…, Adiar para…, Tirar do plano, este só para optativa), um `Select` do semestre e "Salvar e refazer o plano"; "Desfazer ajuste" quando há ajuste. A cadeira ajustada leva um ícone no `ComponentChip`; as tiradas do plano ficam em "Fora do plano", abaixo da linha do tempo.
+- **Configurações → Conta, dados e exclusão (14/12):** referências shadcn/studio Account Settings 13, 03 e 01 (pagas, só visual). Fim da aba Conta com duas linhas `SettingsActionRow` (título, frase e ação à direita; no celular a ação desce): "Baixar meus dados" e "Excluir conta", o vermelho só no botão. A confirmação é um `Dialog` pequeno (`SettingsDeleteAccountDialog`) com o campo da senha ou EXCLUIR, e "Excluir para sempre" só ativo com o campo preenchido.
 - **Edição (14/12):** sem "Ajustar respostas". Curso na troca de curso do topo; histórico na folha "Seu histórico" (a mesma lista do passo "O que já cursou"); preferências na folha "Preferências"; cadeira na `ComponentSheet`. Cada folha salva na conta e recalcula o plano.
 - **Objetivo:** a aluna sabe onde está no curso e o que fazer agora.
 - **Ação principal:** a do `TaskCard` (quando houver); sem pendência, tocar numa cadeira para ajustar.
@@ -271,8 +272,9 @@ Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subind
 | Seção | Conteúdo | Parte |
 |---|---|---|
 | Conta | `Avatar` com iniciais, nome (salvar), e-mail com situação da confirmação e "reenviar" | A2 |
+| Conta (fim) | "Seus dados" (baixar o JSON) e "Excluir conta" (confirma com a senha, ou digitando EXCLUIR quem só entra pelo Google) | A3 |
 | Segurança | trocar senha (atual + nova) ou, sem senha, "criar senha" pelo link; Google ligado ou não | A2 |
-| Dados | exportar o plano (PDF, agenda `.ics`), excluir a conta (com confirmação digitando o e-mail) | A3 |
+| Dados | exportar o plano (PDF, agenda `.ics`) | depois |
 | Notificações | lembretes de início e fim de semestre (`Switch`) | B |
 | Perfil público | ligar, escolher blocos, endereço `/u/…`, ver como os outros veem | D |
 
@@ -381,7 +383,7 @@ Quarta leva:
 13. Modais viram `Drawer` de baixo no celular e abrem pela URL (o "voltar" fecha).
 14. "Entrar com Google" como primeira opção quando ligado.
 15. Cadastro vindo do "Salvar" do rascunho com título e texto próprios ("Salve seu plano").
-16. Configurações ganham a seção Dados (exportar e excluir) na A3; excluir pede para digitar o e-mail.
+16. Configurações → Conta ganha, no fim, "Seus dados" e "Excluir conta" na A3; excluir pede a senha, ou EXCLUIR para quem só entra pelo Google.
 
 Quinta leva:
 17. Admin com `Sidebar` do shadcn e cor só para situação.
