@@ -4,7 +4,7 @@ import type { PlanView } from '~/types/gradua'
 
 import type { StartStep } from '~/composables/useStartWizard'
 
-const props = defineProps<{ plan: PlanView, courseName: string, institution: string, choices: { step: StartStep, label: string, value: string }[] }>()
+const props = defineProps<{ plan: PlanView, courseName: string, institution: string, choices: { step: StartStep, group: 'course' | 'preferences', label: string, value: string }[] }>()
 const emit = defineEmits<{ edit: [step: StartStep] }>()
 const { percentDone, graduation, remaining, terms } = usePlanResult(toRef(props, 'plan'))
 const shown = useCountUp(percentDone)
@@ -18,6 +18,10 @@ const nextFoot = computed(() => [
   nextMore.value ? `+${nextMore.value} ${nextMore.value === 1 ? 'cadeira' : 'cadeiras'}` : '',
   `~${weekly.value} h por semana`,
 ].filter(Boolean).join(' · '))
+const choiceGroups = computed(() => [
+  { title: 'Seu curso e histórico', items: props.choices.filter(c => c.group === 'course') },
+  { title: 'Suas preferências', items: props.choices.filter(c => c.group === 'preferences') },
+].filter(g => g.items.length))
 const perks = [
   { icon: SlidersHorizontal, text: 'Ajustar cadeiras: fixar, adiar ou tirar do plano' },
   { icon: CalendarCheck, text: 'Registrar cada semestre; o plano se refaz sozinho' },
@@ -44,11 +48,13 @@ const perks = [
 
   section.result-choices(aria-labelledby="result-choices-title")
     p#result-choices-title.result-label Como o plano foi montado
-    dl.result-choices-grid
-      button.result-choice(v-for="c in choices" :key="c.label" type="button" :title="`Mudar: ${c.label}`" @click="emit('edit', c.step)")
-        dt {{ c.label }}
-        dd {{ c.value }}
-        Pencil
+    .result-choices-group(v-for="g in choiceGroups" :key="g.title")
+      p.result-choices-sub {{ g.title }}
+      dl.result-choices-grid
+        button.result-choice(v-for="c in g.items" :key="c.label" type="button" :title="`Mudar: ${c.label}`" @click="emit('edit', c.step)")
+          dt {{ c.label }}
+          dd {{ c.value }}
+          Pencil
 
   section.result-next(v-if="next" aria-labelledby="result-next-title")
     p#result-next-title.result-label Seu próximo semestre · {{ next.label }}
@@ -100,6 +106,8 @@ const perks = [
   .result-group-head { @apply mb-1 flex justify-between text-xs text-muted-foreground; span:first-child { @apply font-medium text-foreground; } }
   .result-label { @apply mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase; }
 
+  .result-choices { @apply space-y-3; }
+  .result-choices-sub { @apply mb-1.5 text-xs font-medium text-foreground; }
   .result-choices-grid { @apply grid grid-cols-2 gap-2 sm:grid-cols-3; }
   .result-choice {
     @apply relative flex min-h-12 flex-col rounded-xl border bg-card px-3 py-2 pr-7 text-left transition hover:border-primary/40;

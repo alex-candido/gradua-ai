@@ -120,7 +120,7 @@ export function useStartWizard() {
     if (course.value) items.push({ step: 'course', label: course.value.name })
     if (draft.value.curriculum) items.push({ step: 'curriculum', label: `Estrutura ${draft.value.curriculum}` })
     if (draft.value.entry) items.push({ step: 'entry', label: `Ingresso ${draft.value.entry} (${semester.value}º semestre)` })
-    items.push({ step: 'completed', label: `${draft.value.done.length} cadeiras feitas` })
+    items.push({ step: 'completed', label: `${draft.value.done.length} ${draft.value.done.length === 1 ? 'cadeira feita' : 'cadeiras feitas'}` })
     return items.filter(t => STEPS.indexOf(t.step) < STEPS.indexOf(current.value) || phase.value !== 'steps')
   })
 

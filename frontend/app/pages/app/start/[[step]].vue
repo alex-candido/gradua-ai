@@ -21,12 +21,12 @@ const question = computed(() => ({
 const { me } = useAuth()
 // O que gerou o plano, para a aluna conferir no resultado.
 const choices = computed(() => [
-  { step: 'curriculum' as const, label: 'Estrutura', value: draft.value.curriculum },
-  { step: 'entry' as const, label: 'Ingresso', value: draft.value.entry ? `${draft.value.entry} · ${semester.value}º semestre` : '' },
-  { step: 'completed' as const, label: 'Já feitas', value: `${draft.value.done.length} ${draft.value.done.length === 1 ? 'cadeira' : 'cadeiras'}` },
-  { step: 'preferences' as const, label: 'Trilha', value: curriculum.value?.tracks.find(t => t.slug === draft.value.track)?.name ?? (curriculum.value?.tracks.length ? 'Ainda não escolhida' : 'O curso não tem trilhas') },
-  { step: 'preferences' as const, label: 'Carga', value: `até ${draft.value.maxHours} h por semestre` },
-  { step: 'preferences' as const, label: 'Cadeiras', value: draft.value.maxCourses ? `até ${draft.value.maxCourses} por semestre` : 'sem limite' },
+  { step: 'curriculum' as const, group: 'course' as const, label: 'Estrutura', value: draft.value.curriculum },
+  { step: 'entry' as const, group: 'course' as const, label: 'Ingresso', value: draft.value.entry ? `${draft.value.entry} · ${semester.value}º semestre` : '' },
+  { step: 'completed' as const, group: 'course' as const, label: 'Já feitas', value: `${draft.value.done.length} ${draft.value.done.length === 1 ? 'cadeira' : 'cadeiras'}` },
+  { step: 'preferences' as const, group: 'preferences' as const, label: 'Trilha', value: curriculum.value?.tracks.find(t => t.slug === draft.value.track)?.name ?? (curriculum.value?.tracks.length ? 'Ainda não escolhida' : 'O curso não tem trilhas') },
+  { step: 'preferences' as const, group: 'preferences' as const, label: 'Carga', value: `até ${draft.value.maxHours} h por semestre` },
+  { step: 'preferences' as const, group: 'preferences' as const, label: 'Cadeiras', value: draft.value.maxCourses ? `até ${draft.value.maxCourses} por semestre` : 'sem limite' },
 ].filter(c => c.value))
 const help = computed(() => ({
   institution: 'Procure pela sigla, pelo nome ou pela cidade.',
@@ -77,7 +77,7 @@ onKeyStroke('Enter', (e) => {
           Button(variant="ghost" :disabled="index === 0" @click="back")
             ArrowLeft(data-icon="inline-start")
             | Voltar
-          p.start-nav-info(v-if="current === 'completed' && check") {{ draft.done.length }} cadeiras · {{ percent(check.progress.total.doneHours, check.progress.total.requiredHours) }}% do curso
+          p.start-nav-info(v-if="current === 'completed' && check") {{ draft.done.length }} {{ draft.done.length === 1 ? 'cadeira' : 'cadeiras' }} · {{ percent(check.progress.total.doneHours, check.progress.total.requiredHours) }}% do curso
           Button(:disabled="!canContinue" @click="next")
             | {{ current === 'preferences' ? 'Gerar meu plano' : 'Continuar' }}
             ArrowRight(data-icon="inline-end")
