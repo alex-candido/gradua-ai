@@ -171,7 +171,7 @@ export function useStartWizard() {
   watch(() => JSON.stringify({ ...draft.value, reached: '', origin: '', id: '' }), () => { plan.value = null })
 
   function selectInstitution(slug: string) {
-    if (draft.value.institution !== slug) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: slug })
+    if (draft.value.institution !== slug) Object.assign(draft.value, { ...EMPTY, id: draft.value.id, entry: draft.value.entry, institution: slug })
   }
 
   function selectCourse(card: CourseCard) {
