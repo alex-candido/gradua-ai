@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { SlidersHorizontal } from '@lucide/vue'
+import { useMediaQuery } from '@vueuse/core'
 
 defineProps<{ label: string, options: { value: string, label: string, disabled?: boolean }[], active: number, total: number }>()
 const model = defineModel<string>({ required: true })
 const emit = defineEmits<{ clear: [] }>()
+// No computador os selects ficam à vista; a folha por baixo é só do celular.
+const desktop = useMediaQuery('(min-width: 640px)')
 </script>
 
 <template lang="pug">
@@ -12,7 +15,9 @@ const emit = defineEmits<{ clear: [] }>()
     button.filters-pill(
       v-for="o in options" :key="o.value" type="button" :aria-pressed="model === o.value" :disabled="o.disabled"
       :class="{ 'is-on': model === o.value }" @click="model = o.value") {{ o.label }}
-  Sheet(v-if="$slots.default")
+  .filters-inline(v-if="$slots.default && desktop")
+    slot
+  Sheet(v-else-if="$slots.default")
     SheetTrigger(as-child)
       Button.filters-more(variant="outline" size="sm")
         SlidersHorizontal(data-icon="inline-start")
@@ -39,6 +44,11 @@ const emit = defineEmits<{ clear: [] }>()
     &:disabled { @apply opacity-40; }
   }
   .filters-more { @apply shrink-0 self-start; }
+  .filters-inline {
+    @apply flex shrink-0 items-center gap-2;
+    .filters-field { @apply w-44; }
+    label { @apply sr-only; }
+  }
 }
 .gradua-start-filters-sheet {
   @apply mx-auto max-w-lg rounded-t-3xl;
