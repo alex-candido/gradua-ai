@@ -7,7 +7,7 @@ useSeoMeta({ title: 'Criar meu plano · Gradua Aí', robots: 'noindex' })
 
 const {
   draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
-  semester, loading, canContinue, trail, go, back, next, save, saving, saveError, conflict, selectInstitution, selectCourse, selectCurriculum,
+  semester, loading, canContinue, trail, go, back, next, syncing, syncError, save, saving, saveError, conflict, selectInstitution, selectCourse, selectCurriculum,
 } = useStartWizard()
 const question = computed(() => ({
   institution: 'Qual a sua universidade?',
@@ -78,7 +78,8 @@ onKeyStroke('Enter', (e) => {
             ArrowLeft(data-icon="inline-start")
             | Voltar
           p.start-nav-info(v-if="current === 'completed' && check") {{ draft.done.length }} {{ draft.done.length === 1 ? 'cadeira' : 'cadeiras' }} · {{ percent(check.progress.total.doneHours, check.progress.total.requiredHours) }}% do curso
-          Button(:disabled="!canContinue" @click="next")
+          p.start-nav-error(v-if="syncError" role="alert") {{ syncError }}
+          Button(:disabled="!canContinue || syncing" @click="next")
             | {{ current === 'preferences' ? 'Gerar meu plano' : 'Continuar' }}
             ArrowRight(data-icon="inline-end")
 
@@ -100,7 +101,7 @@ onKeyStroke('Enter', (e) => {
       SheetHeader
         SheetTitle Você já tem um plano deste curso
         SheetDescription {{ conflict }}
-      p.replace-body Substituir troca as cadeiras feitas e as preferências do plano atual pelas desta criação. Os ajustes de cadeiras que ainda faltam continuam.
+      p.replace-body Substituir encerra o plano atual deste curso e deixa este no lugar. Os ajustes feitos no plano atual não vêm junto.
       SheetFooter.replace-footer
         Button(variant="ghost" @click="conflict = ''") Manter o atual
         Button(:disabled="saving" @click="save(true)") {{ saving ? 'Substituindo…' : 'Substituir' }}

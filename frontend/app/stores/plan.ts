@@ -5,6 +5,7 @@ import type { StartDraft } from '~/composables/useStartWizard'
 
 export const usePlanStore = defineStore('plan', () => {
   const api = useApi()
+  const drafts = useDrafts()
   const { fetchCurriculum } = useCurricula()
 
   // Plano que ficou no navegador antes da A3; oferecido uma vez para ir para a conta.
@@ -64,13 +65,7 @@ export const usePlanStore = defineStore('plan', () => {
   async function importBrowserPlan() {
     const d = browserPlan.value
     if (!d) return null
-    const saved = await api<{ id: string }>(`/api/v1/me/plans/${crypto.randomUUID()}`, {
-      method: 'PUT',
-      body: {
-        course: d.course, curriculum: d.curriculum, entry: d.entry, done: d.done, activityHours: d.activityHours,
-        track: d.track || null, maxHours: Number(d.maxHours) || null, maxCourses: Number(d.maxCourses) || null,
-      },
-    })
+    const saved = await drafts.save(await drafts.createWith(d))
     browserPlan.value = null
     return saved.id
   }

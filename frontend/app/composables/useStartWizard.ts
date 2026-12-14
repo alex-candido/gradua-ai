@@ -24,7 +24,6 @@ export const START_STEP_LABELS: Record<StartStep, string> = {
 }
 const STEPS: StartStep[] = ['institution', 'course', 'curriculum', 'entry', 'completed', 'preferences']
 const EMPTY: StartDraft = { institution: '', course: '', curriculum: '', entry: '', done: [], activityHours: {}, track: '', maxHours: '384', maxCourses: '', reached: '', origin: '', id: '' }
-interface SavedPlan { id: string, course: string, curriculum: string, created: boolean }
 
 export function studentQuery(draft: StartDraft): StudentQuery {
   const query: StudentQuery = { done: draft.done }
@@ -34,13 +33,13 @@ export function studentQuery(draft: StartDraft): StudentQuery {
 
 export function useStartWizard() {
   const { fetchInstitutions, fetchInstitution } = useInstitutions()
-  const { fetchCurriculum, fetchCheck, fetchPlan } = useCurricula()
+  const { fetchCurriculum, fetchCheck } = useCurricula()
   const { me } = useAuth()
-  const api = useApi()
+  const drafts = useDrafts()
   const route = useRoute()
   const router = useRouter()
 
-  // Rascunho só desta aba; o id dele vira o id do plano ao salvar, e salvar de novo não duplica.
+  // Respostas desta aba; o rascunho de verdade fica na API, que dá o id ao escolher o curso.
   const draft = useSessionStorage<StartDraft>('gradua.start.draft', { ...EMPTY }, { mergeDefaults: true })
   const planStore = usePlanStore()
   const at = (step: StartRoute) => `/app/new/${step}`
@@ -173,9 +172,38 @@ export function useStartWizard() {
     if (previous) go(previous)
   }
 
-  function next() {
-    if (!canContinue.value) return
-    go(steps.value[index.value + 1] ?? 'result')
+  const syncing = ref(false)
+  const syncError = ref('')
+
+  // Grava as respostas no rascunho da API; sem id (ou se ele sumiu), cria outro.
+  async function sync() {
+    const d = draft.value
+    if (!d.course) return
+    if (!d.id) d.id = (await drafts.create(d.course, d.curriculum)).id
+    try {
+      return await drafts.update(d.id, d)
+    }
+    catch (e) {
+      if ((e as { statusCode?: number }).statusCode !== 404) throw e
+      d.id = (await drafts.create(d.course, d.curriculum)).id
+      return await drafts.update(d.id, d)
+    }
+  }
+
+  async function next() {
+    if (!canContinue.value || syncing.value) return
+    syncing.value = true
+    syncError.value = ''
+    try {
+      await sync()
+      go(steps.value[index.value + 1] ?? 'result')
+    }
+    catch (e) {
+      syncError.value = errorMessage(e)
+    }
+    finally {
+      syncing.value = false
+    }
   }
 
 
@@ -184,9 +212,9 @@ export function useStartWizard() {
     failed.value = false
     const minimum = new Promise(resolve => setTimeout(resolve, 1400))
     try {
-      const options = { track: draft.value.track || undefined, hours: draft.value.maxHours, courses: draft.value.maxCourses || undefined }
-      const [result] = await Promise.all([fetchPlan(draft.value.course, draft.value.curriculum, student.value, options), minimum])
-      plan.value = result
+      const [result] = await Promise.all([sync(), minimum])
+      if (!result) throw new Error('sem rascunho')
+      plan.value = result.plan
       phase.value = 'ready'
       window.scrollTo({ top: 0 })
     }
@@ -196,20 +224,25 @@ export function useStartWizard() {
     }
   }
 
-  onMounted(() => {
-    // Sem passo na URL, ou sem rascunho na aba: é uma criação nova.
-    if (!requested.value || !draft.value.id) {
-      const id = crypto.randomUUID()
+  onMounted(async () => {
+    // Sem passo na URL, ou sem nada respondido na aba: é uma criação nova.
+    if (!requested.value || !draft.value.institution) {
       // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
       const { institution: i, course: c, curriculum: cu } = route.query
       if (typeof i === 'string' && typeof c === 'string') {
         const code = typeof cu === 'string' ? cu : ''
         const step = code ? 'entry' : 'curriculum'
-        draft.value = { ...EMPTY, id, institution: i, course: c, curriculum: code, origin: 'course', reached: step }
+        draft.value = { ...EMPTY, institution: i, course: c, curriculum: code, origin: 'course', reached: step }
         return router.replace(at(step))
       }
-      draft.value = { ...EMPTY, id }
+      draft.value = { ...EMPTY }
       return router.replace(at('institution'))
+    }
+    // Continua o rascunho da API; se ele não existe mais, o próximo passo cria outro.
+    if (draft.value.id) {
+      const saved = await drafts.get(draft.value.id).catch(() => null)
+      if (saved) Object.assign(draft.value, { done: saved.done, activityHours: saved.activityHours, track: saved.track ?? '' })
+      else draft.value.id = ''
     }
     const wanted = requested.value || draft.value.reached || 'institution'
     const target = allowedStep(wanted)
@@ -222,14 +255,6 @@ export function useStartWizard() {
   const saveError = ref('')
   const conflict = ref('')
 
-  function saveBody() {
-    const d = draft.value
-    return {
-      course: d.course, curriculum: d.curriculum, entry: d.entry, done: d.done, activityHours: d.activityHours,
-      track: d.track || null, maxHours: Number(d.maxHours) || null, maxCourses: Number(d.maxCourses) || null,
-    }
-  }
-
   async function save(replace = false) {
     if (!me.value) {
       wantsToSave.value = true
@@ -238,12 +263,13 @@ export function useStartWizard() {
     saving.value = true
     saveError.value = ''
     try {
-      const saved = await api<SavedPlan>(`/api/v1/me/plans/${draft.value.id}`, {
-        method: 'PUT', query: replace ? { replace: true } : undefined, body: saveBody(),
-      })
+      await sync()
+      const saved = await drafts.save(draft.value.id, replace)
       planStore.opened(saved.id)
       conflict.value = ''
-      return navigateTo(`/app/${saved.id}`)
+      await navigateTo(`/app/${saved.id}`)
+      // Já salvo: a aba não guarda mais este rascunho (a página dele já saiu da tela).
+      sessionStorage.removeItem('gradua.start.draft')
     }
     catch (e) {
       const data = (e as { data?: { code?: string, detail?: string } }).data
@@ -269,7 +295,7 @@ export function useStartWizard() {
 
   return {
     draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
-    semester, loading, canContinue, trail, go, back, next, save, saving, saveError, conflict, selectInstitution, selectCourse, selectCurriculum,
+    semester, loading, canContinue, trail, go, back, next, syncing, syncError, save, saving, saveError, conflict, selectInstitution, selectCourse, selectCurriculum,
   }
 }
 
