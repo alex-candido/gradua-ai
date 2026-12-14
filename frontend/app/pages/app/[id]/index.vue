@@ -6,6 +6,10 @@ useSeoMeta({ title: 'Meu curso · Gradua Aí', robots: 'noindex' })
 
 const { status, detail, firstSteps, showFirstSteps, markSeen, switcherCourses, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
 const icons: Record<string, unknown> = { done: PieChart, graduation: GraduationCap, remaining: CalendarCheck, next: Clock }
+const {
+  selected: adjusting, open: adjustOpen, sheet, terms: adjustTerms, done: adjustDone, current: adjustCurrent, planned: adjustPlanned,
+  canDrop, dropped, saving: adjustSaving, error: adjustError, adjustmentOf, save: saveAdjustment, undo: undoAdjustment,
+} = useComponentAdjust()
 const { resend } = useAuth()
 const planStore = usePlanStore()
 const sent = ref(false)
@@ -93,12 +97,27 @@ async function closeCourse() {
         TermTimeline(v-if="status === 'ready'" :terms="terms" label="Seu plano, semestre a semestre")
           template(#term="{ term }")
             TermColumn(:name="term.name" :when="term.when" :hours="term.hours" :count="term.count")
-              ComponentChip(v-for="c in term.chips" :key="c.code" :name="c.name" :code="c.code" :hours="c.hours" :status="c.status")
+              ComponentChip(
+                v-for="c in term.chips" :key="c.code" :name="c.name" :code="c.code" :hours="c.hours" :status="c.status"
+                :adjustment="adjustmentOf(c.code)" @click="adjusting = c.code")
               button.app-more(v-if="term.key === 'done' && (hiddenDone || showAllDone)" type="button" @click="showAllDone = !showAllDone")
                 | {{ showAllDone ? 'Mostrar menos' : `Ver as outras ${hiddenDone}` }}
-        .app-plan-loading(v-else)
+        .app-dropped(v-if="status === 'ready' && dropped.length")
+          h3.app-dropped-title Fora do plano
+          .app-dropped-list
+            ComponentChip(
+              v-for="c in dropped" :key="c.code" :name="c.name" :code="c.code" status="planned" adjustment="drop"
+              @click="adjusting = c.code")
+        .app-plan-loading(v-else-if="status !== 'ready'")
           Skeleton.h-80.w-64.shrink-0.rounded-2xl(v-for="n in 3" :key="n")
 
+  ComponentSheet(
+    v-if="sheet" v-model:open="adjustOpen" :item="sheet.item" :requires="sheet.requires"
+    :suggested="sheet.suggested" :unlocks="sheet.unlocks" @select="code => adjusting = code")
+    AdjustmentForm(
+      v-if="!adjustDone" :terms="adjustTerms" :planned="adjustPlanned" :current="adjustCurrent"
+      :can-drop="canDrop" :saving="adjustSaving" :error="adjustError" @save="saveAdjustment" @undo="undoAdjustment")
+    p.app-sheet-done(v-else) Você já fez esta cadeira.
   AppPreferencesSheet(v-model:open="preferencesOpen")
   AppHistorySheet(v-model:open="historyOpen")
   Dialog(v-model:open="closeOpen")
@@ -123,6 +142,10 @@ async function closeCourse() {
   .app-title { @apply font-heading text-2xl font-bold tracking-tight sm:text-3xl; }
   .app-stats { @apply grid grid-cols-2 gap-3 lg:grid-cols-4; }
   .app-plan { @apply space-y-3; }
+  .app-dropped { @apply space-y-2; }
+  .app-dropped-title { @apply text-sm font-semibold text-muted-foreground; }
+  .app-dropped-list { @apply grid gap-2 sm:grid-cols-2 lg:grid-cols-4; }
+  .app-sheet-done { @apply text-sm font-medium text-success; }
   .app-plan-head { @apply flex flex-wrap items-baseline justify-between gap-2; }
   .app-plan-title { @apply font-heading text-lg font-bold; }
   .app-plan-hint { @apply text-sm text-muted-foreground; }

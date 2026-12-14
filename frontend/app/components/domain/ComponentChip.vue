@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Lock, Pin, X } from '@lucide/vue'
+import { Ban, Check, Clock, Lock, Pin, X } from '@lucide/vue'
 
 export type ChipStatus = 'done' | 'current' | 'planned' | 'available' | 'blocked' | 'failed' | 'catalog'
 
@@ -10,7 +10,8 @@ const props = withDefaults(defineProps<{
   hours?: number
   detail?: string
   pinned?: boolean
-}>(), { code: '', hours: 0, detail: '' })
+  adjustment?: 'pin' | 'defer' | 'drop' | ''
+}>(), { code: '', hours: 0, detail: '', adjustment: '' })
 
 const labels: Record<ChipStatus, string> = {
   done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada', catalog: '',
@@ -31,7 +32,9 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
       span(v-if="hours") {{ hours }} h
       span.chip-status(v-if="statusLabel") {{ statusLabel }}
     span.chip-detail(v-if="detail") {{ detail }}
-  Pin.chip-pin(v-if="pinned" aria-label="Fixada")
+  Pin.chip-pin.is-pin(v-if="pinned || adjustment === 'pin'" aria-label="Fixada")
+  Clock.chip-pin(v-else-if="adjustment === 'defer'" aria-label="Adiada")
+  Ban.chip-pin(v-else-if="adjustment === 'drop'" aria-label="Fora do plano")
 </template>
 
 <style>
@@ -60,6 +63,6 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
   .chip-meta { @apply mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground; }
   .chip-status { @apply font-medium text-(--chip); .is-blocked & { @apply text-muted-foreground; } }
   .chip-detail { @apply mt-1 text-xs text-muted-foreground; }
-  .chip-pin { @apply size-3.5 shrink-0 rotate-45 text-primary; }
+  .chip-pin { @apply size-3.5 shrink-0 text-primary; &.is-pin { @apply rotate-45; } }
 }
 </style>

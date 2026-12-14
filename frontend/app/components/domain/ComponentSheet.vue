@@ -28,6 +28,8 @@ Sheet(v-model:open="open")
             Clock
             | {{ item.hours }} h
       .component-sheet-body
+        section.component-sheet-section(v-if="$slots.default")
+          slot
         section.component-sheet-section
           h3.component-sheet-label
             ArrowLeft

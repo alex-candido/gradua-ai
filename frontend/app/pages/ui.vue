@@ -4,6 +4,14 @@ import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Plus, Re
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
+const adjustSheetOpen = ref(false)
+const adjustTerms = ['2027.1', '2027.2', '2028.1', '2028.2', '2029.1']
+const adjustStates = [
+  { label: 'Sem ajuste (optativa)', planned: '2027.2', current: null, canDrop: true },
+  { label: 'Fixada (obrigatória: sem "Tirar")', planned: '2028.1', current: { kind: 'pin' as const, term: '2028.1', expired: false }, canDrop: false },
+  { label: 'Fora do plano', planned: null, current: { kind: 'drop' as const, term: null, expired: false }, canDrop: true },
+  { label: 'Ajuste vencido, com erro', planned: '2027.1', current: { kind: 'defer' as const, term: '2026.2', expired: true }, canDrop: true, error: 'Escolha um semestre a partir de 2027.1' },
+]
 const panelOpen = ref(false)
 const panelWideOpen = ref(false)
 const panelHours = ref(384)
@@ -42,6 +50,24 @@ const uiFilter = ref('all')
       .ui-catalog-chips
         ComponentChip(v-for="c in chips" :key="c.name" v-bind="c")
         ComponentChip(name="Cálculo Diferencial e Integral II" status="catalog" code="CB0535" :hours="96" detail="Exige: Cálculo I" @click="sheetOpen = true")
+      h3.ui-catalog-sub Cadeira com ajuste (fixada, adiada, fora do plano)
+      .ui-catalog-chips
+        ComponentChip(name="Engenharia de Software" status="planned" code="CK0235" :hours="64" adjustment="pin")
+        ComponentChip(name="Redes de Computadores" status="planned" code="CK0244" :hours="64" adjustment="defer")
+        ComponentChip(name="Computação Gráfica" status="planned" code="CK0245" :hours="64" adjustment="drop" @click="adjustSheetOpen = true")
+      h3.ui-catalog-sub Ajuste da cadeira · todos os estados (dentro da folha, no /app)
+      .ui-catalog-adjust
+        .ui-catalog-adjust-item(v-for="a in adjustStates" :key="a.label")
+          p.ui-catalog-adjust-label {{ a.label }}
+          AdjustmentForm(:terms="adjustTerms" :planned="a.planned" :current="a.current" :can-drop="a.canDrop" :error="a.error ?? ''")
+        .ui-catalog-adjust-item
+          p.ui-catalog-adjust-label Salvando
+          AdjustmentForm(:terms="adjustTerms" planned="2027.2" can-drop saving)
+      Button(variant="outline" @click="adjustSheetOpen = true") Abrir a folha da cadeira com o ajuste
+      ComponentSheet(
+        v-model:open="adjustSheetOpen" :item="{ code: 'CK0245', name: 'Computação Gráfica', hours: 64, badge: 'Optativa' }"
+        :requires="[{ code: 'CK0211', name: 'Fundamentos de Programação' }]" :suggested="[]" :unlocks="[]")
+        AdjustmentForm(:terms="adjustTerms" planned="2027.2" can-drop)
       h3.ui-catalog-sub Folha da cadeira (toque na última cadeira acima, ou aqui)
       Button(variant="outline" @click="sheetOpen = true") Abrir a folha da cadeira
       ComponentSheet(
@@ -491,6 +517,9 @@ const uiFilter = ref('all')
   .ui-catalog-carousel { @apply mx-12; }
   .ui-catalog-sub { @apply pt-2 text-sm font-semibold text-muted-foreground; }
   .ui-catalog-chips { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+  .ui-catalog-adjust { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .ui-catalog-adjust-item { @apply rounded-2xl border bg-card p-4; }
+  .ui-catalog-adjust-label { @apply mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase; }
   .ui-catalog-domain-row { @apply flex flex-wrap items-center gap-6; }
 }
 </style>

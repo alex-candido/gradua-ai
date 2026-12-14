@@ -4,23 +4,21 @@
  */
 
 export interface paths {
-    "/api/{version}/me/plans/{publicId}": {
+    "/api/{version}/me/plans/{publicId}/history": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Um plano: as escolhas do aluno e o plano calculado */
-        get: operations["get"];
-        /** Salva o passo a passo: cria o curso e o plano, ou atualiza o plano com este id */
-        put: operations["save"];
+        get?: never;
+        /** Troca o histórico do curso (cadeiras feitas e horas de atividades) e devolve o plano recalculado */
+        put: operations["history"];
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Troca as preferências (trilha, carga, limite de cadeiras) e devolve o plano recalculado */
-        patch: operations["choose"];
+        patch?: never;
         trace?: never;
     };
     "/api/{version}/me/plans/{publicId}/adjustments/{code}": {
@@ -88,6 +86,23 @@ export interface paths {
         post?: never;
         /** Apaga um período letivo */
         delete: operations["deleteTerm"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Começa um rascunho no curso escolhido; sem login, entrega o cookie do navegador dono */
+        post: operations["create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -212,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/{version}/me/drafts/{publicId}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** O rascunho vira curso da conta; replace=true encerra o curso ativo da mesma estrutura */
+        post: operations["save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/{version}/me/consents": {
         parameters: {
             query?: never;
@@ -265,6 +297,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/{version}/public/drafts/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As respostas do rascunho e o plano calculado */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Grava as respostas de um passo; cada grupo enviado substitui o anterior */
+        patch: operations["update"];
+        trace?: never;
+    };
     "/api/{version}/me": {
         parameters: {
             query?: never;
@@ -284,6 +334,24 @@ export interface paths {
         patch: operations["updateProfile"];
         trace?: never;
     };
+    "/api/{version}/me/plans/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um plano: as escolhas do aluno e o plano calculado */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Troca as preferências (trilha, carga, limite de cadeiras) e devolve o plano recalculado */
+        patch: operations["choose"];
+        trace?: never;
+    };
     "/api/{version}/admin/users/{publicId}": {
         parameters: {
             query?: never;
@@ -298,7 +366,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Ativa ou bloqueia a conta */
-        patch: operations["update"];
+        patch: operations["update_1"];
         trace?: never;
     };
     "/api/{version}/public/catalog": {
@@ -543,30 +611,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        SavePlanRequest: {
-            course: string;
-            curriculum: string;
-            entry: string;
+        HistoryRequest: {
             done: string[];
             activityHours: {
                 [key: string]: number;
             };
-            track: string;
-            /** Format: int32 */
-            maxHours: number;
-            /** Format: int32 */
-            maxCourses: number;
-        };
-        SavedPlanResponse: {
-            /** Format: uuid */
-            id: string;
-            course: string;
-            curriculum: string;
-            created: boolean;
-        };
-        AdjustmentRequest: {
-            kind: string;
-            term: string;
         };
         Adjustment: {
             kind: string;
@@ -685,6 +734,10 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        AdjustmentRequest: {
+            kind: string;
+            term: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -721,6 +774,10 @@ export interface components {
             /** Format: date */
             endsOn: string;
         };
+        DraftCreateRequest: {
+            course: string;
+            curriculum: string;
+        };
         RegisterRequest: {
             name: string;
             /** Format: email */
@@ -755,6 +812,13 @@ export interface components {
         TokenRequest: {
             token: string;
         };
+        SavedPlanResponse: {
+            /** Format: uuid */
+            id: string;
+            course: string;
+            curriculum: string;
+            created: boolean;
+        };
         DataImportRequest: {
             version: string;
         };
@@ -779,8 +843,12 @@ export interface components {
             /** Format: date */
             endsOn: string;
         };
-        UpdateProfileRequest: {
-            name: string;
+        DraftUpdateRequest: {
+            course: string;
+            curriculum: string;
+            entry: string;
+            history: components["schemas"]["HistoryRequest"];
+            preferences: components["schemas"]["PlanPreferencesRequest"];
         };
         PlanPreferencesRequest: {
             track: string;
@@ -788,6 +856,9 @@ export interface components {
             maxHours: number;
             /** Format: int32 */
             maxCourses: number;
+        };
+        UpdateProfileRequest: {
+            name: string;
         };
         AdminUserUpdateRequest: {
             enabled: boolean;
@@ -1014,57 +1085,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                publicId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PlanDetailResponse"];
-                };
-            };
-        };
-    };
-    save: {
-        parameters: {
-            query?: {
-                replace?: boolean;
-            };
-            header?: never;
-            path: {
-                publicId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavePlanRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SavedPlanResponse"];
-                };
-            };
-        };
-    };
-    choose: {
+    history: {
         parameters: {
             query?: never;
             header?: never;
@@ -1075,7 +1096,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PlanPreferencesRequest"];
+                "application/json": components["schemas"]["HistoryRequest"];
             };
         };
         responses: {
@@ -1234,6 +1255,30 @@ export interface operations {
             };
         };
     };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -1386,6 +1431,30 @@ export interface operations {
             };
         };
     };
+    save: {
+        parameters: {
+            query?: {
+                replace?: boolean;
+            };
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedPlanResponse"];
+                };
+            };
+        };
+    };
     acceptConsents: {
         parameters: {
             query?: never;
@@ -1496,6 +1565,54 @@ export interface operations {
             };
         };
     };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -1562,7 +1679,55 @@ export interface operations {
             };
         };
     };
-    update: {
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    choose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPreferencesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
         parameters: {
             query?: never;
             header?: never;

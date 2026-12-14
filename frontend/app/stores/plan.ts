@@ -80,6 +80,18 @@ export const usePlanStore = defineStore('plan', () => {
     await loadList().catch(() => {})
   }
 
+  async function adjust(code: string, body: { kind: string, term: string | null }) {
+    if (!detail.value) return
+    detail.value = await api<PlanDetail>(`/api/v1/me/plans/${detail.value.id}/adjustments/${code}`, { method: 'PUT', body })
+    await loadList().catch(() => {})
+  }
+
+  async function undo(code: string) {
+    if (!detail.value) return
+    detail.value = await api<PlanDetail>(`/api/v1/me/plans/${detail.value.id}/adjustments/${code}`, { method: 'DELETE' })
+    await loadList().catch(() => {})
+  }
+
   async function closeCurrent() {
     if (!detail.value) return
     await api(`/api/v1/me/plans/${detail.value.id}/close`, { method: 'POST' })
@@ -96,6 +108,6 @@ export const usePlanStore = defineStore('plan', () => {
 
   return {
     plans, detail, curriculum, plan, status, hasBrowserPlan,
-    entry, open, importBrowserPlan, dismissBrowserPlan, savePreferences, closeCurrent, opened,
+    entry, open, importBrowserPlan, dismissBrowserPlan, savePreferences, adjust, undo, closeCurrent, opened,
   }
 })

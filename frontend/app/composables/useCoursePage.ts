@@ -70,17 +70,7 @@ export async function useCoursePage() {
 
   const selectedCode = ref<string | null>(null)
   const sheetOpen = computed({ get: () => !!selectedCode.value, set: (v) => { if (!v) selectedCode.value = null } })
-  const linked = (codes: string[]) => codes.map(c => ({ code: c, name: byCode.value.get(c)?.name ?? c }))
-  const selected = computed(() => {
-    const item = selectedCode.value ? byCode.value.get(selectedCode.value) : undefined
-    if (!item) return null
-    return {
-      item: { code: item.code, name: item.name, hours: item.hours, badge: badgeOf(item) },
-      requires: linked(item.prerequisites),
-      suggested: linked(item.suggestedPrerequisites),
-      unlocks: linked(items.value.filter(i => i.prerequisites.includes(item.code) || i.suggestedPrerequisites.includes(item.code)).map(i => i.code)),
-    }
-  })
+  const selected = computed(() => componentSheet(items.value, selectedCode.value))
   const requiresLine = (item: CurriculumItem) => item.prerequisites.length
     ? `Exige: ${item.prerequisites.map(c => byCode.value.get(c)?.name ?? c).join(', ')}`
     : ''
@@ -105,8 +95,3 @@ export async function useCoursePage() {
   }
 }
 
-function badgeOf(item: CurriculumItem) {
-  if (item.activity) return item.kind
-  if (item.mandatory) return item.suggestedTerm ? `Obrigatória · ${item.suggestedTerm}º semestre` : 'Obrigatória'
-  return 'Optativa'
-}
