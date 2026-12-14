@@ -1,6 +1,6 @@
 # Gradua Aí: modelo conceitual
 
-Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1). Status: aprovado.
+Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos). Status: aprovado.
 Base: [01-produto.md](01-produto.md). Cobre o produto inteiro (partes A a E). Sem tabelas nem colunas: isso é o modelo lógico.
 
 ## 1. Contexto e atores
@@ -60,7 +60,7 @@ erDiagram
   Role }o--o{ Privilege : "concede"
   User ||--o{ AuditEntry : "faz (admin)"
   User ||--o| Student : "é (se aluno)"
-  Student ||--o{ Enrollment : "cursa (1 ativo)"
+  Student ||--o{ Enrollment : "cursa (N ativos)"
   Enrollment }o--|| Curriculum : "na estrutura"
   Enrollment ||--o{ StudentTerm : "semestres cursados"
   StudentTerm ||--o{ Attempt : "cadeiras cursadas"
@@ -112,7 +112,7 @@ Acesso segue o BRZN (modelo do Spring Security): `User → Role → Privilege`, 
 
 | Entidade | O que é | Cardinalidade | Exemplo |
 |---|---|---|---|
-| `Enrollment` | o vínculo do aluno com um curso, numa estrutura, desde um semestre de ingresso; **ativo** ou **encerrado** | 1 aluno → N vínculos, só 1 ativo | Alex em Eng. Computação 2024.1, desde 2024.1 |
+| `Enrollment` | o vínculo do aluno com um curso, numa estrutura, desde um semestre de ingresso; **ativo** ou **encerrado** | 1 aluno → N vínculos, vários ativos (segunda graduação, dupla diplomação), um por estrutura | Alex em Eng. Computação 2024.1, desde 2024.1 |
 | `StudentTerm` | um semestre do aluno: **em curso**, **concluído** ou **trancado** | 1 vínculo → N semestres; identificado pelo código (`2026.2`), com as datas buscadas em `AcademicTerm` quando cadastradas | Alex em 2026.2, concluído |
 | `Attempt` | o aluno cursando uma cadeira num semestre, com o resultado: **aprovado**, **reprovado**, **trancado** ou **aproveitado**; para atividade, as horas | 1 semestre → N tentativas | Cálculo II em 2026.2, reprovado |
 | `OfficialTranscript` | um histórico do SIGAA importado, com o código de autenticação e se foi conferido | 1 vínculo → N históricos | histórico emitido em 10/01/2027, conferido |

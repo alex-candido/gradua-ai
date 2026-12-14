@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -367,7 +367,7 @@ O que aconteceu de fato. Vale para todos os planos do aluno. Tudo é apagado em 
 
 ```mermaid
 erDiagram
-  students ||--o{ enrollments : "vínculos (1 ativo)"
+  students ||--o{ enrollments : "vínculos (N ativos)"
   curricula ||--o{ enrollments : "na estrutura"
   enrollments |o--o| enrollments : "veio de"
   enrollments ||--o{ student_terms : "semestres"
@@ -391,7 +391,7 @@ erDiagram
 | `previous_enrollment_id` | BIGINT | FK `enrollments`, ON DELETE SET NULL; o vínculo de onde veio (fluxo 5), para aproveitar o que foi cursado |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-Índice único parcial: (`student_id`) WHERE `status = 0`, ou seja, um vínculo ativo por aluno.
+Índice único parcial: (`student_id`, `curriculum_id`) WHERE `status = 0`, ou seja, o aluno pode ter vários vínculos ativos (segunda graduação, dupla diplomação), mas só um por estrutura. Encerrar um vínculo é escolha do aluno ("Encerrar este curso") ou consequência de aceitar um cenário de mudança (fluxo 5).
 
 ### `student_terms`: um semestre do aluno
 
@@ -435,7 +435,7 @@ Semestres planejados não ficam aqui: são calculados pelo plano (bloco 4). Um s
 | `verified_at` | TIMESTAMPTZ | quando a conferência deu certo |
 | `imported_at` | TIMESTAMPTZ | NOT NULL |
 
-Único: (`enrollment_id`, `auth_code`). O PDF não é guardado: só os dados lidos dele viram `student_terms` e `attempts`. O selo "conferido" do perfil = existe um histórico com `verification = 1` no vínculo ativo.
+Único: (`enrollment_id`, `auth_code`). O PDF não é guardado: só os dados lidos dele viram `student_terms` e `attempts`. O selo "conferido" do perfil = existe um histórico com `verification = 1` no vínculo do curso mostrado.
 
 ## Bloco 4: planejamento
 
