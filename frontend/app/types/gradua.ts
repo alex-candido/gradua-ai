@@ -43,6 +43,8 @@ export interface Me {
   roles: string[]
   authorities: string[]
   consentRequired: boolean
+  // Conta arquivada: quando será apagada de vez; nulo em conta ativa.
+  deletesAt: string | null
 }
 
 export interface CatalogVersion { version: string, importedAt: string, courses: number, components: number }

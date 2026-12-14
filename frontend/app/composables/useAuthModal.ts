@@ -1,6 +1,7 @@
-export type AuthView = 'login' | 'signup' | 'forgot' | 'reset' | 'confirm' | 'consent'
+export type AuthView = 'login' | 'signup' | 'forgot' | 'reset' | 'confirm' | 'consent' | 'restore'
 
-const views: AuthView[] = ['login', 'signup', 'forgot', 'reset', 'confirm', 'consent']
+const views: AuthView[] = ['login', 'signup', 'forgot', 'reset', 'confirm', 'consent', 'restore']
+const DAY = 24 * 60 * 60 * 1000
 const RESEND_SECONDS = 60
 
 const copy: Record<AuthView, { title: string, description: string }> = {
@@ -10,6 +11,18 @@ const copy: Record<AuthView, { title: string, description: string }> = {
   reset: { title: 'Nova senha', description: 'Escolha a senha que você vai usar daqui em diante.' },
   confirm: { title: 'Confirmar e-mail', description: 'Estamos conferindo o link que você abriu.' },
   consent: { title: 'Antes de continuar', description: 'Para usar sua conta, precisamos que você aceite os termos de uso e a política de privacidade.' },
+  restore: { title: '', description: '' },
+}
+
+// Conta arquivada: os dias que faltam e a data em que é apagada de vez (no /ui, sem conta arquivada, um exemplo de 30 dias).
+function restoreHeading(deletesAt: string | null | undefined) {
+  const end = deletesAt ? new Date(deletesAt) : new Date(Date.now() + 30 * DAY)
+  const days = Math.max(1, Math.ceil((end.getTime() - Date.now()) / DAY))
+  const date = end.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+  return {
+    title: `Sua conta será excluída em ${days} ${days === 1 ? 'dia' : 'dias'}`,
+    description: `Você pediu para excluir sua conta. Seu plano e seu histórico continuam guardados até ${date}; depois disso, são apagados de vez.`,
+  }
 }
 
 export function useAuthModal() {
@@ -26,8 +39,9 @@ export function useAuthModal() {
   const cooldown = ref(0)
   const confirmed = ref(false)
 
-  // O aceite não fecha: só sai aceitando ou saindo da conta.
-  const locked = computed(() => view.value === 'consent' && !!auth.me.value?.consentRequired)
+  // O aceite e a conta arquivada não fecham: só saem escolhendo ou saindo da conta.
+  const locked = computed(() => (view.value === 'consent' && !!auth.me.value?.consentRequired)
+    || (view.value === 'restore' && !!auth.me.value?.deletesAt))
   const heading = computed(() => {
     if (!view.value) return { title: '', description: '' }
     if (view.value === 'signup' && saving.value)
@@ -36,6 +50,7 @@ export function useAuthModal() {
       return { title: 'Confira seu e-mail', description: `Se existir uma conta com ${sentTo.value}, enviamos um link para criar a nova senha. Veja também o spam.` }
     if (view.value === 'confirm' && !busy.value && (confirmed.value || error.value))
       return { title: 'Confirmar e-mail', description: confirmed.value ? 'Tudo certo com a sua conta.' : 'Não deu para confirmar com este link.' }
+    if (view.value === 'restore') return restoreHeading(auth.me.value?.deletesAt)
     return copy[view.value]
   })
 
@@ -67,7 +82,7 @@ export function useAuthModal() {
 
   function submit() {
     switch (view.value) {
-      case 'login': return run(() => auth.login(form.email, form.password), close)
+      case 'login': return run(() => auth.login(form.email, form.password), () => auth.me.value?.deletesAt ? open('restore') : close())
       case 'signup': return run(() => auth.register(form.name, form.email, form.password, form.accepted), close)
       case 'forgot': return sendForgot()
       case 'reset':
@@ -76,6 +91,8 @@ export function useAuthModal() {
           notice.value = 'Senha criada. Agora é só entrar.'
         })
       case 'consent': return run(() => auth.acceptConsents(), close)
+      // Recarrega a página: o que ela tentou ler enquanto a conta estava arquivada voltou 403.
+      case 'restore': return run(() => auth.restore(), () => window.location.assign(route.path))
     }
   }
 
@@ -98,8 +115,12 @@ export function useAuthModal() {
     run(() => auth.confirm(value), () => { confirmed.value = true })
   }, { immediate: true })
 
+  watch(() => auth.me.value?.deletesAt, (deletesAt) => {
+    if (deletesAt && view.value !== 'restore' && import.meta.client) open('restore')
+  }, { immediate: true })
+
   watch(() => auth.me.value?.consentRequired, (required) => {
-    if (required && view.value !== 'consent' && import.meta.client) open('consent')
+    if (required && !auth.me.value?.deletesAt && view.value !== 'consent' && import.meta.client) open('consent')
   }, { immediate: true })
 
   return {

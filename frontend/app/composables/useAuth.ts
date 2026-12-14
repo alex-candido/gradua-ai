@@ -31,6 +31,11 @@ export function useAuth() {
     me.value = await api<Me>('/api/v1/me/consents', { method: 'POST' })
   }
 
+  async function restore() {
+    await api('/api/v1/me/restore', { method: 'POST' })
+    me.value = await api<Me>('/api/v1/me')
+  }
+
   async function logout() {
     await api('/api/v1/auth/logout', { method: 'POST' })
     me.value = null
@@ -52,7 +57,7 @@ export function useAuth() {
     if (me.value) me.value = { ...me.value, emailVerified: true }
   }
 
-  return { me, loaded, google, isAdmin, isSuperuser, load, login, register, acceptConsents, logout, forgot, reset, resend, confirm, updateName, changePassword }
+  return { me, loaded, google, isAdmin, isSuperuser, load, login, register, acceptConsents, restore, logout, forgot, reset, resend, confirm, updateName, changePassword }
 }
 
 export function errorMessage(error: unknown, fallback = 'Não deu certo. Tente de novo.') {

@@ -16,8 +16,8 @@ Dialog(v-model:open="open")
     DialogHeader
       DialogTitle Excluir a sua conta?
       DialogDescription
-        | Apaga a conta, os cursos, o histórico e os planos. Não dá para desfazer.
-        | Se quiser guardar uma cópia, baixe os seus dados antes.
+        | A conta sai do ar agora e, em 30 dias, é apagada de vez, com os cursos, o histórico e os planos.
+        | Até lá, basta entrar de novo para mantê-la. Se quiser guardar uma cópia, baixe os seus dados antes.
     form.delete-account-form(@submit.prevent="ready && emit('confirm', value)")
       Field(v-if="props.usesPassword")
         FieldLabel(for="delete-account-password") Sua senha
@@ -30,7 +30,7 @@ Dialog(v-model:open="open")
         Button(type="button" variant="outline" @click="open = false") Cancelar
         Button(type="submit" variant="destructive" :disabled="!ready || props.busy")
           Trash2(data-icon="inline-start")
-          | {{ props.busy ? 'Excluindo…' : 'Excluir para sempre' }}
+          | {{ props.busy ? 'Excluindo…' : 'Excluir conta' }}
 </template>
 
 <style>

@@ -12,7 +12,7 @@ export function useUiCatalog() {
     { label: 'Entrar', query: { auth: 'login' } }, { label: 'Criar conta', query: { auth: 'signup' } },
     { label: 'Salve seu plano', query: { auth: 'signup', intent: 'save' } }, { label: 'Esqueci a senha', query: { auth: 'forgot' } },
     { label: 'Nova senha', query: { auth: 'reset', token: 'exemplo' } }, { label: 'Link de confirmação inválido', query: { auth: 'confirm', token: 'exemplo' } },
-    { label: 'Aceite', query: { auth: 'consent' } }, { label: 'Erro do Google', query: { auth: 'login', error: 'google' } },
+    { label: 'Aceite', query: { auth: 'consent' } }, { label: 'Conta arquivada', query: { auth: 'restore' } }, { label: 'Erro do Google', query: { auth: 'login', error: 'google' } },
   ]
   const progress = ref(38)
   const step = ref(2)

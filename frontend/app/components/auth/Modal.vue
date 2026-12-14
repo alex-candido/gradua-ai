@@ -10,7 +10,7 @@ const wide = computed(() => view.value === 'login' || view.value === 'signup')
 const withGoogle = computed(() => google.value && (view.value === 'login' || view.value === 'signup'))
 const showForm = computed(() => view.value !== 'confirm' && !(view.value === 'forgot' && sentTo.value))
 const submitLabel = computed(() => ({
-  login: 'Entrar', signup: 'Criar conta', forgot: 'Enviar link', reset: 'Criar nova senha', consent: 'Aceitar e continuar', confirm: '',
+  login: 'Entrar', signup: 'Criar conta', forgot: 'Enviar link', reset: 'Criar nova senha', consent: 'Aceitar e continuar', restore: 'Manter minha conta', confirm: '',
 })[view.value ?? 'confirm'])
 const canSubmit = computed(() => !busy.value && (view.value !== 'signup' && view.value !== 'consent' || form.accepted))
 
@@ -90,6 +90,9 @@ Dialog(:open="!!view" @update:open="(value) => !value && close()")
           button.auth-dialog-link(type="button" @click="open('login')") Voltar para entrar
         template(v-else-if="view === 'reset' && error")
           button.auth-dialog-link(type="button" @click="open('forgot')") Pedir um novo link
+        template(v-else-if="view === 'restore'")
+          span Não quer manter?
+          button.auth-dialog-link(type="button" @click="leave") Sair da conta
         template(v-else-if="view === 'consent'")
           span Não quer aceitar agora?
           button.auth-dialog-link(type="button" @click="leave") Sair da conta

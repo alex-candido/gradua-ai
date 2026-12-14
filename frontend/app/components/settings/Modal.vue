@@ -39,7 +39,7 @@ const exportUrl = EXPORT_URL
           a(:href="exportUrl" download)
             Download(data-icon="inline-start")
             | Baixar meus dados
-      SettingsActionRow(title="Excluir conta" text="Apaga a conta, os cursos e os planos. Não dá para desfazer." danger)
+      SettingsActionRow(title="Excluir conta" text="A conta sai do ar e é apagada de vez em 30 dias, com os cursos e os planos." danger)
         Button(variant="destructive" @click="deleteOpen = true")
           Trash2(data-icon="inline-start")
           | Excluir conta
