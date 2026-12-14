@@ -7,7 +7,7 @@ useSeoMeta({ title: 'Criar meu plano · Gradua Aí', robots: 'noindex' })
 
 const {
   draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
-  semester, loading, canContinue, trail, go, back, next, save, selectInstitution, selectCourse, selectCurriculum,
+  semester, loading, canContinue, trail, go, back, next, save, saving, saveError, conflict, selectInstitution, selectCourse, selectCurriculum,
 } = useStartWizard()
 const question = computed(() => ({
   institution: 'Qual a sua universidade?',
@@ -91,13 +91,28 @@ onKeyStroke('Enter', (e) => {
           Button(variant="ghost" @click="go('completed')")
             ArrowLeft(data-icon="inline-start")
             span Ajustar #[span(class="max-sm:hidden") respostas]
-          Button.start-nav-save(@click="save")
-            | {{ me ? 'Abrir meu curso' : 'Salvar meu plano' }}
+          p.start-nav-error(v-if="saveError" role="alert") {{ saveError }}
+          Button.start-nav-save(:disabled="saving" @click="save()")
+            | {{ saving ? 'Salvando…' : 'Salvar meu plano' }}
             ArrowRight(data-icon="inline-end")
+  Sheet(:open="!!conflict" @update:open="v => { if (!v) conflict = '' }")
+    SheetContent.gradua-start-replace(side="bottom")
+      SheetHeader
+        SheetTitle Você já tem um plano deste curso
+        SheetDescription {{ conflict }}
+      p.replace-body Substituir troca as cadeiras feitas e as preferências do plano atual pelas desta criação. Os ajustes de cadeiras que ainda faltam continuam.
+      SheetFooter.replace-footer
+        Button(variant="ghost" @click="conflict = ''") Manter o atual
+        Button(:disabled="saving" @click="save(true)") {{ saving ? 'Substituindo…' : 'Substituir' }}
   AuthModal
 </template>
 
 <style>
+.gradua-start-replace {
+  @apply mx-auto max-w-lg rounded-t-3xl;
+  .replace-body { @apply px-4 text-sm text-muted-foreground; }
+  .replace-footer { @apply flex-row justify-between; }
+}
 .gradua-page-start {
   .start-top-right { @apply flex items-center gap-2; }
 }
@@ -112,6 +127,7 @@ onKeyStroke('Enter', (e) => {
   }
   .start-head { @apply px-4 pt-2 pb-4 md:border-b md:px-8 md:pt-6; }
   .start-body { @apply min-w-0 flex-1 overflow-x-clip px-4 pt-2 pb-28 md:overflow-y-auto md:px-8 md:pt-6 md:pb-6; }
+  .start-nav-error { @apply min-w-0 flex-1 truncate text-right text-sm text-destructive; }
   .start-nav {
     @apply fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur;
     @apply md:static md:bg-card md:px-8 md:py-4;

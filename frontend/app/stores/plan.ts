@@ -11,6 +11,8 @@ export const usePlanStore = defineStore('plan', () => {
     localStorage.removeItem('gradua.start')
   }
   const draft = useLocalStorage<StartDraft | null>('gradua.plan', null, { serializer: StorageSerializers.object })
+  // O último plano aberto na conta; o /app passa a ler da conta na T08 da A3.
+  const currentId = useLocalStorage<string>('gradua.current-plan', '')
   const plan = ref<PlanView | null>(null)
   const curriculum = ref<CurriculumDetail | null>(null)
   const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
@@ -36,5 +38,5 @@ export const usePlanStore = defineStore('plan', () => {
     }
   }
 
-  return { draft, plan, curriculum, status, hasPlan, load }
+  return { draft, currentId, plan, curriculum, status, hasPlan, load }
 })

@@ -197,6 +197,7 @@ public class PlanService {
 				new PlanOptions(maxHours == null ? 0 : maxHours, maxCourses, deferred, added, dropped));
 
 		return new PlanDetailResponse(plan.getPublicId(), course.getCampus().getInstitution().getAcronym(),
+				course.getCampus().getInstitution().getSlug(),
 				course.getSlug(), course.getName(), curriculum.getCode(), enrollment.getEntryTerm(), history.done(),
 				history.hours(), track, maxHours, maxCourses, listed, view);
 	}

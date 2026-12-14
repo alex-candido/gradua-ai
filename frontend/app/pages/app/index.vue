@@ -7,6 +7,7 @@ useSeoMeta({ title: 'Meu curso · Gradua Aí', robots: 'noindex' })
 const { status, hasPlan, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
 const icons: Record<string, unknown> = { done: PieChart, graduation: GraduationCap, remaining: CalendarCheck, next: Clock }
 const { resend } = useAuth()
+const planStore = usePlanStore()
 const sent = ref(false)
 async function act(kind: string) {
   if (kind === 'email') { await resend().catch(() => {}); sent.value = true }
@@ -43,7 +44,7 @@ async function act(kind: string) {
           p.app-kicker {{ course?.institutionAcronym }} · {{ course?.campusName }}
           h1.app-title {{ course?.name ?? 'Meu curso' }}
         Button(variant="outline" size="sm" as-child)
-          NuxtLink(:to="{ path: '/app/start', query: { edit: 1 } }") Ajustar respostas
+          NuxtLink(:to="planStore.currentId ? `/app/start/${planStore.currentId}/completed` : '/app/start'") Ajustar respostas
 
       section.app-stats(aria-label="Situação do curso")
         template(v-if="status === 'ready'")

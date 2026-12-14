@@ -50,7 +50,8 @@ class PlanReadFlowTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.done[0]").value("CK0001"))
 				.andExpect(jsonPath("$.activityHours.CK0003").value(40))
-				.andExpect(jsonPath("$.entry").value("2024.1"))));
+				.andExpect(jsonPath("$.entry").value("2024.1"))
+				.andExpect(jsonPath("$.institutionSlug").value("ufc"))));
 		var open = json.readTree(body(mvc.perform(get("/api/v1/courses/" + COURSE
 				+ "/plan?curriculum=2024.1&done=CK0001&h.CK0003=40&hours=256"))));
 

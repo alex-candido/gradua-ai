@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record PlanDetailResponse(
 		UUID id,
 		String institution,
+		String institutionSlug,
 		String course,
 		String courseName,
 		String curriculum,

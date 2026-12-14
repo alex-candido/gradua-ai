@@ -13,6 +13,7 @@ export interface StartDraft {
   maxCourses: string
   reached: StartStep | ''
   origin: '' | 'course'
+  id: string
 }
 
 export type StartStep = 'institution' | 'course' | 'curriculum' | 'entry' | 'completed' | 'preferences'
@@ -22,7 +23,22 @@ export const START_STEP_LABELS: Record<StartStep, string> = {
   institution: 'Universidade', course: 'Curso', curriculum: 'Estrutura', entry: 'Ingresso', completed: 'O que já cursou', preferences: 'Como quer cursar',
 }
 const STEPS: StartStep[] = ['institution', 'course', 'curriculum', 'entry', 'completed', 'preferences']
-const EMPTY: StartDraft = { institution: '', course: '', curriculum: '', entry: '', done: [], activityHours: {}, track: '', maxHours: '384', maxCourses: '', reached: '', origin: '' }
+const EMPTY: StartDraft = { institution: '', course: '', curriculum: '', entry: '', done: [], activityHours: {}, track: '', maxHours: '384', maxCourses: '', reached: '', origin: '', id: '' }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+interface SavedPlan { id: string, course: string, curriculum: string, created: boolean }
+interface AccountPlan {
+  id: string, institutionSlug: string, course: string, curriculum: string, entry: string, done: string[]
+  activityHours: Record<string, number>, track: string | null, maxHours: number | null, maxCourses: number | null
+}
+
+function draftFrom(saved: AccountPlan): StartDraft {
+  return {
+    ...EMPTY, id: saved.id, institution: saved.institutionSlug, course: saved.course, curriculum: saved.curriculum,
+    entry: saved.entry, done: saved.done, activityHours: saved.activityHours, track: saved.track ?? '',
+    maxHours: saved.maxHours ? String(saved.maxHours) : EMPTY.maxHours, maxCourses: saved.maxCourses ? String(saved.maxCourses) : '', reached: 'preferences',
+  }
+}
 
 export function studentQuery(draft: StartDraft): StudentQuery {
   const query: StudentQuery = { done: draft.done }
@@ -34,12 +50,14 @@ export function useStartWizard() {
   const { fetchInstitutions, fetchInstitution } = useInstitutions()
   const { fetchCurriculum, fetchCheck, fetchPlan } = useCurricula()
   const { me } = useAuth()
+  const api = useApi()
   const route = useRoute()
   const router = useRouter()
 
-  // Rascunho só desta aba: sobrevive a recarregar e ao cadastro, mas cada entrada no /app/start começa do zero.
+  // Rascunho só desta aba e só desta criação (o id na URL); uma criação nova apaga o rascunho anterior.
   const draft = useSessionStorage<StartDraft>('gradua.start.draft', { ...EMPTY }, { mergeDefaults: true })
   const planStore = usePlanStore()
+  const at = (step: StartRoute) => `/app/start/${draft.value.id}/${step}`
   const requested = computed<StartRoute | ''>(() => {
     const step = route.params.step
     return typeof step === 'string' && [...STEPS, 'result'].includes(step) ? step as StartRoute : ''
@@ -126,7 +144,7 @@ export function useStartWizard() {
 
   function go(step: StartRoute) {
     if (step === 'institution' || step === 'course') draft.value.origin = ''
-    return router.push(`/app/start/${step}`)
+    return router.push(at(step))
   }
 
   function show(step: StartRoute) {
@@ -147,10 +165,10 @@ export function useStartWizard() {
 
   watch(requested, (wanted) => {
     const target = allowedStep(wanted || draft.value.reached || 'institution')
-    if (target !== wanted) return router.replace(`/app/start/${target}`)
+    if (target !== wanted) return router.replace(at(target))
     show(target)
   })
-  watch(() => JSON.stringify({ ...draft.value, reached: '', origin: '' }), () => { plan.value = null })
+  watch(() => JSON.stringify({ ...draft.value, reached: '', origin: '', id: '' }), () => { plan.value = null })
 
   function selectInstitution(slug: string) {
     if (draft.value.institution !== slug) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: slug })
@@ -188,39 +206,82 @@ export function useStartWizard() {
     }
     catch {
       failed.value = true
-      router.replace('/app/start/preferences')
+      router.replace(at('preferences'))
     }
   }
 
-  onMounted(() => {
-    // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
-    const { institution: i, course: c, curriculum: cu } = route.query
-    if (typeof i === 'string' && typeof c === 'string') {
-      const code = typeof cu === 'string' ? cu : ''
-      const step = code ? 'entry' : 'curriculum'
-      draft.value = { ...EMPTY, institution: i, course: c, curriculum: code, origin: 'course', reached: step }
-      return router.replace(`/app/start/${step}`)
+  onMounted(async () => {
+    const urlId = route.params.id
+    // Sem id na URL (ou um endereço antigo): é uma criação nova.
+    if (typeof urlId !== 'string' || !UUID.test(urlId)) {
+      const id = crypto.randomUUID()
+      // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
+      const { institution: i, course: c, curriculum: cu } = route.query
+      if (typeof i === 'string' && typeof c === 'string') {
+        const code = typeof cu === 'string' ? cu : ''
+        const step = code ? 'entry' : 'curriculum'
+        draft.value = { ...EMPTY, id, institution: i, course: c, curriculum: code, origin: 'course', reached: step }
+        return router.replace(at(step))
+      }
+      draft.value = { ...EMPTY, id }
+      return router.replace(at('institution'))
     }
-    // Entrar sem passo na URL é uma criação nova; "Ajustar respostas" (?edit=1) parte do plano salvo.
-    if (!requested.value) {
-      const saved = route.query.edit && planStore.draft
-      draft.value = saved ? { ...EMPTY, ...saved, origin: '', reached: 'preferences' } : { ...EMPTY }
-      return router.replace(`/app/start/${saved ? 'completed' : 'institution'}`)
+    if (draft.value.id !== urlId) {
+      // "Ajustar respostas": o id é de um plano salvo, e o rascunho vem da conta.
+      const saved = me.value ? await api<AccountPlan>(`/api/v1/me/plans/${urlId}`).catch(() => null) : null
+      draft.value = saved ? draftFrom(saved) : { ...EMPTY, id: urlId }
+      if (saved && !requested.value) return router.replace(at('completed'))
     }
     const wanted = requested.value || draft.value.reached || 'institution'
     const target = allowedStep(wanted)
-    if (target !== requested.value) return router.replace(`/app/start/${target}`)
+    if (target !== requested.value) return router.replace(at(target))
     show(target)
   })
 
   const wantsToSave = ref(false)
-  function save() {
-    planStore.draft = { ...draft.value }
-    if (me.value) return navigateTo('/app')
-    wantsToSave.value = true
-    router.replace({ query: { ...route.query, auth: 'signup', intent: 'save' } })
+  const saving = ref(false)
+  const saveError = ref('')
+  const conflict = ref('')
+
+  function saveBody() {
+    const d = draft.value
+    return {
+      course: d.course, curriculum: d.curriculum, entry: d.entry, done: d.done, activityHours: d.activityHours,
+      track: d.track || null, maxHours: Number(d.maxHours) || null, maxCourses: Number(d.maxCourses) || null,
+    }
   }
-  watch([me, () => route.query.auth], ([user, auth]) => { if (user && wantsToSave.value && !auth) navigateTo('/app') })
+
+  async function save(replace = false) {
+    if (!me.value) {
+      wantsToSave.value = true
+      return router.replace({ query: { ...route.query, auth: 'signup', intent: 'save' } })
+    }
+    saving.value = true
+    saveError.value = ''
+    try {
+      const saved = await api<SavedPlan>(`/api/v1/me/plans/${draft.value.id}`, {
+        method: 'PUT', query: replace ? { replace: true } : undefined, body: saveBody(),
+      })
+      planStore.draft = { ...draft.value, id: saved.id }
+      planStore.currentId = saved.id
+      conflict.value = ''
+      return navigateTo('/app')
+    }
+    catch (e) {
+      const data = (e as { data?: { code?: string, detail?: string } }).data
+      if (data?.code === 'plan.curriculum-exists') conflict.value = data.detail ?? ''
+      else saveError.value = errorMessage(e)
+    }
+    finally {
+      saving.value = false
+    }
+  }
+  watch([me, () => route.query.auth], ([user, auth]) => {
+    if (user && wantsToSave.value && !auth) {
+      wantsToSave.value = false
+      save()
+    }
+  })
 
   const loading = computed(() => ({
     institutions: institutionsStatus.value === 'pending',
@@ -230,7 +291,7 @@ export function useStartWizard() {
 
   return {
     draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
-    semester, loading, canContinue, trail, go, back, next, save, selectInstitution, selectCourse, selectCurriculum,
+    semester, loading, canContinue, trail, go, back, next, save, saving, saveError, conflict, selectInstitution, selectCourse, selectCurriculum,
   }
 }
 
