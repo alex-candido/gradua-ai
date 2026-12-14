@@ -78,6 +78,8 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 **Botão (13/12, referência [shadcn/studio](https://shadcnstudio.com/docs/components/button)):** principal com volume (brilho branco por dentro, contorno fino e sombra pequena), 40 px de altura, cantos de 10 px e mais espaço nas laterais; secundário e contorno com sombra leve. Variações novas: `highlight` (laranja com volume, ação de destaque) e as claras coloridas `success`, `warning` e `destructive` (fundo claro, texto na cor).
 
+**Botões por caso (14/12, seção no `/ui`):** ação principal escura com seta que anda; ao lado dela, a clara (`secondary`); passo a passo com "Voltar" só texto e "Continuar" escuro; salvar com ícone à esquerda; "Tentar de novo" com contorno e ícone; "Ver mais" com contorno na largura toda e seta para baixo; filtro com contagem em bolinha; limpar e cancelar só texto; páginas de apoio como link com seta; só ícone redondo com contorno; ação que apaga em vermelho claro com lixeira.
+
 ### Camada 2: domínio
 
 | Componente | Para que serve | Onde aparece | Variações / estados |
