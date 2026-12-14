@@ -139,16 +139,43 @@ class AdminApiTest {
 	}
 
 	@Test
+	void shouldPurgeOnlyAccountsArchivedForMoreThan30Days() throws Exception {
+		var admin = login(create(Role.ADMIN));
+		long before = pending(admin, "purge-accounts");
+		var old = create(Role.STUDENT);
+		var recent = create(Role.STUDENT);
+		jdbc.update("UPDATE users SET archived_at = now() - interval '31 days' WHERE id = ?", old.getId());
+		jdbc.update("UPDATE users SET archived_at = now() - interval '29 days' WHERE id = ?", recent.getId());
+		jdbc.update("INSERT INTO students (user_id, created_at, updated_at) VALUES (?, now(), now())", old.getId());
+		assertThat(pending(admin, "purge-accounts")).isEqualTo(before + 1);
+
+		send(post("/api/v1/admin/tasks/purge-accounts"), admin, "{}").andExpect(status().isOk())
+				.andExpect(jsonPath("$.key").value("purge-accounts"))
+				.andExpect(jsonPath("$.affected").value(before + 1));
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, old.getId())).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM students WHERE user_id = ?", Integer.class, old.getId())).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, recent.getId())).isEqualTo(1);
+		var entry = jdbc.queryForMap("SELECT action, details ->> 'deleted' AS deleted FROM audit_entries ORDER BY id DESC LIMIT 1");
+		assertThat(entry.get("action")).isEqualTo("tasks.purge-accounts");
+	}
+
+	@Test
 	void shouldKeepStudentsAwayFromTheTasks() throws Exception {
 		var student = login(create(Role.STUDENT));
 		mvc.perform(get("/api/v1/admin/tasks").cookie(student)).andExpect(status().isForbidden());
 		send(post("/api/v1/admin/tasks/purge-drafts"), student, "{}").andExpect(status().isForbidden());
+		send(post("/api/v1/admin/tasks/purge-accounts"), student, "{}").andExpect(status().isForbidden());
 	}
 
 	private long pending(Cookie admin) throws Exception {
+		return pending(admin, "purge-drafts");
+	}
+
+	private long pending(Cookie admin, String key) throws Exception {
 		var body = mvc.perform(get("/api/v1/admin/tasks").cookie(admin)).andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
-		List<Number> pending = JsonPath.read(body, "$[?(@.key == 'purge-drafts')].pending");
+		List<Number> pending = JsonPath.read(body, "$[?(@.key == '" + key + "')].pending");
 		return pending.getFirst().longValue();
 	}
 

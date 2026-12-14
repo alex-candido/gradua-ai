@@ -1,5 +1,6 @@
 package br.com.graduaai.service;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,6 +48,7 @@ public class AccountDataService {
 	private final AuditService audit;
 	private final PasswordEncoder passwordEncoder;
 	private final FindByIndexNameSessionRepository<? extends Session> sessions;
+	private final Clock clock;
 
 	// Sem hash de senha, tokens nem sessões: só o que a pessoa informou e o que o app guardou dela.
 	@Transactional(readOnly = true)
@@ -83,10 +85,18 @@ public class AccountDataService {
 			throw new BusinessException(HttpStatus.FORBIDDEN,
 					user.hasPassword() ? "account.delete.password" : "account.delete.confirmation");
 		}
-		audit.record(userId, "account.deleted", null, Map.of());
-		var email = user.getEmail();
-		users.deleteWithEverything(userId);
-		sessions.findByPrincipalName(email).keySet().forEach(sessions::deleteById);
+		user.archive(clock.instant());
+		audit.record(userId, "account.archived", null, Map.of());
+		sessions.findByPrincipalName(user.getEmail()).keySet().forEach(sessions::deleteById);
+	}
+
+	@Transactional
+	public void restore(Long userId) {
+		var user = find(userId);
+		if (user.isArchived()) {
+			user.restore();
+			audit.record(userId, "account.restored", null, Map.of());
+		}
 	}
 
 	private Map<String, Object> course(Enrollment enrollment) {

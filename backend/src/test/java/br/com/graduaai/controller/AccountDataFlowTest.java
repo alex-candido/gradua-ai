@@ -71,20 +71,39 @@ class AccountDataFlowTest {
 	void shouldKeepTheAccountWhenThePasswordIsWrong() throws Exception {
 		delete("{\"password\":\"errada\"}").andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("account.delete.password"));
-		assertThat(users()).isEqualTo(1);
+		assertThat(archivedAt()).isNull();
 	}
 
 	@Test
-	void shouldDeleteEverythingAndEndTheSession() throws Exception {
+	void shouldArchiveWithoutDeletingAndEndTheSession() throws Exception {
 		long user = jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Long.class, email);
 		delete("{\"password\":\"senha-forte-1\"}").andExpect(status().isNoContent());
 
-		assertThat(users()).isZero();
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM plans WHERE public_id = ?", Integer.class, plan)).isZero();
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM students WHERE user_id = ?", Integer.class, user)).isZero();
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_entries WHERE action = 'account.deleted' "
-				+ "AND user_id IS NULL AND details::text NOT LIKE ?", Integer.class, "%" + email + "%")).isPositive();
+		assertThat(archivedAt()).isNotNull();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM plans WHERE public_id = ?", Integer.class, plan)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_entries WHERE action = 'account.archived' AND user_id = ?",
+				Integer.class, user)).isEqualTo(1);
 		mvc.perform(get("/api/v1/me").cookie(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void shouldLetAnArchivedAccountComeBackByLoggingIn() throws Exception {
+		delete("{\"password\":\"senha-forte-1\"}").andExpect(status().isNoContent());
+		var again = mvc.perform(post("/api/v1/public/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\":\"%s\",\"password\":\"senha-forte-1\"}".formatted(email)))
+				.andExpect(status().isOk()).andReturn().getResponse().getCookie("SESSION");
+
+		mvc.perform(get("/api/v1/me").cookie(again)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.deletesAt").value("2027-01-13T12:00:00Z"));
+		mvc.perform(get("/api/v1/me/plans").cookie(again)).andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value("account.archived"));
+
+		mvc.perform(post("/api/v1/me/restore").with(csrf()).cookie(again)).andExpect(status().isNoContent());
+		assertThat(archivedAt()).isNull();
+		mvc.perform(get("/api/v1/me").cookie(again)).andExpect(jsonPath("$.deletesAt").doesNotExist());
+		mvc.perform(get("/api/v1/me/plans").cookie(again)).andExpect(status().isOk());
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_entries a JOIN users u ON u.id = a.user_id "
+				+ "WHERE a.action = 'account.restored' AND u.email = ?", Integer.class, email)).isEqualTo(1);
 	}
 
 	@Test
@@ -94,7 +113,7 @@ class AccountDataFlowTest {
 		assertThatThrownBy(() -> accountData.delete(user, new DeleteAccountRequest(null, "excluir")))
 				.isInstanceOf(BusinessException.class).hasMessage("account.delete.confirmation");
 		accountData.delete(user, new DeleteAccountRequest(null, "EXCLUIR"));
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, user)).isZero();
+		assertThat(jdbc.queryForObject("SELECT archived_at IS NOT NULL FROM users WHERE id = ?", Boolean.class, user)).isTrue();
 	}
 
 	private ResultActions delete(String content) throws Exception {
@@ -102,7 +121,7 @@ class AccountDataFlowTest {
 				.with(csrf()).cookie(session).contentType(MediaType.APPLICATION_JSON).content(content));
 	}
 
-	private int users() {
-		return jdbc.queryForObject("SELECT count(*) FROM users WHERE email = ?", Integer.class, email);
+	private Object archivedAt() {
+		return jdbc.queryForObject("SELECT archived_at FROM users WHERE email = ?", Object.class, email);
 	}
 }

@@ -85,7 +85,7 @@ public class MeController {
 	}
 
 	// DELETE /api/v1/me  {"password":"..."} ou {"confirmation":"EXCLUIR"}
-	@Operation(summary = "Exclui a conta e tudo dela; pede a senha, ou \"EXCLUIR\" para quem só entra pelo Google")
+	@Operation(summary = "Exclui a conta: arquiva por 30 dias e encerra as sessões; pede a senha, ou \"EXCLUIR\" para quem só entra pelo Google")
 	@DeleteMapping
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@AuthenticationPrincipal AuthenticatedUser me, @RequestBody DeleteAccountRequest body,
@@ -95,6 +95,14 @@ public class MeController {
 		if (session != null) {
 			session.invalidate();
 		}
+	}
+
+	// POST /api/v1/me/restore
+	@Operation(summary = "Resgata a conta arquivada (\"Manter minha conta\")")
+	@PostMapping("/restore")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void restore(@AuthenticationPrincipal AuthenticatedUser me) {
+		accountData.restore(me.getUserId());
 	}
 
 	// PUT /api/v1/me/password

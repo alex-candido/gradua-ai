@@ -80,7 +80,7 @@ public class AccountService {
 				.map(GrantedAuthority::getAuthority).sorted().toList();
 		return new MeResponse(user.getPublicId(), user.getName(), user.getEmail(), user.isEmailVerified(),
 				user.hasPassword(), loginMethods, roleNames(user), authorities,
-				consentService.isRequired(user));
+				consentService.isRequired(user), user.deletesAt());
 	}
 
 	private static List<String> roleNames(User user) {

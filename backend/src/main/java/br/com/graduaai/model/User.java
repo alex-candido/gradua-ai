@@ -30,11 +30,13 @@ import lombok.Setter;
  *   last_login_at      timestamp with time zone  null
  *   created_at         timestamp with time zone  not null
  *   updated_at         timestamp with time zone  not null
+ *   archived_at        timestamp with time zone  null (Quando a pessoa excluiu a conta; nulo em conta ativa. Entrar de novo em 30 dias permite resgatar; depois a tarefa do admin apaga)
  *
  * Unique:
  *   uq_users_public_id: UNIQUE (public_id)
  *
  * Indexes:
+ *   idx_users_archived_at: btree (archived_at) WHERE (archived_at IS NOT NULL)
  *   uq_users_email: UNIQUE btree (lower((email)::text))
  *
  * ----------------------------------------
@@ -52,6 +54,8 @@ import lombok.Setter;
 @Table(name = "users")
 @Getter
 public class User extends PublicEntity {
+	public static final int ARCHIVE_DAYS = 30;
+
 	@Column(nullable = false)
 	private String email;
 
@@ -70,6 +74,9 @@ public class User extends PublicEntity {
 	@Setter
 	@Column(name = "email_verified_at")
 	private Instant emailVerifiedAt;
+
+	@Column(name = "archived_at")
+	private Instant archivedAt;
 
 	@Setter
 	@Column(name = "last_login_at")
@@ -110,4 +117,20 @@ public class User extends PublicEntity {
 	}
 
 	public Set<Role> getRoles() { return Collections.unmodifiableSet(roles); }
+
+	public void archive(Instant now) {
+		archivedAt = now;
+	}
+
+	public void restore() {
+		archivedAt = null;
+	}
+
+	public boolean isArchived() {
+		return archivedAt != null;
+	}
+
+	public Instant deletesAt() {
+		return archivedAt == null ? null : archivedAt.plus(java.time.Duration.ofDays(ARCHIVE_DAYS));
+	}
 }

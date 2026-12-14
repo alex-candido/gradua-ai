@@ -105,6 +105,14 @@ public class AdminController {
 		return tasks.purgeDrafts(me.getUserId());
 	}
 
+	// POST /api/v1/admin/tasks/purge-accounts
+	@Operation(summary = "Apaga de vez as contas arquivadas há mais de 30 dias, com tudo delas")
+	@PostMapping("/tasks/purge-accounts")
+	@PreAuthorize("hasAuthority('tasks:run')")
+	public TaskRunResponse purgeAccounts(@AuthenticationPrincipal AuthenticatedUser me) {
+		return tasks.purgeAccounts(me.getUserId());
+	}
+
 	// GET /api/v1/admin/imports
 	@Operation(summary = "Importações do catálogo, da mais recente")
 	@GetMapping("/imports")

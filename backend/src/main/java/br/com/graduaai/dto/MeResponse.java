@@ -1,5 +1,6 @@
 package br.com.graduaai.dto;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 public record MeResponse(
@@ -11,5 +12,6 @@ public record MeResponse(
 		List<String> loginMethods,
 		List<String> roles,
 		List<String> authorities,
-		boolean consentRequired) {
+		boolean consentRequired,
+		Instant deletesAt) {
 }
