@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ChevronDown, Plus, Search, Settings } from '@lucide/vue'
+import { ArrowRight, ChevronDown, Plus, Search, Settings } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
-const { chips, terms, sections, form, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
+const { chips, terms, sections, form, authViews, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
 </script>
 
 <template lang="pug">
@@ -73,6 +73,16 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
         Button(variant="link") Esqueci a senha
         Button(variant="destructive") Excluir conta
       .ui-catalog-row
+        Button(variant="highlight") Baixar o plano
+        Button(variant="success") Concluída
+        Button(variant="warning") Prazo perto
+        Button(variant="outline")
+          | Entrar
+          ArrowRight(data-icon="inline-end")
+        Button(disabled)
+          Spinner
+          | Aguarde…
+      .ui-catalog-row
         Button(size="sm") Pequeno
         Button(size="lg") Grande
         Button(size="icon" aria-label="Configurações")
@@ -128,6 +138,24 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
           .ui-catalog-inline
             RadioGroupItem#ui-scope-plan(value="plan")
             Label(for="ui-scope-plan") Progresso e plano semestre a semestre
+
+    section#auth.ui-catalog-section
+      h2.ui-catalog-section-title Entrada
+      p.ui-catalog-lead As peças da janela de entrar e criar conta. Os botões abaixo abrem cada tela da janela de verdade.
+      .ui-catalog-grid
+        .ui-catalog-stack
+          Label(for="ui-password") Senha, com mostrar e ocultar
+          PasswordInput(id="ui-password" v-model="form.password" autocomplete="current-password" placeholder="Sua senha")
+          Label(for="ui-new-password") Nova senha, com a força
+          PasswordInput(id="ui-new-password" v-model="form.newPassword" autocomplete="new-password" strength placeholder="Mínimo de 8 caracteres")
+        .ui-catalog-stack
+          AuthGoogleButton
+          AuthConsentCheckbox(id="ui-auth-consent" v-model="form.accepted")
+        AuthBrandPanel.ui-catalog-brand-panel
+      .ui-catalog-row
+        Button(v-for="v in authViews" :key="v.label" as-child variant="outline")
+          NuxtLink(:to="{ query: v.query }") {{ v.label }}
+      AuthModal
 
     section#feedback.ui-catalog-section
       h2.ui-catalog-section-title Avisos e situação
@@ -322,6 +350,7 @@ const { chips, terms, sections, form, progress, step, steps, rows, notify, notif
   .ui-catalog-row { @apply flex flex-wrap items-center gap-3; }
   .ui-catalog-grid { @apply grid gap-6 md:grid-cols-2; }
   .ui-catalog-stack { @apply space-y-3; }
+  .ui-catalog-brand-panel { @apply min-h-72 rounded-xl; }
   .ui-catalog-inline { @apply flex items-center gap-3; }
   .ui-catalog-input-icon { @apply pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground; }
   .ui-catalog-step { @apply relative flex flex-1 flex-col items-center; }

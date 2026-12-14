@@ -69,6 +69,9 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background font-sans text-foreground antialiased; }
+  /* o Tailwind 4 tirou a mãozinha dos botões; volta para tudo que é clicável */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], summary, label[for], select { cursor: pointer; }
+  :disabled, [aria-disabled="true"], [data-disabled] { cursor: not-allowed; }
 }
 
 /* utilitários das telas antigas; saem quando as telas forem refeitas com a base */
