@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import br.com.graduaai.model.Curriculum;
 import br.com.graduaai.model.Enrollment;
 import br.com.graduaai.model.EnrollmentStatus;
 import br.com.graduaai.model.Student;
@@ -14,4 +15,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 	Optional<Enrollment> findByPublicId(UUID publicId);
 
 	List<Enrollment> findByStudentAndStatusOrderByCreatedAtDesc(Student student, EnrollmentStatus status);
+
+	Optional<Enrollment> findByStudentAndCurriculumAndStatus(Student student, Curriculum curriculum, EnrollmentStatus status);
+
+	long countByStudentAndStatus(Student student, EnrollmentStatus status);
 }
