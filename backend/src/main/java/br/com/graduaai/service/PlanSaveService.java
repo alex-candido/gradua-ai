@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.graduaai.dto.HistoryRequest;
 import br.com.graduaai.dto.SavePlanRequest;
 import br.com.graduaai.dto.SavedPlanResponse;
 import br.com.graduaai.exception.BusinessException;
@@ -70,7 +71,7 @@ public class PlanSaveService {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.entry.future", next.code());
 		}
 		var track = track(curriculum, request.track());
-		var history = history(curriculum, request);
+		var history = history(curriculum, request.doneOrEmpty(), request.activityHoursOrEmpty());
 
 		var existing = plans.findByPublicId(id);
 		Plan plan;
@@ -106,6 +107,15 @@ public class PlanSaveService {
 		keepPendingAdjustments(plan, curriculum, history);
 
 		return new SavedPlanResponse(plan.getPublicId(), curriculum.getCourse().getSlug(), curriculum.getCode(), created);
+	}
+
+	public void replaceHistory(Long userId, UUID id, HistoryRequest request) {
+		var plan = ownPlan(userId, id);
+		var enrollment = plan.getEnrollment();
+		var curriculum = enrollment.getCurriculum();
+		var history = history(curriculum, request.doneOrEmpty(), request.activityHoursOrEmpty());
+		rebuildHistory(enrollment, Semester.parse(enrollment.getEntryTerm()), Semester.after(LocalDate.now(clock)), history);
+		keepPendingAdjustments(plan, curriculum, history);
 	}
 
 	public void close(Long userId, UUID id) {
@@ -165,19 +175,19 @@ public class PlanSaveService {
 	private record Done(CurriculumComponent item, Integer hours) {
 	}
 
-	private static Map<String, Done> history(Curriculum curriculum, SavePlanRequest request) {
+	private static Map<String, Done> history(Curriculum curriculum, List<String> done, Map<String, Integer> hours) {
 		Map<String, CurriculumComponent> byCode = curriculum.getComponents().stream()
 				.collect(Collectors.toMap(item -> item.getComponent().getCode(), Function.identity(), (a, b) -> a));
 		var history = new LinkedHashMap<String, Done>();
-		for (var code : request.doneOrEmpty()) {
+		for (var code : done) {
 			history.put(code, new Done(known(byCode, code), null));
 		}
-		request.activityHoursOrEmpty().forEach((code, hours) -> {
+		hours.forEach((code, spent) -> {
 			var item = known(byCode, code);
 			if (!isActivity(item)) {
 				throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.component.unknown", code);
 			}
-			history.put(code, new Done(item, hours));
+			history.put(code, new Done(item, spent));
 		});
 		return history;
 	}

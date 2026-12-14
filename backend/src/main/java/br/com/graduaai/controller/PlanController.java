@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.graduaai.config.AuthenticatedUser;
 import br.com.graduaai.controller.support.ApiPaths;
 import br.com.graduaai.dto.AdjustmentRequest;
+import br.com.graduaai.dto.HistoryRequest;
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
@@ -84,6 +85,15 @@ public class PlanController {
 	public SavedPlanResponse save(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@RequestParam(defaultValue = "false") boolean replace, @Valid @RequestBody SavePlanRequest body) {
 		return planSave.save(me.getUserId(), publicId, body, replace);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/history  {"done":["CK0211"],"activityHours":{"AT0001":40}}
+	@Operation(summary = "Troca o histórico do curso (cadeiras feitas e horas de atividades) e devolve o plano recalculado")
+	@PutMapping("/{publicId}/history")
+	public PlanDetailResponse history(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@Valid @RequestBody HistoryRequest body) {
+		planSave.replaceHistory(me.getUserId(), publicId, body);
+		return plans.get(me.getUserId(), publicId);
 	}
 
 	// POST /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/close

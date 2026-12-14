@@ -178,6 +178,42 @@ class PlanSaveFlowTest {
 	}
 
 	@Test
+	void shouldReplaceOnlyTheHistory() throws Exception {
+		var id = UUID.randomUUID();
+		save(id, "2024.1", "\"CK0001\",\"CK0002\"", "{}").andExpect(status().isOk());
+		adjust(id, "CK0002");
+		adjust(id, "CK0004");
+
+		saveHistory(id, "\"CK0002\"", "{\"CK0003\":40}").andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(id.toString()))
+				.andExpect(jsonPath("$.done[0]").value("CK0002"));
+
+		assertThat(history(id)).containsExactly("2024.2 CK0002 0", "2026.2 CK0003 0 40");
+		assertThat(jdbc.queryForObject("SELECT max_hours_per_term FROM plans WHERE public_id = ?", Integer.class, id))
+				.isEqualTo(256);
+		assertThat(jdbc.queryForList("SELECT c.code FROM plan_adjustments a JOIN plans p ON p.id = a.plan_id "
+				+ "JOIN curricular_components c ON c.id = a.component_id WHERE p.public_id = ?", String.class, id))
+				.containsExactly("CK0004");
+	}
+
+	@Test
+	void shouldNotChangeTheHistoryOfAnotherStudent() throws Exception {
+		var id = UUID.randomUUID();
+		save(id, "2024.1", "\"CK0001\"", "{}").andExpect(status().isOk());
+		session = signup("outro-" + UUID.randomUUID() + "@exemplo.com");
+		saveHistory(id, "", "{}").andExpect(status().isNotFound());
+		assertThat(history(id)).containsExactly("2024.1 CK0001 0");
+	}
+
+	@Test
+	void shouldRejectAHistoryComponentOutsideTheCurriculum() throws Exception {
+		var id = UUID.randomUUID();
+		save(id, "2024.1", "", "{}").andExpect(status().isOk());
+		saveHistory(id, "\"XX9999\"", "{}").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("plan.component.unknown"));
+	}
+
+	@Test
 	void shouldRequireLogin() throws Exception {
 		mvc.perform(put("/api/v1/me/plans/" + UUID.randomUUID()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(body("2024.1", "", "{}"))).andExpect(status().isUnauthorized());
@@ -186,6 +222,12 @@ class PlanSaveFlowTest {
 	private ResultActions save(UUID id, String entry, String done, String hours) throws Exception {
 		return mvc.perform(put("/api/v1/me/plans/" + id).with(csrf()).cookie(session)
 				.contentType(MediaType.APPLICATION_JSON).content(body(entry, done, hours)));
+	}
+
+	private ResultActions saveHistory(UUID id, String done, String hours) throws Exception {
+		return mvc.perform(put("/api/v1/me/plans/" + id + "/history").with(csrf()).cookie(session)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"done\":[%s],\"activityHours\":%s}".formatted(done, hours)));
 	}
 
 	private static String body(String entry, String done, String hours) {
