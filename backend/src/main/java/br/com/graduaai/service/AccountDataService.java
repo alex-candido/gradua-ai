@@ -81,7 +81,7 @@ public class AccountDataService {
 				: DELETE_WORD.equals(request.confirmation());
 		if (!confirmed) {
 			throw new BusinessException(HttpStatus.FORBIDDEN,
-					user.hasPassword() ? "account.password.current-incorrect" : "account.delete.confirmation");
+					user.hasPassword() ? "account.delete.password" : "account.delete.confirmation");
 		}
 		audit.record(userId, "account.deleted", null, Map.of());
 		var email = user.getEmail();

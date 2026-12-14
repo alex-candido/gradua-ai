@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
@@ -68,7 +69,8 @@ class AccountDataFlowTest {
 
 	@Test
 	void shouldKeepTheAccountWhenThePasswordIsWrong() throws Exception {
-		delete("{\"password\":\"errada\"}").andExpect(status().isForbidden());
+		delete("{\"password\":\"errada\"}").andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value("account.delete.password"));
 		assertThat(users()).isEqualTo(1);
 	}
 
