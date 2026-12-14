@@ -23,11 +23,13 @@ public class AuthService {
 	private final RoleRepository roles;
 	private final StudentRepository students;
 	private final PasswordEncoder passwordEncoder;
+	private final ConsentService consentService;
 
 	@Transactional
-	public User register(RegisterRequest request) {
+	public User register(RegisterRequest request, String remoteAddress) {
 		var user = newStudent(request.email(), request.name());
 		user.setPasswordHash(passwordEncoder.encode(request.password()));
+		consentService.acceptCurrent(user, remoteAddress);
 		return user;
 	}
 

@@ -1,5 +1,7 @@
 server:
   port: ${PORT:8080}
+  # IP real do aluno atrás do proxy (X-Forwarded-For); a API só pode ser acessada pelo proxy.
+  forward-headers-strategy: framework
 
 spring:
   application:

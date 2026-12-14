@@ -18,6 +18,7 @@ import br.com.graduaai.dto.MeResponse;
 import br.com.graduaai.dto.UpdateProfileRequest;
 import br.com.graduaai.service.AccountEmailService;
 import br.com.graduaai.service.AccountService;
+import jakarta.servlet.http.HttpServletRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,6 +33,13 @@ public class MeController {
 	public MeController(AccountService accountService, AccountEmailService accountEmailService) {
 		this.accountService = accountService;
 		this.accountEmailService = accountEmailService;
+	}
+
+	// POST /api/v1/me/consents
+	@Operation(summary = "Aceita a versão atual dos termos de uso e da política de privacidade (guarda data, versão e IP)")
+	@PostMapping("/consents")
+	public MeResponse acceptConsents(@AuthenticationPrincipal AuthenticatedUser me, HttpServletRequest request) {
+		return accountService.acceptConsents(me.getUserId(), request.getRemoteAddr());
 	}
 
 	// POST /api/v1/me/email/resend

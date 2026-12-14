@@ -10,5 +10,6 @@ public record MeResponse(
 		boolean hasPassword,
 		List<String> loginMethods,
 		List<String> roles,
-		List<String> authorities) {
+		List<String> authorities,
+		boolean consentRequired) {
 }

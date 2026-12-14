@@ -104,7 +104,7 @@ class AccountEmailFlowTest {
 
 	private Cookie register(String email) throws Exception {
 		return send("/api/v1/public/auth/register",
-				"{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"senha-forte-1\"}".formatted(email))
+				"{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"senha-forte-1\",\"acceptedTerms\":true}".formatted(email))
 				.andExpect(status().isCreated()).andReturn().getResponse().getCookie("SESSION");
 	}
 

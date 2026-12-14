@@ -47,7 +47,7 @@ class GoogleLoginServiceTest {
 	@Test
 	void shouldLinkAConfirmedAccountKeepingThePassword() {
 		var email = uniqueEmail();
-		var user = authService.register(new RegisterRequest("Ana", email, "senha-forte-1"));
+		var user = authService.register(new RegisterRequest("Ana", email, "senha-forte-1", true), "127.0.0.1");
 		user.setEmailVerifiedAt(java.time.Instant.now());
 		assertThat(google.loginOrRegister(profile(email.toUpperCase()))).isEqualTo(user.getId());
 		assertThat(user.hasPassword()).isTrue();
@@ -56,7 +56,7 @@ class GoogleLoginServiceTest {
 	@Test
 	void shouldDropThePasswordOfAnUnconfirmedAccountWhenLinking() {
 		var email = uniqueEmail();
-		var user = authService.register(new RegisterRequest("Ana", email, "senha-forte-1"));
+		var user = authService.register(new RegisterRequest("Ana", email, "senha-forte-1", true), "127.0.0.1");
 		google.loginOrRegister(profile(email));
 		assertThat(user.hasPassword()).isFalse();
 		assertThat(user.isEmailVerified()).isTrue();
