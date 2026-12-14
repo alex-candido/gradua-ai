@@ -31,6 +31,7 @@ Ciclo: produto → modelo conceitual → modelo lógico → por parte: spec → 
 - Pacotes por camada (`config`, `controller`, `dto`, `model`, `repository`, `service`), apoio em `support/` da camada.
 - Enums gravados como número fixo (`@EnumeratedValue`), coluna `SMALLINT` com CHECK e `COMMENT ON COLUMN`.
 - Uma migration por model; nunca editar migration commitada.
+- Depois de cada migration nova, rodar `python3 scripts/annotate-models.py` (com o banco no ar) para atualizar o esquema no topo dos models.
 - Toda configuração por variável de ambiente `GRADUA_*`, documentada no `.env.example` e validada em `GraduaProperties`.
 - Sem comentários óbvios no código; só uma linha onde a regra não é óbvia.
 - Nos controllers, toda rota tem acima um comentário com método e exemplo de chamada (`// GET /api/v1/institutions/ufc`), como no `InstitutionController`.
