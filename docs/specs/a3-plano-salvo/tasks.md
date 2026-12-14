@@ -1,6 +1,6 @@
 # Tarefas A3: plano salvo
 
-Data: 14/12/2026. Status: aprovado em 14/12/2026 (14/12/2026: passo a passo só cria; T08 e T11 mudaram; rascunho na API: T12 a T14).
+Data: 14/12/2026. Status: aprovado em 14/12/2026 (14/12/2026: passo a passo só cria; T08 e T11 mudaram; rascunho na API: T12 a T14; telas do admin só depois do app).
 Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar (saída resumida) → mostrar → commit com aprovação. Branch `a3-plano-salvo`.
 
 | # | Tarefa | Pronto quando |
@@ -16,8 +16,8 @@ Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar (saída res
 | T11 | **Seu histórico e endereços:** rota `/app/new/<passo>` sem id (o `/app/start` redireciona); `/app/<public_id>` e `/app/<public_id>/week`, com `/app` redirecionando; o passo a passo sem o modo de edição; folha "Seu histórico" no `/app` (cadeiras feitas e horas de atividades) salvando pelo novo `PUT /me/plans/{id}/history` | testes de API do `history` (troca só cadeiras e horas, mantém os ajustes pendentes, plano de outro aluno 404); marcar e desmarcar cadeiras pela folha recalcula o plano e continua depois de recarregar (conferido local, computador e celular) |
 | T12 | **Rascunho na API:** migrations (`enrollments` com rascunho; seed do `tasks:run`); `POST`, `GET` e `PATCH /public/drafts`, cookie `gradua_draft`, limite por hora; `POST /me/drafts/{id}/save`; sai o `PUT /me/plans/{id}` | testes de banco dos CHECKs novos; testes de API: id gerado pela API; outro navegador 404; 21º na hora 429; trocar de estrutura apaga o histórico marcado; salvar dá dono sem copiar e repete o mesmo id; mesma estrutura 409 e `replace` encerra o antigo; rascunho fora do `GET /me/plans` e do limite de 3 |
 | T13 | **Passo a passo pelo rascunho:** o `/app/new` cria o rascunho ao escolher o curso e grava a cada passo; recarregar continua pela API; resultado pelo `GET` do rascunho; "Salvar meu plano" pelo `save` (também depois do cadastro); plano do navegador trazido por rascunho; nenhum id gerado no navegador | criar sem conta, recarregar no meio, cadastrar e salvar; criar logado; substituir a mesma estrutura (conferido local, computador e celular) |
-| T14 | **Admin → Tarefas:** `GET /admin/tasks` e `POST /admin/tasks/purge-drafts` com `tasks:run`; página com o cartão "Apagar rascunhos abandonados" e confirmação | testes de API: apaga só `status = 3` com mais de 30 dias, em cascata, e grava a auditoria; sem `tasks:run` 403; executar pela tela (conferido local, computador e celular) |
+| T14 | **Tarefas do admin (só a API):** `GET /admin/tasks` e `POST /admin/tasks/purge-drafts` com `tasks:run`. A página Admin → Tarefas fica para a parte do admin, feita depois do app (decisão de 14/12/2026) | testes de API: apaga só `status = 3` com mais de 30 dias, em cascata, e grava a auditoria; sem `tasks:run` 403 |
 | T09 | **Folha da cadeira:** fixar em…, adiar para…, tirar do plano, desfazer; marca de ajuste na cadeira | cada ajuste muda o plano e continua depois de recarregar (conferido local, computador e celular) |
 | T10 | **Configurações → Conta:** "Baixar meus dados" e "Excluir conta" com folha de confirmação | baixar o JSON e excluir uma conta descartável pela tela (conferido local) |
 
-T07 a T11, T13 e T14 seguem o `06-processo-de-tela` (referências escolhidas antes, peça no `/ui`, conferência no Chrome e no celular).
+T07 a T11 e T13 seguem o `06-processo-de-tela` (referências escolhidas antes, peça no `/ui`, conferência no Chrome e no celular).

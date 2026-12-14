@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 import br.com.graduaai.model.Curriculum;
 import br.com.graduaai.model.Enrollment;
@@ -24,6 +26,13 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 	long countByStatusAndDraftTokenHashAndCreatedAtAfter(EnrollmentStatus status, String draftTokenHash, Instant after);
 
 	long countByStatusAndStudentAndCreatedAtAfter(EnrollmentStatus status, Student student, Instant after);
+
+	long countByStatusAndUpdatedAtBefore(EnrollmentStatus status, Instant before);
+
+	// Apaga direto no banco; semestres, tentativas e planos saem pela cascata das FKs.
+	@Modifying
+	@Query("DELETE FROM Enrollment e WHERE e.status = :status AND e.updatedAt < :before")
+	int deleteByStatusAndUpdatedAtBefore(EnrollmentStatus status, Instant before);
 
 	List<Enrollment> findByStudentOrderByCreatedAt(Student student);
 }
