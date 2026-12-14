@@ -1,6 +1,6 @@
 # Spec A3: plano salvo
 
-Data: 14/12/2026. Status: em revisão (14/12/2026: o passo a passo só cria; a edição fica no `/app`).
+Data: 14/12/2026. Status: aprovado em 14/12/2026 (14/12/2026: o passo a passo só cria; a edição fica no `/app`; o id do plano vai na URL do `/app`; o rascunho do passo a passo fica na API).
 Base: [01-produto.md](../../01-produto.md) (fluxos 0, 1, 3 e 6; seção 6.3), [02-modelo-conceitual.md](../../02-modelo-conceitual.md) (seção 2.1, termos da tela), [03-modelo-logico.md](../../03-modelo-logico.md) (blocos 3 e 4).
 
 ## 1. Objetivo
@@ -11,7 +11,8 @@ O plano criado no `/app/new` passa a ficar na conta, e não mais no navegador. O
 
 **Entra**
 - Tabelas: `enrollments`, `student_terms` e `attempts` (bloco 3), e `plans` e `plan_adjustments` (bloco 4), exatamente como no modelo lógico.
-- Salvar o passo a passo na conta (fluxos 0 e 1), com um id para cada criação.
+- Rascunho na API: o passo a passo grava curso, histórico e preferências desde a escolha do curso, mesmo sem conta; "Salvar meu plano" dá dono ao rascunho (fluxos 0 e 1). A API gera todos os ids.
+- Admin → Tarefas: "Apagar rascunhos abandonados", por botão, sem rotina automática.
 - Vários cursos ativos, cada um com o seu plano principal; trocar de curso no `/app`; "Adicionar outro curso"; "Encerrar este curso".
 - `/app` lendo o plano da conta, com "Primeiros passos", a folha "Preferências" e a folha da cadeira (fixar, adiar, tirar do plano) (fluxo 3).
 - Edição no próprio `/app`: histórico na folha "Seu histórico", preferências na folha "Preferências", curso na troca de curso. O passo a passo (`/app/new`) só cria.
@@ -30,13 +31,15 @@ O plano criado no `/app/new` passa a ficar na conta, e não mais no navegador. O
 
 Uma migration por model, depois das da A2: `enrollments`, `student_terms`, `attempts`, `plans`, `plan_adjustments`. Exatamente como no modelo lógico, com enums em `SMALLINT`, CHECK e `COMMENT ON COLUMN`.
 
+O rascunho (14/12) entra em migrations novas, sem editar as já commitadas: uma que muda `enrollments` (`student_id` pode ser nulo, `status = 3` rascunho, `draft_token_hash`, os CHECKs e os índices do modelo lógico) e uma de seed com o privilégio `tasks:run` para `ROLE_ADMIN` e `ROLE_SUPERUSER`.
+
 ## 4. Do passo a passo para as tabelas
 
-O rascunho do `/app/new` tem instituição, curso, estrutura, ingresso, cadeiras feitas, horas de atividades, trilha, carga e limite de cadeiras.
+O passo a passo pergunta curso, estrutura, ingresso, cadeiras feitas, horas de atividades, trilha, carga e limite de cadeiras. Cada resposta é gravada no rascunho (seção 5) assim que o aluno avança de passo.
 
-| Do rascunho | Vira |
+| Do passo a passo | Vira |
 |---|---|
-| estrutura e ingresso | um `enrollments` ativo daquela estrutura (`curriculum_id`, `entry_term`) |
+| estrutura e ingresso | um `enrollments` em rascunho daquela estrutura (`curriculum_id`, `entry_term`, `status = 3`) |
 | cadeiras feitas | `attempts` aprovadas (`result = 0`, `source = 0`), cada uma num `student_terms` concluído |
 | horas de atividades | `attempts` da atividade com `hours` |
 | trilha, carga e limite | `plans` principal (`track_id`, `max_hours_per_term`, `max_components_per_term`) |
@@ -50,22 +53,34 @@ Se ainda não há semestre terminado (ingresso no semestre atual), as cadeiras m
 
 "Semestre atual" segue o planejador de hoje (`Semester.after`): o plano começa no próximo semestre, e o último terminado é o anterior a ele.
 
-## 5. Id de cada criação
+## 5. Rascunho na API
 
-- Ao entrar no `/app/new`, o site cria um UUID, e a URL passa a ser `/app/new/<id>/<passo>`. O `/app/start` antigo redireciona para o `/app/new`.
-- O rascunho fica no `sessionStorage` com a chave desse id. Rascunhos de outros ids são apagados a cada entrada nova.
-- Ao salvar, o id vira o `plans.public_id`. Salvar duas vezes com o mesmo id não duplica: a segunda vez atualiza.
-- Id que já é de outro aluno é recusado com 409.
+- **Nasce** quando o aluno escolhe o curso no passo a passo: `POST /api/v1/public/drafts` cria o vínculo em rascunho e o plano principal, e devolve o `public_id` do plano. O navegador nunca gera id.
+- **Dono:** com login, o rascunho já nasce com o aluno. Sem login, a API entrega o cookie `gradua_draft` (HttpOnly, Secure, SameSite=Lax) com um token aleatório do navegador e guarda só o hash. Só quem tem o cookie ou é o aluno dono lê e muda o rascunho; outro navegador recebe 404.
+- **Cada passo** grava com `PATCH /api/v1/public/drafts/{id}`: curso e estrutura (enquanto é rascunho, pode trocar), ingresso, cadeiras feitas, horas de atividades e preferências. Trocar de estrutura apaga o histórico marcado, que é de outra matriz.
+- **A URL** do passo a passo tem só o passo: `/app/new/<passo>`. O id do rascunho fica na aba (`sessionStorage`); recarregar continua o mesmo rascunho, buscando as respostas na API. O `/app/start` antigo redireciona para o `/app/new`. Entrar no `/app/new` sem passo começa um rascunho novo.
+- **O resultado** vem do `GET /api/v1/public/drafts/{id}`: as respostas e o `PlanView` calculado pela API.
+- **Limite:** até 20 rascunhos criados por hora pelo mesmo navegador; acima disso, 429.
+- **Abandonado:** fica no banco sem dado pessoal. Não aparece em "Meu curso" nem conta no limite de cursos.
 
-## 6. Vários cursos e salvar de novo
+## 6. Salvar meu plano e vários cursos
 
-O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um com o seu plano principal. Na A3, a trajetória só vem do passo a passo (o ciclo do semestre, que grava fatos novos, é a parte B). Ao salvar:
+O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um com o seu plano principal. "Salvar meu plano" chama `POST /api/v1/me/drafts/{id}/save` (sem conta, abre o cadastro e salva logo depois). Nada é copiado: o mesmo vínculo ganha o aluno e vira ativo (`status = 0`, `draft_token_hash` nulo), e o mesmo id passa a abrir `/app/<id>`.
 
-- **Id já salvo** (folha "Seu histórico"): atualiza aquele plano, na mesma estrutura: substitui as cadeiras feitas e as preferências; os ajustes à mão continuam, menos os de cadeiras que agora estão feitas. Outra estrutura ou outro curso com um id já salvo responde 400: trocar de curso é "Encerrar este curso" + "Adicionar outro curso".
-- **Id novo, numa estrutura em que o aluno não tem vínculo ativo:** nasce mais um vínculo, com o seu plano. Os outros cursos não mudam.
-- **Id novo, numa estrutura em que o aluno já tem vínculo ativo:** a tela avisa ("Você já tem um plano de Ciência da Computação 2024.1. Substituir?") e, se o aluno confirmar, substitui aquele, como no primeiro caso. Sem confirmar, a API responde 409.
+- **Estrutura em que o aluno não tem vínculo ativo:** o rascunho vira mais um curso. Os outros não mudam.
+- **Estrutura em que o aluno já tem vínculo ativo:** a tela avisa ("Você já tem um plano de Ciência da Computação 2024.1. Substituir?"). Sem confirmar, a API responde 409. Com `?replace=true`, o vínculo antigo é encerrado (`status = 2`) e o rascunho vira o ativo.
+- **Rascunho que já foi salvo** (salvar duas vezes): responde com o mesmo id, sem duplicar.
+- **Seu histórico, depois de salvo:** `PUT /api/v1/me/plans/{id}/history` troca só as cadeiras feitas e as horas de atividades; os ajustes continuam, menos os de cadeiras que agora estão feitas. Curso e estrutura não mudam: trocar de curso é "Encerrar este curso" + "Adicionar outro curso".
 - **Encerrar este curso** (no `/app`): o vínculo fica `status = 2` e some da troca de curso. Na A3 não há como reabrir; o histórico continua guardado e vai no export.
-- **Limite:** até 3 vínculos ativos por aluno; o quarto responde 400 ("encerre um curso antes").
+- **Limite:** até 3 vínculos ativos por aluno; salvar o quarto responde 400 ("encerre um curso antes").
+
+## 6.1 Tarefas do admin
+
+- Página **Admin → Tarefas**, para quem tem `tasks:run`. Cada tarefa é um cartão com o que faz, quantos itens vai afetar e um botão que pede confirmação.
+- Primeira tarefa: **"Apagar rascunhos abandonados"**: apaga os vínculos com `status = 3` e `updated_at` há mais de 30 dias, com tudo abaixo deles em cascata.
+- `GET /api/v1/admin/tasks` lista as tarefas com a contagem; `POST /api/v1/admin/tasks/purge-drafts` executa e devolve quantos apagou.
+- Cada execução grava em `audit_entries` (`tasks:purge-drafts`, `details` com o total e o prazo).
+- Não há rotina automática: a tarefa só roda pelo botão.
 
 ## 7. Ajustes (fluxo 3)
 
@@ -82,6 +97,7 @@ O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um 
 ## 8. Plano do navegador
 
 - Com login, sem nenhum plano na conta e com `gradua.plan` no `localStorage`, o `/app` mostra uma vez: "Encontramos um plano salvo neste navegador. Trazer para a sua conta?"
+- Trazer cria um rascunho na API com as respostas do navegador e o salva na conta, pelas mesmas rotas da seção 5 e 6.
 - Ao trazer, ou ao recusar, o `gradua.plan` é apagado (e também o `gradua.start` antigo).
 - Depois da A3, o site não grava mais plano no `localStorage`.
 
@@ -94,9 +110,15 @@ O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um 
 
 | Método e rota | Acesso | Faz |
 |---|---|---|
+| `POST /api/v1/public/drafts` | qualquer um | cria o rascunho com curso e estrutura; devolve o id e, sem login, o cookie (seção 5) |
+| `GET /api/v1/public/drafts/{id}` | dono do rascunho | as respostas e o `PlanView` calculado |
+| `PATCH /api/v1/public/drafts/{id}` | dono do rascunho | grava as respostas de um passo |
+| `POST /api/v1/me/drafts/{id}/save` | aluno | o rascunho vira curso da conta (seção 6); `?replace=true` confirma a substituição |
+| `GET /api/v1/admin/tasks` | `tasks:run` | as tarefas manuais com a contagem do que vão afetar |
+| `POST /api/v1/admin/tasks/purge-drafts` | `tasks:run` | apaga os rascunhos abandonados (seção 6.1) |
 | `GET /api/v1/me/plans` | aluno | os cursos ativos: id do plano, instituição, curso, estrutura, % feito e formatura prevista |
 | `GET /api/v1/me/plans/{publicId}` | aluno | um plano: as escolhas (curso, histórico, preferências, ajustes) e o `PlanView` calculado; 404 se não for do aluno |
-| `PUT /api/v1/me/plans/{publicId}` | aluno | salva o passo a passo (seções 4 a 6); cria ou atualiza; `?replace=true` confirma a substituição da seção 6 |
+| `PUT /api/v1/me/plans/{publicId}/history` | aluno | troca as cadeiras feitas e as horas de atividades (seção 6) |
 | `PATCH /api/v1/me/plans/{publicId}` | aluno | muda as preferências (trilha, carga, limite) e devolve o plano recalculado |
 | `POST /api/v1/me/plans/{publicId}/close` | aluno | encerra o curso daquele plano |
 | `PUT /api/v1/me/plans/{publicId}/adjustments/{code}` | aluno | cria ou troca o ajuste da cadeira |
@@ -108,29 +130,32 @@ O cálculo reaproveita o `CurriculumService.plan` do `GET /courses/{slug}/plan`,
 
 ## 11. Telas
 
-- **`/app/new` (passo a passo):** só cria; usado na primeira vez e em "Adicionar outro curso". URL com o id (seção 5). "Salvar meu plano" chama o `PUT`; sem conta, abre o cadastro e salva logo depois de criar a conta. Quando vai substituir outro curso, mostra o aviso da seção 6 antes.
-- **`/app` (Meu curso):** sem plano na conta, vai para o `/app/new` (ou mostra a oferta da seção 8). Com plano, abre o último curso aberto (guardado no navegador; na falta, o mais recente) e mostra:
+- **`/app/new` (passo a passo):** só cria; usado na primeira vez e em "Adicionar outro curso". Grava no rascunho a cada passo (seção 5). "Salvar meu plano" chama o `save`; sem conta, abre o cadastro e salva logo depois de criar a conta. Quando vai substituir outro curso, mostra o aviso da seção 6 antes.
+- **Endereços do `/app`:** cada curso tem o seu: `/app/<public_id>` (Meu curso) e `/app/<public_id>/week` (Minha semana). Trocar de curso troca o endereço. `/app` sozinho redireciona para o último curso aberto (lembrado no navegador; na falta, o mais recente); sem plano, vai para o `/app/new` (ou mostra a oferta da seção 8). Id de outro aluno ou de curso encerrado volta para `/app`. Depois de salvar no `/app/new`, abre `/app/<public_id>` do plano salvo.
+- **`/app/<public_id>` (Meu curso)** mostra:
   - **Troca de curso** no topo, só com mais de um curso: o nome do curso abre uma folha com os cursos ativos, "Adicionar outro curso" (abre o `/app/new`) e, no curso aberto, "Encerrar este curso".
   - **Primeiros passos:** um cartão que some quando tudo está feito ou quando o aluno o fecha:
     1. confira o próximo semestre;
     2. escolha a trilha (só se o curso tiver);
     3. confirme o e-mail.
   - **Folha "Preferências":** trilha, carga e limite, com o plano recalculado na hora.
-  - **Folha "Seu histórico":** as cadeiras feitas e as horas de atividades, com a mesma lista do passo "O que já cursou"; salvar recalcula o plano. Não existe mais "Ajustar respostas".
+  - **Folha "Seu histórico":** as cadeiras feitas e as horas de atividades, com a mesma lista do passo "O que já cursou"; salva pelo `PUT …/history` e recalcula o plano. Não existe mais "Ajustar respostas".
   - **Folha da cadeira** (ao tocar numa cadeira do plano): fixar em…, adiar para…, tirar do plano (só optativa), desfazer o ajuste. A cadeira mostra uma marca quando tem ajuste.
+- **Admin → Tarefas:** os cartões da seção 6.1, com confirmação antes de executar.
 - **Configurações → Conta:** "Baixar meus dados" e "Excluir conta", esta numa folha de confirmação.
 
 Toda tela nova ou mudada segue o `06-processo-de-tela`.
 
 ## 12. Critérios de aceite
 
-- Salvar o passo a passo cria o vínculo, os semestres concluídos, as tentativas aprovadas e o plano principal com o `public_id` da criação.
-- As obrigatórias ficam no semestre da regra da seção 4. Ingresso no semestre atual grava `aproveitado`.
-- Id já salvo com outra estrutura ou outro curso responde 400.
-- Salvar de novo com o mesmo id não duplica nada: as cadeiras e as preferências são substituídas, e os ajustes de cadeiras ainda pendentes continuam.
-- Id de outro aluno responde 409.
-- Id novo em outra estrutura cria mais um vínculo ativo, sem mudar os outros.
-- Id novo numa estrutura com vínculo ativo responde 409 sem `replace`, e substitui com `replace=true`.
+- Escolher o curso cria o rascunho (vínculo `status = 3` + plano principal) com id gerado pela API; sem login, com `student_id` nulo e o hash do cookie.
+- Cada passo grava no mesmo rascunho; as obrigatórias ficam no semestre da regra da seção 4, e ingresso no semestre atual grava `aproveitado`.
+- Outro navegador, sem o cookie e sem ser o dono, recebe 404 no rascunho. O 21º rascunho na mesma hora recebe 429.
+- Salvar dá o aluno ao mesmo vínculo e o deixa ativo, sem copiar; salvar de novo devolve o mesmo id.
+- Salvar numa estrutura com vínculo ativo responde 409 sem `replace`; com `replace=true`, encerra o antigo.
+- `PUT …/history` troca só as cadeiras feitas e as horas, mantendo os ajustes de cadeiras pendentes.
+- Rascunho não aparece no `GET /me/plans` nem conta no limite de 3.
+- A tarefa apaga só rascunhos parados há mais de 30 dias, com cascata, e grava a auditoria; sem `tasks:run` responde 403.
 - O quarto vínculo ativo responde 400. Encerrar um curso deixa o vínculo com `status = 2` e ele sai do `GET /me/plans`.
 - `GET /me/plans/{id}` devolve o mesmo cálculo que o `GET /courses/{slug}/plan` com os mesmos dados.
 - Fixar, adiar e tirar do plano mudam o cálculo. Tirar uma obrigatória do plano responde 400. Semestre passado responde 400.
@@ -142,7 +167,7 @@ Toda tela nova ou mudada segue o `06-processo-de-tela`.
 
 ## 13. Testes
 
-- **Banco (Testcontainers):** CHECKs, um vínculo ativo por estrutura (dois em estruturas diferentes passam), um principal por vínculo, cascata da exclusão.
+- **Banco (Testcontainers):** CHECKs (inclusive os do rascunho: sem aluno só com `status = 3` e com hash), um vínculo ativo por estrutura (dois em estruturas diferentes passam), um principal por vínculo, cascata da exclusão.
 - **Service:** a regra do semestre de cada cadeira (curso de 8 semestres, ingresso no meio do ano, ingresso no semestre atual); a conversão do semestre absoluto para o relativo; "tirar do plano" no planejador.
 - **API:** os fluxos acima com sessão de aluno, como os testes de login da A2.
 
@@ -159,3 +184,7 @@ Toda tela nova ou mudada segue o `06-processo-de-tela`.
 9. **`/app` sem plano:** vai direto para o `/app/new`, sem uma tela vazia própria. Com vários, abre o último curso aberto.
 10. **Política de privacidade:** precisa citar o histórico e o plano guardados, o export e a exclusão antes de a A3 ir ao ar.
 11. **Passo a passo só cria (14/12):** editar pelo passo a passo obrigava a sair do `/app` para mudar pouco, deixava trocar de curso por dentro da edição e regravava o histórico inteiro, o que apagaria os fatos do ciclo do semestre (parte B). A edição passa para as folhas do `/app`, e a rota vira `/app/new`.
+12. **Id na URL do `/app`, não do passo a passo (14/12):** no passo a passo o id fica guardado na aba; no `/app` ele diz qual curso está aberto, e ir na URL permite recarregar, voltar e abrir por link no mesmo curso.
+13. **Rascunho na API (14/12):** o navegador gerava o id e o `PUT` criava o plano se ele não existisse, ou seja, quem decidia que a entidade nascia era o navegador. Agora a API cria o rascunho e todos os ids desde a escolha do curso, mesmo sem conta, e isso também dá números de quem começa e de quem salva. O estado fica no vínculo, porque o rascunho tem curso e histórico.
+14. **Tarefas manuais (14/12):** limpeza e manutenção rodam por botão no admin, não por rotina agendada, porque a hospedagem pode não ter tarefa em segundo plano.
+15. **Prazo e limite do rascunho:** 30 dias parado para a limpeza; 20 rascunhos por hora por navegador. O limite por navegador é fraco (basta apagar o cookie), mas evita o abuso por engano sem guardar IP.

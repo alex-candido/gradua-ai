@@ -1,6 +1,6 @@
 # Gradua Aí: modelo conceitual
 
-Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos; passo a passo só cria). Status: em revisão.
+Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos; passo a passo só cria; rascunho na API, aprovado em 14/12/2026). Status: em revisão.
 Base: [01-produto.md](01-produto.md). Cobre o produto inteiro (partes A a E). Sem tabelas nem colunas: isso é o modelo lógico.
 
 ## 1. Contexto e atores
@@ -38,7 +38,7 @@ Na tela, o aluno não vê nome de entidade. Cada termo abaixo vale para o site i
 | **Plano** | os semestres que faltam até a formatura, **calculados** a partir de curso + histórico + preferências + ajustes | cálculo, nunca guardado | não se edita direto: muda quando uma das quatro coisas acima muda |
 | **Cenário** ("E se?") | uma cópia das preferências e ajustes para testar outro caminho, sem mexer no plano principal | `Plan` do tipo cenário | simulação; vira o principal se o aluno aceitar |
 | **Passo a passo** | as perguntas que montam curso, histórico e preferências de um curso novo (`/app/new`) | — | **só cria**: na primeira vez e em "Adicionar outro curso"; sempre do zero. Depois de salvo, cada parte se edita no `/app`, na sua própria folha |
-| **Rascunho** | as respostas do passo a passo antes de salvar; ficam só naquela aba | sessão do navegador | some ao fechar a aba ou ao salvar |
+| **Rascunho** | o curso que o passo a passo vai montando: curso, histórico e preferências, gravados na API a cada passo, ainda sem dono se a pessoa não entrou | `Enrollment` em rascunho, com o seu histórico e o seu `Plan` | passo a passo; vira um curso de verdade em "Salvar meu plano"; abandonado, sai pela tarefa manual do admin |
 
 Regra de texto: "plano" é sempre o resultado calculado. O que o aluno escolhe são **preferências**; o que já fez é **histórico**. Evitar "configuração", "perfil do plano" e "dados do plano".
 
@@ -60,7 +60,7 @@ erDiagram
   Role }o--o{ Privilege : "concede"
   User ||--o{ AuditEntry : "faz (admin)"
   User ||--o| Student : "é (se aluno)"
-  Student ||--o{ Enrollment : "cursa (N ativos)"
+  Student |o--o{ Enrollment : "cursa (N ativos); rascunho pode não ter dono"
   Enrollment }o--|| Curriculum : "na estrutura"
   Enrollment ||--o{ StudentTerm : "semestres cursados"
   StudentTerm ||--o{ Attempt : "cadeiras cursadas"
@@ -112,7 +112,7 @@ Acesso segue o BRZN (modelo do Spring Security): `User → Role → Privilege`, 
 
 | Entidade | O que é | Cardinalidade | Exemplo |
 |---|---|---|---|
-| `Enrollment` | o vínculo do aluno com um curso, numa estrutura, desde um semestre de ingresso; **ativo** ou **encerrado** | 1 aluno → N vínculos, vários ativos (segunda graduação, dupla diplomação), um por estrutura | Alex em Eng. Computação 2024.1, desde 2024.1 |
+| `Enrollment` | o vínculo do aluno com um curso, numa estrutura, desde um semestre de ingresso; **rascunho**, **ativo** ou **encerrado** | 1 aluno → N vínculos, vários ativos (segunda graduação, dupla diplomação), um por estrutura; o rascunho pode ainda não ter aluno | Alex em Eng. Computação 2024.1, desde 2024.1 |
 | `StudentTerm` | um semestre do aluno: **em curso**, **concluído** ou **trancado** | 1 vínculo → N semestres; identificado pelo código (`2026.2`), com as datas buscadas em `AcademicTerm` quando cadastradas | Alex em 2026.2, concluído |
 | `Attempt` | o aluno cursando uma cadeira num semestre, com o resultado: **aprovado**, **reprovado**, **trancado** ou **aproveitado**; para atividade, as horas | 1 semestre → N tentativas | Cálculo II em 2026.2, reprovado |
 | `OfficialTranscript` | um histórico do SIGAA importado, com o código de autenticação e se foi conferido | 1 vínculo → N históricos | histórico emitido em 10/01/2027, conferido |
@@ -120,6 +120,18 @@ Acesso segue o BRZN (modelo do Spring Security): `User → Role → Privilege`, 
 A mesma cadeira pode ter várias tentativas (reprovou em 2026.2, aprovou em 2027.1). O que o aluno já cumpriu é calculado a partir das tentativas aprovadas e aproveitadas, mais as equivalências.
 
 O primeiro acesso ("estou no 5º semestre") vira tentativas aprovadas nos semestres anteriores, criadas de uma vez.
+
+### Rascunho: o curso antes de salvar
+
+Quem cria tudo é a API, desde o primeiro passo. O navegador nunca gera id.
+
+1. Ao escolher o curso no passo a passo (`/app/new`), a API cria um `Enrollment` **em rascunho**, com o seu `Plan`, e devolve o id do plano.
+2. Cada passo seguinte grava nesse mesmo rascunho: semestre de ingresso, histórico (`StudentTerm`, `Attempt`) e preferências (`Plan`).
+3. Sem conta, o rascunho não tem aluno. Só o navegador que o criou mexe nele, identificado por um cookie seguro; saber o id não basta.
+4. Em "Salvar meu plano", a pessoa entra ou cria a conta, e o rascunho ganha o aluno e vira **ativo**. Nada é copiado: é o mesmo vínculo e o mesmo plano.
+5. Rascunho abandonado continua no banco, sem dado pessoal, e entra nos números (quantos começam, quantos salvam). O admin apaga os parados há mais de 30 dias por uma tarefa manual.
+
+O estado é do `Enrollment`, não do `Plan`: o rascunho tem curso e histórico, que são trajetória. Um rascunho não aparece em "Meu curso" nem na troca de curso.
 
 ### Planejamento (o que se pretende)
 
@@ -145,6 +157,8 @@ Mudar de estrutura ou de curso (fluxo 5) cria um cenário que aponta para a estr
 | Estado do semestre | atributo de `StudentTerm` |
 | Principal ou cenário | atributo de `Plan` |
 | Login (senha, Google), sessão, e-mails | integração de autenticação e de envio |
+| Tarefas do admin (apagar rascunhos abandonados) | ação manual por botão no admin, registrada em `AuditEntry`; o produto não tem rotina automática |
+| Dono do rascunho sem conta | cookie seguro do navegador; no banco, só um resumo (hash) dele |
 | Lembretes do início e fim do semestre | calculados das datas de `AcademicTerm` |
 | Cartão em imagem e PDF | gerados na hora a partir do plano e do perfil |
 | Disponibilidade no perfil (estágio a partir de..., bolsa) | atributo de `Profile` |
