@@ -18,5 +18,6 @@ public record PlanDetailResponse(
 		@Schema(nullable = true) String track,
 		@Schema(nullable = true) Integer maxHours,
 		@Schema(nullable = true) Integer maxCourses,
+		List<AdjustmentResponse> adjustments,
 		PlanView plan) {
 }

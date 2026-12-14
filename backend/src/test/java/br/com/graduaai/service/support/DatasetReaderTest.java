@@ -20,11 +20,11 @@ class DatasetReaderTest {
 
 		assertEquals(1, dataset.institutions().size());
 		assertEquals(1, dataset.campuses().size());
-		assertEquals(3, dataset.components().size());
+		assertEquals(4, dataset.components().size());
 		assertEquals(0, dataset.equivalences().size());
 		assertEquals(1, dataset.courses().size());
 		assertEquals(1, dataset.curricula().size());
-		assertEquals(3, dataset.curriculumComponents().size());
+		assertEquals(4, dataset.curriculumComponents().size());
 		assertEquals(1, dataset.prerequisites().size());
 		assertEquals(1, dataset.suggestedPrerequisites().size());
 		assertEquals(0, dataset.tracks().size());

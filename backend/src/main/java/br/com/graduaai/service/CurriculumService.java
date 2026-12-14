@@ -138,6 +138,7 @@ public class CurriculumService {
 				.filter(item -> item.prerequisite().isSatisfiedBy(before))
 				.map(CurriculumComponent::getComponent)
 				.filter(c -> !upToHere.contains(c.getCode()))
+				.filter(c -> !options.isDropped(c.getCode()))
 				.filter(c -> !options.isDeferred(c.getCode(), term.number()))
 				.filter(c -> term.hours() + c.getWorkloadHours() <= options.maxHoursWithAdded())
 				.map(c -> c.getCode())

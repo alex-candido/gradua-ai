@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.graduaai.config.AuthenticatedUser;
 import br.com.graduaai.controller.support.ApiPaths;
+import br.com.graduaai.dto.AdjustmentRequest;
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
@@ -58,6 +60,22 @@ public class PlanController {
 	public PlanDetailResponse choose(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@Valid @RequestBody PlanPreferencesRequest body) {
 		return plans.choose(me.getUserId(), publicId, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211  {"kind":"defer","term":"2027.2"}
+	@Operation(summary = "Fixa, adia ou tira uma cadeira do plano (substitui o ajuste anterior dela)")
+	@PutMapping("/{publicId}/adjustments/{code}")
+	public PlanDetailResponse adjust(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String code, @Valid @RequestBody AdjustmentRequest body) {
+		return plans.adjust(me.getUserId(), publicId, code, body);
+	}
+
+	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211
+	@Operation(summary = "Desfaz o ajuste da cadeira")
+	@DeleteMapping("/{publicId}/adjustments/{code}")
+	public PlanDetailResponse undo(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String code) {
+		return plans.undo(me.getUserId(), publicId, code);
 	}
 
 	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10?replace=true
