@@ -22,26 +22,25 @@ section#universidades.gradua-landing-institutions
         TabsTrigger(value="all") Todas
         TabsTrigger(v-for="uf in states" :key="uf" :value="uf") {{ uf }}
 
-    TransitionGroup.institutions-grid(tag="div" name="institutions-card")
-      template(v-if="loading")
-        Skeleton.institutions-skeleton(v-for="n in 8" :key="`s${n}`")
-      template(v-else)
-        NuxtLink.institution-card.group(v-for="i in shown" :key="i.slug" :to="`/institutions/${i.slug}`")
-          .institution-card-top
-            span.institution-mark {{ i.acronym }}
-            ArrowUpRight.institution-arrow
-          p.institution-name {{ i.name }}
-          .institution-meta
-            span.institution-place
-              MapPin
-              | {{ i.city }}, {{ i.state }}
-            span {{ i.courseCount }} cursos
-          Badge.institution-badge(variant="secondary") {{ i.categoryLabel }}
-        NuxtLink.institution-card.is-request(key="request" to="/institutional/contact")
-          span.institution-request-icon
-            Plus
-          p.institution-name Sua universidade não está aqui?
-          p.institution-request-text Peça a inclusão e avisamos quando chegar.
+    .institutions-grid(v-if="loading")
+      Skeleton.institutions-skeleton(v-for="n in 8" :key="n")
+    TransitionGroup.institutions-grid(v-else tag="div" name="institutions-card")
+      NuxtLink.institution-card.group(v-for="i in shown" :key="i.slug" :to="`/institutions/${i.slug}`")
+        .institution-card-top
+          span.institution-mark {{ i.acronym }}
+          ArrowUpRight.institution-arrow
+        p.institution-name {{ i.name }}
+        .institution-meta
+          span.institution-place
+            MapPin
+            | {{ i.city }}, {{ i.state }}
+          span {{ i.courseCount }} cursos
+        Badge.institution-badge(variant="secondary") {{ i.categoryLabel }}
+      NuxtLink.institution-card.is-request(key="request" to="/institutional/contact")
+        span.institution-request-icon
+          Plus
+        p.institution-name Sua universidade não está aqui?
+        p.institution-request-text Peça a inclusão e avisamos quando chegar.
 </template>
 
 <style>

@@ -1,4 +1,4 @@
-import { useIntervalFn, usePreferredReducedMotion } from '@vueuse/core'
+import { useIntervalFn, usePreferredReducedMotion, watchDebounced } from '@vueuse/core'
 import type { CatalogVersion, InstitutionSummary } from '~/types/gradua'
 
 export function useLandingInstitutions() {
@@ -10,23 +10,86 @@ export function useLandingInstitutions() {
   return { institutions: data, loading }
 }
 
+export interface LandingSearchItem {
+  id: string
+  kind: 'institution' | 'course'
+  mark: string
+  name: string
+  meta: string
+  to: string
+}
+
+interface CourseHit { slug: string, name: string, institutionAcronym: string, campusName: string }
+
 export function useLandingSearch(institutions: Ref<InstitutionSummary[]>) {
   const query = ref('')
   const open = ref(false)
-  const results = computed(() => {
-    const q = plain(query.value.trim())
-    if (!q) return institutions.value.slice(0, 5)
-    return institutions.value.filter(i => plain(`${i.acronym} ${i.name} ${i.city} ${i.state}`).includes(q)).slice(0, 6)
-  })
-  const popular = computed(() => institutions.value.slice(0, 4))
+  const active = ref(-1)
+  const courses = ref<CourseHit[]>([])
+  const searching = ref(false)
+  const term = computed(() => plain(query.value.trim()))
 
-  function go(slug?: string) {
-    open.value = false
-    const target = slug ?? results.value[0]?.slug
-    navigateTo(target ? `/institutions/${target}` : { path: '/', hash: '#universidades' })
+  const institutionItems = computed<LandingSearchItem[]>(() => {
+    const list = term.value
+      ? institutions.value.filter(i => plain(`${i.acronym} ${i.name} ${i.city} ${i.state}`).includes(term.value))
+      : institutions.value
+    return list.slice(0, term.value ? 4 : 5).map(i => ({
+      id: `i-${i.slug}`, kind: 'institution', mark: i.acronym, name: i.name,
+      meta: `${i.city}, ${i.state} · ${i.courseCount} cursos`, to: `/institutions/${i.slug}`,
+    }))
+  })
+
+  const courseItems = computed<LandingSearchItem[]>(() => {
+    if (term.value.length < 2) return []
+    const slugByAcronym = new Map(institutions.value.map(i => [i.acronym, i.slug]))
+    return courses.value.flatMap((c) => {
+      const institution = slugByAcronym.get(c.institutionAcronym)
+      return institution
+        ? [{ id: `c-${c.slug}`, kind: 'course' as const, mark: c.institutionAcronym, name: c.name,
+            meta: `${c.institutionAcronym} · ${c.campusName}`, to: `/institutions/${institution}/courses/${c.slug}` }]
+        : []
+    }).slice(0, 5)
+  })
+
+  const items = computed(() => [...institutionItems.value, ...courseItems.value])
+
+  watchDebounced(term, async (q) => {
+    active.value = -1
+    if (q.length < 2) { courses.value = []; return }
+    searching.value = true
+    try {
+      courses.value = await $fetch<CourseHit[]>('/api/v1/courses', { query: { q } })
+    }
+    catch {
+      courses.value = []
+    }
+    finally {
+      searching.value = false
+    }
+  }, { debounce: 200 })
+
+  watch(term, () => { active.value = -1 })
+
+  function move(step: number) {
+    open.value = true
+    const n = items.value.length
+    if (!n) return
+    active.value = (active.value + step + n) % n
   }
 
-  return { query, open, results, popular, go }
+  function go(item?: LandingSearchItem) {
+    const target = item ?? items.value[active.value] ?? items.value[0]
+    open.value = false
+    navigateTo(target ? target.to : { path: '/', hash: '#universidades' })
+  }
+
+  function clear() {
+    query.value = ''
+    courses.value = []
+    active.value = -1
+  }
+
+  return { query, open, active, items, institutionItems, courseItems, searching, move, go, clear }
 }
 
 export function useInstitutionGrid(institutions: Ref<InstitutionSummary[]>) {

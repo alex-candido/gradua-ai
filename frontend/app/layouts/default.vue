@@ -7,4 +7,5 @@
   SiteFooter
   AuthModal
   SettingsModal
+  SiteBackToTop
 </template>
