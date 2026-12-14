@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import br.com.graduaai.model.User;
@@ -14,6 +15,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	Optional<User> findByEmailIgnoreCase(String email);
 
 	Optional<User> findByPublicId(UUID publicId);
+
+	// Apaga em lote para o banco levar junto aluno, cursos, planos, aceites e logins (ON DELETE CASCADE).
+	@Modifying
+	@Query("delete from User u where u.id = :id")
+	void deleteWithEverything(Long id);
 
 	boolean existsByEmailIgnoreCase(String email);
 

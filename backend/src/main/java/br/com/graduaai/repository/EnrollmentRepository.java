@@ -19,4 +19,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 	Optional<Enrollment> findByStudentAndCurriculumAndStatus(Student student, Curriculum curriculum, EnrollmentStatus status);
 
 	long countByStudentAndStatus(Student student, EnrollmentStatus status);
+
+	List<Enrollment> findByStudentOrderByCreatedAt(Student student);
 }

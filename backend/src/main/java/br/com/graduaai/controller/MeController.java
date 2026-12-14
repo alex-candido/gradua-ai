@@ -1,7 +1,12 @@
 package br.com.graduaai.controller;
 
+import java.util.Map;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,8 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.graduaai.config.AuthenticatedUser;
 import br.com.graduaai.controller.support.ApiPaths;
 import br.com.graduaai.dto.ChangePasswordRequest;
+import br.com.graduaai.dto.DeleteAccountRequest;
 import br.com.graduaai.dto.MeResponse;
 import br.com.graduaai.dto.UpdateProfileRequest;
+import br.com.graduaai.service.AccountDataService;
 import br.com.graduaai.service.AccountEmailService;
 import br.com.graduaai.service.AccountService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,10 +36,13 @@ public class MeController {
 
 	private final AccountService accountService;
 	private final AccountEmailService accountEmailService;
+	private final AccountDataService accountData;
 
-	public MeController(AccountService accountService, AccountEmailService accountEmailService) {
+	public MeController(AccountService accountService, AccountEmailService accountEmailService,
+			AccountDataService accountData) {
 		this.accountService = accountService;
 		this.accountEmailService = accountEmailService;
+		this.accountData = accountData;
 	}
 
 	// POST /api/v1/me/consents
@@ -63,6 +73,28 @@ public class MeController {
 	public MeResponse updateProfile(@AuthenticationPrincipal AuthenticatedUser me,
 			@Valid @RequestBody UpdateProfileRequest body) {
 		return accountService.updateProfile(me.getUserId(), body);
+	}
+
+	// GET /api/v1/me/export
+	@Operation(summary = "Baixa os dados da conta em JSON (conta, aceites, cursos, semestres, cadeiras e planos)")
+	@GetMapping("/export")
+	public ResponseEntity<Map<String, Object>> export(@AuthenticationPrincipal AuthenticatedUser me) {
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"gradua-ai-meus-dados.json\"")
+				.body(accountData.export(me.getUserId()));
+	}
+
+	// DELETE /api/v1/me  {"password":"..."} ou {"confirmation":"EXCLUIR"}
+	@Operation(summary = "Exclui a conta e tudo dela; pede a senha, ou \"EXCLUIR\" para quem só entra pelo Google")
+	@DeleteMapping
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void delete(@AuthenticationPrincipal AuthenticatedUser me, @RequestBody DeleteAccountRequest body,
+			HttpServletRequest request) {
+		accountData.delete(me.getUserId(), body);
+		var session = request.getSession(false);
+		if (session != null) {
+			session.invalidate();
+		}
 	}
 
 	// PUT /api/v1/me/password
