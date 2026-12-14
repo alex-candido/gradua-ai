@@ -119,6 +119,7 @@ async function closeCourse() {
       :can-drop="canDrop" :saving="adjustSaving" :error="adjustError" @save="saveAdjustment" @undo="undoAdjustment")
     p.app-sheet-done(v-else) Você já fez esta cadeira.
   AppPreferencesSheet(v-model:open="preferencesOpen")
+  SettingsModal
   AppHistorySheet(v-model:open="historyOpen")
   Dialog(v-model:open="closeOpen")
     DialogContent
