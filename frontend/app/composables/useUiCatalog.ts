@@ -3,11 +3,17 @@ import { toast } from 'vue-sonner'
 export function useUiCatalog() {
   const sections = [
     { id: 'domain', label: 'Domínio' },
-    { id: 'buttons', label: 'Botões' }, { id: 'fields', label: 'Campos' }, { id: 'choices', label: 'Escolhas' },
+    { id: 'buttons', label: 'Botões' }, { id: 'fields', label: 'Campos' }, { id: 'choices', label: 'Escolhas' }, { id: 'auth', label: 'Entrada' },
     { id: 'feedback', label: 'Avisos e situação' }, { id: 'overlays', label: 'Sobreposições' },
     { id: 'navigation', label: 'Navegação' }, { id: 'data', label: 'Dados' }, { id: 'loading', label: 'Carregando' },
   ]
-  const form = reactive({ name: '', email: 'ana@exemplo.com', campus: 'pici', notify: true, consent: false, scope: 'progress' })
+  const form = reactive({ name: '', email: 'ana@exemplo.com', campus: 'pici', notify: true, consent: false, scope: 'progress', password: '', newPassword: 'senha', accepted: false })
+  const authViews = [
+    { label: 'Entrar', query: { auth: 'login' } }, { label: 'Criar conta', query: { auth: 'signup' } },
+    { label: 'Salve seu plano', query: { auth: 'signup', intent: 'save' } }, { label: 'Esqueci a senha', query: { auth: 'forgot' } },
+    { label: 'Nova senha', query: { auth: 'reset', token: 'exemplo' } }, { label: 'Link de confirmação inválido', query: { auth: 'confirm', token: 'exemplo' } },
+    { label: 'Aceite', query: { auth: 'consent' } }, { label: 'Erro do Google', query: { auth: 'login', error: 'google' } },
+  ]
   const progress = ref(38)
   const step = ref(2)
   const steps = ['Universidade', 'Curso', 'Estrutura', 'Ingresso', 'O que já cursou']
@@ -33,5 +39,5 @@ export function useUiCatalog() {
     { key: '2027.2', count: 2, name: '2027.2', when: 'future', hours: 128, limit: 0, items: [{ name: 'Compiladores', status: 'planned' }, { name: 'Sistemas Operacionais', status: 'planned' }] },
     { key: '2028.1', count: 2, name: '2028.1', when: 'future', hours: 128, limit: 0, items: [{ name: 'TCC I', status: 'planned' }, { name: 'Estágio', status: 'planned' }] },
   ] as const
-  return { chips, terms, sections, form, progress, step, steps, rows, notify, notifyError }
+  return { chips, terms, sections, form, authViews, progress, step, steps, rows, notify, notifyError }
 }

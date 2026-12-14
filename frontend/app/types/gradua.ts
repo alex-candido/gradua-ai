@@ -39,6 +39,7 @@ export interface Me {
   loginMethods: string[]
   roles: string[]
   authorities: string[]
+  consentRequired: boolean
 }
 
 export interface CatalogVersion { version: string, importedAt: string, courses: number, components: number }

@@ -24,25 +24,26 @@ header.gradua-site-header
               Avatar.size-8
                 AvatarFallback.site-header-avatar {{ initials }}
               span.site-header-name {{ firstName }}
-          DropdownMenuContent.w-52(align="end")
-            DropdownMenuLabel.truncate {{ me.email }}
-            DropdownMenuSeparator
-            DropdownMenuItem(as-child)
-              NuxtLink(to="/app")
-                ArrowRight
-                | Meu curso
-            DropdownMenuItem(as-child)
-              NuxtLink(:to="settingsTo")
-                Settings
-                | Configurações
-            DropdownMenuItem(v-if="isAdmin" as-child)
-              NuxtLink(to="/admin")
-                Shield
-                | Admin
-            DropdownMenuSeparator
-            DropdownMenuItem(@select="leave")
-              LogOut
-              | Sair
+          ClientOnly
+            DropdownMenuContent.w-52(align="end")
+              DropdownMenuLabel.truncate {{ me.email }}
+              DropdownMenuSeparator
+              DropdownMenuItem(as-child)
+                NuxtLink(to="/app")
+                  ArrowRight
+                  | Meu curso
+              DropdownMenuItem(as-child)
+                NuxtLink(:to="settingsTo")
+                  Settings
+                  | Configurações
+              DropdownMenuItem(v-if="isAdmin" as-child)
+                NuxtLink(to="/admin")
+                  Shield
+                  | Admin
+              DropdownMenuSeparator
+              DropdownMenuItem(@select="leave")
+                LogOut
+                | Sair
         Button.site-header-toggle(
           variant="ghost" size="icon" :aria-expanded="open" aria-controls="site-header-mobile"
           :aria-label="open ? 'Fechar menu' : 'Abrir menu'" @click="open = !open")

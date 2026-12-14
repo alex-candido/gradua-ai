@@ -11,3 +11,6 @@ node_modules/
 .vercel
 .env.*
 !.env.example
+
+# Credenciais de teste (nunca no git)
+*.local.txt

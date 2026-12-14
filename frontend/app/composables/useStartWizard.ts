@@ -151,7 +151,7 @@ export function useStartWizard() {
   function save() {
     if (me.value) return navigateTo('/app')
     wantsToSave.value = true
-    router.replace({ query: { ...route.query, auth: 'signup' } })
+    router.replace({ query: { ...route.query, auth: 'signup', intent: 'save' } })
   }
   watch([me, () => route.query.auth], ([user, auth]) => { if (user && wantsToSave.value && !auth) navigateTo('/app') })
 
