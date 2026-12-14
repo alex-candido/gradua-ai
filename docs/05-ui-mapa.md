@@ -76,6 +76,8 @@ Componentes de animação em React são refeitos com a animação do Vue e do Ta
 
 Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, `--accent` = laranja, `--success` = verde, `--muted`, `--border`…). Fontes: Space Grotesk nos títulos, Inter no texto.
 
+**Botão (13/12, referência [shadcn/studio](https://shadcnstudio.com/docs/components/button)):** principal com volume (brilho branco por dentro, contorno fino e sombra pequena), 40 px de altura, cantos de 10 px e mais espaço nas laterais; secundário e contorno com sombra leve. Variações novas: `highlight` (laranja com volume, ação de destaque) e as claras coloridas `success`, `warning` e `destructive` (fundo claro, texto na cor).
+
 ### Camada 2: domínio
 
 | Componente | Para que serve | Onde aparece | Variações / estados |
@@ -114,7 +116,7 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 | # | Seção | Componentes | Notas |
 |---|---|---|---|
-| 1 | `LandingHero` | título, subtítulo, `Button` "Começar meu plano", `Command` de busca ("sua universidade ou curso") | a busca leva direto à universidade ou ao curso |
+| 1 | `LandingHero` | título, frase curta, busca em pílula com "Buscar" dentro (lista no formato `Command`, com grupos Universidades e Cursos, setas, Enter e Esc) e, embaixo, os botões "Começar meu plano" (principal com volume) e "Ver como funciona" (cinza claro), no estilo da home da shadcn/studio; celular ilustrado (`IllustrationHeroPhone`) | revisto em 14/12: a busca leva direto à universidade ou ao curso; sem resultado, sugere pedir a universidade; a lista abre por cima da página, sem corte |
 | 2 | `InstitutionGrid` | `InstitutionCard` × N, filtro por estado | como no Coursicle; "Sua universidade não está aqui?" com pedido |
 | 3 | `Tutorial` | 3 passos com o app de verdade em movimento: escolher o curso → marcar o que cursou → ver a formatura | peça de maior cuidado da landing; usa `ComponentChip`, `TermColumn`, `GraduationForecast` com dados de exemplo |
 | 4 | `FeatureHighlights` | `Card` × 3–4: plano até a formatura, ciclo do semestre, minha semana, E se? | cada um com uma imagem real da tela |
@@ -248,6 +250,7 @@ Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subind
 - **Estados:** enviando (botão com `Spinner`, campos travados); erro de credencial (mensagem genérica no `Alert`); Google com erro (`?error=google`) no `Alert`.
 - **Depois de entrar:** fecha e fica na mesma página; se veio do "Salvar", o rascunho é salvo e aparece o `Sonner` "Plano salvo".
 - **Referências escolhidas (13/12):** cartão centrado com Google em cima, separador "ou continue com", "Esqueci a senha" ao lado do rótulo da senha, link para criar conta e linha de termos embaixo ([shadcn-vue login-03](https://www.shadcn-vue.com/blocks/login), MIT). Abre no `Dialog`; no celular, ocupa a largura e fica presa ao rodapé.
+- **Variação escolhida (13/12, troca o visual da linha acima):** janela dividida. À esquerda, painel na cor primária com o traçado do logo, a frase "Do primeiro semestre à formatura, num plano só." e três vantagens da conta; à direita, o formulário. Usada em **entrar** e **criar conta** (largura `3xl`). Esqueci a senha, nova senha, confirmar e-mail e aceite ficam numa janela estreita, sem o painel. No celular, entrar e criar conta ocupam a tela toda, com o painel reduzido a uma faixa no topo (X, traçado do logo e a frase) e campos de 48 px; as janelas estreitas continuam presas ao rodapé. Todo campo tem texto de exemplo (nome, e-mail, senha).
 
 #### Configurações (`?settings=`)
 
