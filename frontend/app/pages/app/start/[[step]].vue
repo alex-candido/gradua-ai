@@ -6,7 +6,7 @@ definePageMeta({ layout: false, key: 'app-start' })
 useSeoMeta({ title: 'Criar meu plano · Gradua Aí', robots: 'noindex' })
 
 const {
-  draft, current, steps, index, resumed, restart, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
+  draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
   semester, loading, canContinue, trail, go, back, next, save, selectInstitution, selectCourse, selectCurriculum,
 } = useStartWizard()
 const question = computed(() => ({
@@ -18,7 +18,14 @@ const question = computed(() => ({
   preferences: 'Como você quer cursar daqui para frente?',
 }[current.value]))
 
-const { me } = useAuth()
+const help = computed(() => ({
+  institution: 'Procure pela sigla, pelo nome ou pela cidade.',
+  course: 'Escolha o curso como aparece no SIGAA.',
+  curriculum: 'É a versão do currículo que vale para você. Na dúvida, fique com a que está em vigor.',
+  entry: 'O semestre em que você começou o curso.',
+  completed: 'Marque as cadeiras em que já passou. O atalho marca semestres inteiros.',
+  preferences: 'Dá para mudar tudo isso depois.',
+}[current.value]))
 const heading = useTemplateRef<HTMLElement>('heading')
 watch(current, () => nextTick(() => heading.value?.focus()))
 onKeyStroke('Enter', (e) => {
@@ -33,23 +40,20 @@ onKeyStroke('Enter', (e) => {
     NuxtLink(to="/" aria-label="Gradua Aí, página inicial")
       SiteLogo
     .start-top-right
-      p.start-saved(v-if="!me && draft.institution") Suas respostas ficam neste navegador
       Button(variant="ghost" size="icon" as-child)
-        NuxtLink(to="/" aria-label="Sair; suas respostas ficam guardadas neste navegador")
+        NuxtLink(to="/" aria-label="Sair sem terminar")
           X
 
   main.start-main
     .start-card
       template(v-if="phase === 'steps'")
         .start-head
-          .start-resume(v-if="resumed")
-            p Continuando de onde você parou.
-            Button(variant="link" size="sm" @click="restart") Começar de novo
           StartSteps(:steps="steps" :index="index" :trail="trail" @go="go")
         .start-body
           Transition(:name="`start-${direction}`" mode="out-in")
             section(:key="current")
               h1.start-question(ref="heading" tabindex="-1") {{ question }}
+              p.start-help {{ help }}
               Alert.mb-4(v-if="failed" variant="destructive")
                 AlertTitle Não deu para montar o plano agora
                 AlertDescription Tente de novo em instantes.
@@ -86,11 +90,6 @@ onKeyStroke('Enter', (e) => {
 <style>
 .gradua-page-start {
   .start-top-right { @apply flex items-center gap-2; }
-  .start-saved { @apply text-xs text-muted-foreground max-sm:hidden; }
-  .start-resume {
-    @apply mb-3 flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-1.5 text-xs text-secondary-foreground;
-    [data-slot="button"] { @apply h-auto p-0 text-xs; }
-  }
 }
 .gradua-page-start {
   @apply flex min-h-dvh flex-col bg-background;
@@ -107,8 +106,10 @@ onKeyStroke('Enter', (e) => {
     @apply fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur;
     @apply md:static md:bg-card md:px-8 md:py-4;
   }
-  .start-nav-info { @apply text-center text-xs font-medium text-muted-foreground sm:text-sm; }
-  .start-question { @apply mb-5 font-heading text-2xl font-bold tracking-tight text-balance outline-none sm:text-3xl; }
+  .start-nav-info { @apply text-center text-xs font-medium text-muted-foreground max-sm:hidden sm:text-sm; }
+  .start-nav > [data-slot="button"]:last-child { @apply max-sm:h-12 max-sm:flex-1 max-sm:text-base; }
+  .start-help { @apply -mt-1 mb-5 text-sm text-muted-foreground sm:text-base; }
+  .start-question { @apply mb-2 font-heading text-2xl font-bold tracking-tight text-balance outline-none sm:text-3xl; }
 
   .gradua-start-step { @apply min-w-0 space-y-4; }
   .start-search {
@@ -143,7 +144,7 @@ onKeyStroke('Enter', (e) => {
   .start-missing-text { @apply mb-2 max-w-sm text-sm text-muted-foreground; }
   .start-callout { @apply flex max-w-xl items-center gap-3 rounded-2xl bg-highlight-soft p-4 text-sm [&_svg]:size-5 [&_svg]:text-highlight; strong { @apply font-heading text-base; } }
   .start-shortcut { @apply flex flex-wrap items-center gap-3 rounded-2xl bg-secondary p-3 pl-4 text-sm [&>svg]:size-5 [&>svg]:text-primary; p { @apply flex-1; } }
-  .start-terms { @apply grid grid-cols-3 gap-2 sm:flex sm:flex-wrap; }
+  .start-terms { @apply grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7; }
 
   .start-forward-enter-active, .start-forward-leave-active, .start-back-enter-active, .start-back-leave-active { @apply transition duration-200 ease-out; }
   .start-forward-enter-from, .start-back-leave-to { @apply translate-x-6 opacity-0; }

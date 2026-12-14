@@ -43,7 +43,7 @@ async function act(kind: string) {
           p.app-kicker {{ course?.institutionAcronym }} · {{ course?.campusName }}
           h1.app-title {{ course?.name ?? 'Meu curso' }}
         Button(variant="outline" size="sm" as-child)
-          NuxtLink(to="/app/start") Ajustar respostas
+          NuxtLink(:to="{ path: '/app/start', query: { edit: 1 } }") Ajustar respostas
 
       section.app-stats(aria-label="Situação do curso")
         template(v-if="status === 'ready'")

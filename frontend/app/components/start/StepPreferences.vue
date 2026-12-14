@@ -22,40 +22,27 @@ const { tracks, hourOptions, courseOptions, maxFitting, typical } = usePlanPrefe
     h2.preferences-title Horas por semestre
     p.start-hint O máximo de carga em cada semestre, e quanto isso dá por semana de aula.
     .preferences-options(role="radiogroup" aria-label="Horas por semestre")
-      button.preferences-option(
-        v-for="h in hourOptions" :key="h.value" type="button" role="radio" :aria-checked="draft.maxHours === h.value"
-        :class="{ 'is-on': draft.maxHours === h.value }" @click="draft.maxHours = h.value")
-        strong até {{ h.hours }} h
-        span ~{{ h.weekly }} h/semana
+      StartChoiceCard(
+        v-for="h in hourOptions" :key="h.value" compact :title="`até ${h.hours} h`" :meta="`~${h.weekly} h/semana`"
+        :selected="draft.maxHours === h.value" @click="draft.maxHours = h.value")
 
   section.preferences-block
     h2.preferences-title Cadeiras por semestre
     p.start-hint
       | Com até {{ draft.maxHours }} h, cabem no máximo #[strong {{ maxFitting }} cadeiras] de {{ typical }} h.
       |  Opções acima disso não fecham com as horas.
-    .preferences-options(role="radiogroup" aria-label="Cadeiras por semestre")
-      button.preferences-option(
-        type="button" role="radio" :aria-checked="!draft.maxCourses" :class="{ 'is-on': !draft.maxCourses }" @click="draft.maxCourses = ''")
-        strong Sem limite
-        span só pelas horas
-      button.preferences-option(
-        v-for="n in courseOptions" :key="n.value" type="button" role="radio" :aria-checked="draft.maxCourses === n.value"
-        :disabled="!n.fits" :class="{ 'is-on': draft.maxCourses === n.value }" @click="draft.maxCourses = n.value")
-        strong até {{ n.count }}
-        span {{ n.fits ? `~${n.weekly} h/semana` : 'passa do limite' }}
+    .preferences-options.is-courses(role="radiogroup" aria-label="Cadeiras por semestre")
+      StartChoiceCard(compact title="Sem limite" meta="só pelas horas" :selected="!draft.maxCourses" @click="draft.maxCourses = ''")
+      StartChoiceCard(
+        v-for="n in courseOptions" :key="n.value" compact :title="`até ${n.count}`" :disabled="!n.fits"
+        :meta="n.fits ? `~${n.weekly} h/semana` : 'passa do limite'" :selected="draft.maxCourses === n.value" @click="draft.maxCourses = n.value")
 </template>
 
 <style>
 .gradua-start-step {
   .preferences-block { @apply space-y-3 pb-4; }
   .preferences-title { @apply font-heading text-lg font-bold; }
-  .preferences-options { @apply flex flex-wrap gap-2; }
-  .preferences-option {
-    @apply flex min-w-24 flex-1 basis-[30%] flex-col items-center gap-0.5 rounded-2xl sm:basis-0 border-2 bg-card px-3 py-3 text-center transition hover:border-primary/40;
-    strong { @apply text-sm; }
-    span { @apply text-xs text-muted-foreground; }
-    &.is-on { @apply border-primary bg-secondary/50; }
-    &:disabled { @apply cursor-not-allowed border-dashed opacity-50 hover:border-border; }
-  }
+  .preferences-options { @apply grid grid-cols-3 gap-2 sm:grid-cols-5; }
+  .preferences-options.is-courses { @apply sm:grid-cols-7; }
 }
 </style>

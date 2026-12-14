@@ -5,7 +5,12 @@ import type { StartDraft } from '~/composables/useStartWizard'
 
 export const usePlanStore = defineStore('plan', () => {
   const { fetchCurriculum, fetchPlan } = useCurricula()
-  const draft = useLocalStorage<StartDraft | null>('gradua.start', null, { serializer: StorageSerializers.object })
+  // O plano salvo (até a parte A3 guardar no banco); o rascunho do /app/start fica à parte, na sessão.
+  if (import.meta.client && !localStorage.getItem('gradua.plan') && localStorage.getItem('gradua.start')) {
+    localStorage.setItem('gradua.plan', localStorage.getItem('gradua.start')!)
+    localStorage.removeItem('gradua.start')
+  }
+  const draft = useLocalStorage<StartDraft | null>('gradua.plan', null, { serializer: StorageSerializers.object })
   const plan = ref<PlanView | null>(null)
   const curriculum = ref<CurriculumDetail | null>(null)
   const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')

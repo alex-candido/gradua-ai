@@ -1,4 +1,4 @@
-import { refDebounced, useLocalStorage } from '@vueuse/core'
+import { refDebounced, useSessionStorage } from '@vueuse/core'
 import type { CourseCard, CurriculumDetail, CurriculumItem, InstitutionDetail, InstitutionSummary, PlanView, StudentQuery, TranscriptCheck } from '~/types/gradua'
 
 export interface StartDraft {
@@ -37,7 +37,9 @@ export function useStartWizard() {
   const route = useRoute()
   const router = useRouter()
 
-  const draft = useLocalStorage<StartDraft>('gradua.start', { ...EMPTY }, { mergeDefaults: true })
+  // Rascunho só desta aba: sobrevive a recarregar e ao cadastro, mas cada entrada no /app/start começa do zero.
+  const draft = useSessionStorage<StartDraft>('gradua.start.draft', { ...EMPTY }, { mergeDefaults: true })
+  const planStore = usePlanStore()
   const requested = computed<StartRoute | ''>(() => {
     const step = route.params.step
     return typeof step === 'string' && [...STEPS, 'result'].includes(step) ? step as StartRoute : ''
@@ -45,7 +47,6 @@ export function useStartWizard() {
   const current = ref<StartStep>('institution')
   const direction = ref<'forward' | 'back'>('forward')
   const phase = ref<'steps' | 'generating' | 'ready'>('steps')
-  const resumed = ref(false)
   const plan = ref<PlanView | null>(null)
   const failed = ref(false)
 
@@ -108,7 +109,7 @@ export function useStartWizard() {
     const target = wanted === 'result' ? STEPS.length : STEPS.indexOf(wanted)
     for (const [i, step] of STEPS.entries()) {
       if (i >= target) break
-      if (!filled[step]() || i > reachedIndex.value) return step
+      if (!filled[step]() || (i > reachedIndex.value && steps.value.includes(step))) return step
     }
     return wanted
   }
@@ -125,7 +126,6 @@ export function useStartWizard() {
 
   function go(step: StartRoute) {
     if (step === 'institution' || step === 'course') draft.value.origin = ''
-    resumed.value = false
     return router.push(`/app/start/${step}`)
   }
 
@@ -173,11 +173,6 @@ export function useStartWizard() {
     go(steps.value[index.value + 1] ?? 'result')
   }
 
-  function restart() {
-    draft.value = { ...EMPTY }
-    resumed.value = false
-    go('institution')
-  }
 
   async function generate() {
     phase.value = 'generating'
@@ -201,14 +196,16 @@ export function useStartWizard() {
     const { institution: i, course: c, curriculum: cu } = route.query
     if (typeof i === 'string' && typeof c === 'string') {
       const code = typeof cu === 'string' ? cu : ''
-      if (draft.value.course !== c) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: i, course: c, curriculum: code })
-      else if (code) selectCurriculum(code)
-      draft.value.origin = 'course'
       const step = code ? 'entry' : 'curriculum'
-      if (STEPS.indexOf(step) > reachedIndex.value) draft.value.reached = step
+      draft.value = { ...EMPTY, institution: i, course: c, curriculum: code, origin: 'course', reached: step }
       return router.replace(`/app/start/${step}`)
     }
-    resumed.value = !!draft.value.institution && !requested.value
+    // Entrar sem passo na URL é uma criação nova; "Ajustar respostas" (?edit=1) parte do plano salvo.
+    if (!requested.value) {
+      const saved = route.query.edit && planStore.draft
+      draft.value = saved ? { ...EMPTY, ...saved, origin: '', reached: 'preferences' } : { ...EMPTY }
+      return router.replace(`/app/start/${saved ? 'completed' : 'institution'}`)
+    }
     const wanted = requested.value || draft.value.reached || 'institution'
     const target = allowedStep(wanted)
     if (target !== requested.value) return router.replace(`/app/start/${target}`)
@@ -217,6 +214,7 @@ export function useStartWizard() {
 
   const wantsToSave = ref(false)
   function save() {
+    planStore.draft = { ...draft.value }
     if (me.value) return navigateTo('/app')
     wantsToSave.value = true
     router.replace({ query: { ...route.query, auth: 'signup', intent: 'save' } })
@@ -230,7 +228,7 @@ export function useStartWizard() {
   }))
 
   return {
-    draft, current, steps, index, resumed, restart, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
+    draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
     semester, loading, canContinue, trail, go, back, next, save, selectInstitution, selectCourse, selectCurriculum,
   }
 }

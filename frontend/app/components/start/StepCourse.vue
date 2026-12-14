@@ -6,6 +6,12 @@ const props = defineProps<{ detail: InstitutionDetail | null, selected: string, 
 const emit = defineEmits<{ select: [course: CourseCard] }>()
 const { query, campus, degree, shift, options, campusCounts, groups, total } = useCourseChoices(toRef(props, 'detail'))
 const countOf = (key: string) => campusCounts.value[key] ?? 0
+const pills = computed(() => [{ value: 'all', label: 'Todos os campi' }, ...options.value.campuses.map(o => ({ ...o, disabled: !countOf(o.value) }))])
+const extra = computed(() => (degree.value === 'all' ? 0 : 1) + (shift.value === 'all' ? 0 : 1))
+const hasExtra = computed(() => options.value.degrees.length > 1 || options.value.shifts.length > 1)
+const picked = computed(() => props.detail?.campuses.flatMap(c => c.courses).find(c => c.slug === props.selected))
+const pickedHidden = computed(() => !!picked.value && !groups.value.some(g => g.courses.some(c => c.slug === props.selected)))
+function clear() { degree.value = 'all'; shift.value = 'all' }
 </script>
 
 <template lang="pug">
@@ -23,25 +29,28 @@ const countOf = (key: string) => campusCounts.value[key] ?? 0
     .start-search
       Search
       input(v-model="query" type="search" placeholder="Nome do curso" aria-label="Buscar curso" autofocus)
-    .start-filters
-      Select(v-if="options.campuses.length > 1" v-model="campus")
-        SelectTrigger.start-select(aria-label="Campus")
-          SelectValue
-        SelectContent
-          SelectItem(value="all") Todos os campi
-          SelectItem(v-for="o in options.campuses" :key="o.value" :value="o.value" :disabled="!countOf(o.value)") {{ o.label }}
-      Select(v-if="options.degrees.length > 1" v-model="degree")
-        SelectTrigger.start-select(aria-label="Grau")
-          SelectValue
-        SelectContent
-          SelectItem(value="all") Todos os graus
-          SelectItem(v-for="o in options.degrees" :key="o.value" :value="o.value") {{ o.label }}
-      Select(v-if="options.shifts.length > 1" v-model="shift")
-        SelectTrigger.start-select(aria-label="Turno")
-          SelectValue
-        SelectContent
-          SelectItem(value="all") Todos os turnos
-          SelectItem(v-for="o in options.shifts" :key="o.value" :value="o.value") {{ o.label }}
+    StartFilters(v-if="options.campuses.length > 1 || hasExtra" v-model="campus" label="Campus" :options="options.campuses.length > 1 ? pills : []" :active="extra" :total="total" @clear="clear")
+      template(v-if="hasExtra")
+        .filters-field(v-if="options.degrees.length > 1")
+          Label(for="filter-degree") Grau
+          Select(v-model="degree")
+            SelectTrigger#filter-degree.w-full
+              SelectValue
+            SelectContent
+              SelectItem(value="all") Todos os graus
+              SelectItem(v-for="o in options.degrees" :key="o.value" :value="o.value") {{ o.label }}
+        .filters-field(v-if="options.shifts.length > 1")
+          Label(for="filter-shift") Turno
+          Select(v-model="shift")
+            SelectTrigger#filter-shift.w-full
+              SelectValue
+            SelectContent
+              SelectItem(value="all") Todos os turnos
+              SelectItem(v-for="o in options.shifts" :key="o.value" :value="o.value") {{ o.label }}
+    template(v-if="pickedHidden && picked")
+      p.start-group Sua escolha
+      .start-grid
+        StartChoiceCard(:title="picked.name" selected :meta="`${picked.degreeLabel} · ${picked.shiftLabel} · ${picked.standardSemesters} semestres`")
     template(v-for="g in groups" :key="g.name")
       p.start-group(v-if="options.campuses.length > 1") {{ g.name }} #[span {{ g.courses.length }}]
       .start-grid(role="radiogroup" :aria-label="`Cursos em ${g.name}`")

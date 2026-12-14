@@ -5,6 +5,7 @@ definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
 const { chips, terms, sections, form, authViews, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
+const uiFilter = ref('all')
 </script>
 
 <template lang="pug">
@@ -175,6 +176,19 @@ const { chips, terms, sections, form, authViews, progress, step, steps, rows, no
           Button(variant="destructive")
             Trash2(data-icon="inline-start")
             | Excluir conta
+
+    section#start.ui-catalog-section
+      h2.ui-catalog-section-title Passo a passo
+      StartFilters(v-model="uiFilter" label="Campus" :options="[{ value: 'all', label: 'Todos os campi' }, { value: 'pici', label: 'Pici' }, { value: 'crateus', label: 'Crateús' }]" :active="0" :total="12")
+        p.text-sm.text-muted-foreground Grau e turno ficam aqui.
+      .grid.gap-3(class="sm:grid-cols-2")
+        StartChoiceCard(title="Ciência da Computação" meta="Bacharelado · Integral · 8 semestres" selected)
+        StartChoiceCard(title="Universidade Federal do Ceará" mark="UFC" meta="Federal · Fortaleza, CE · 121 cursos")
+      .grid.grid-cols-3.gap-2(class="sm:grid-cols-6")
+        StartChoiceCard(compact title="2024.1" meta="6º semestre" selected)
+        StartChoiceCard(compact title="2024.2" meta="5º semestre")
+        StartChoiceCard(compact title="até 384 h" meta="~24 h/semana")
+        StartChoiceCard(compact title="até 7" meta="passa do limite" disabled)
 
     section#fields.ui-catalog-section
       h2.ui-catalog-section-title Campos
