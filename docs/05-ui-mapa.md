@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: aprovado (09/12/2026), com a curadoria de blocks.
+Data: 09/12/2026. Status: em revisão (14/12/2026: passo a passo só cria, rota `/app/new`, edição nas folhas do `/app`).
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -113,7 +113,7 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 ### `/` (primeira página)
 
 - **Objetivo:** quem chega entende em segundos o que o Gradua Aí faz e acha a sua universidade.
-- **Ação principal:** "Começar meu plano" (vai para `/app/start`).
+- **Ação principal:** "Começar meu plano" (vai para `/app/new`).
 - **Seções, em ordem:**
 
 | # | Seção | Componentes | Notas |
@@ -131,7 +131,8 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 ### `/app` (Meu curso)
 
 - **Referências escolhidas (11/12):** barra de cima com abas, sem menu lateral ([shadcnblocks Dashboard 10](https://www.shadcnblocks.com/block/dashboard10)); linha de números no topo ([shadcn/studio Dashboard Shell 10](https://shadcnstudio.com/blocks/dashboard-and-application/dashboard-shell)); semestres como quadro, com contagem no cabeçalho da coluna ([ReUI Kanban Board 3](https://reui.io/blocks/application/kanban-board/kanban-board-3)). Os três são pagos: só referência visual.
-- **Feito (11/12):** `AppTopBar` (curso, abas Meu curso / Minha semana, conta), `CourseStat` × 4 (% feito, formatura, semestres que faltam, próximo semestre), `TaskCard` (e-mail não confirmado; cadeiras fora do plano; "Agora não" esconde), `TermTimeline` com "Já feitas" (4 visíveis, "Ver as outras") e os semestres do plano; `AppTabBar` no celular. O plano vem do rascunho do `/app/start` guardado no navegador (store `plan`); guardar o plano na conta depende de uma parte nova do backend.
+- **Feito (11/12):** `AppTopBar` (curso, abas Meu curso / Minha semana, conta), `CourseStat` × 4 (% feito, formatura, semestres que faltam, próximo semestre), `TaskCard` (e-mail não confirmado; cadeiras fora do plano; "Agora não" esconde), `TermTimeline` com "Já feitas" (4 visíveis, "Ver as outras") e os semestres do plano; `AppTabBar` no celular. O plano vem do rascunho do `/app/new` guardado no navegador (store `plan`); guardar o plano na conta depende de uma parte nova do backend.
+- **Edição (14/12):** sem "Ajustar respostas". Curso na troca de curso do topo; histórico na folha "Seu histórico" (a mesma lista do passo "O que já cursou"); preferências na folha "Preferências"; cadeira na `ComponentSheet`. Cada folha salva na conta e recalcula o plano.
 - **Objetivo:** a aluna sabe onde está no curso e o que fazer agora.
 - **Ação principal:** a do `TaskCard` (quando houver); sem pendência, tocar numa cadeira para ajustar.
 - **Seções, em ordem:**
@@ -146,10 +147,10 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | — | `ComponentSheet` | `Sheet` | abre ao tocar numa cadeira |
 | — | `AppTabBar` | Curso, Semana | só no celular, embaixo |
 
-- **Estados:** sem plano → vai para `/app/start`; sem conta → rascunho no navegador, com aviso "Salve para não perder" e `Button` "Salvar"; carregando → `Skeleton` do anel e de três colunas.
+- **Estados:** sem plano → vai para `/app/new`; sem conta → rascunho no navegador, com aviso "Salve para não perder" e `Button` "Salvar"; carregando → `Skeleton` do anel e de três colunas.
 - **Celular × computador:** no celular, a linha do tempo mostra 1,2 semestre (o próximo aparece cortado, convidando a deslizar) e a folha abre por baixo; no computador, 4–5 semestres e a folha abre ao lado.
 
-### `/app/start` (criar o plano)
+### `/app/new` (criar o plano; antes `/app/start`)
 
 - **Objetivo:** em poucos minutos, a aluna sai com um plano que é a cara da situação dela.
 - **Ação principal:** "Continuar" em cada passo; no fim, "Ver meu plano".
@@ -164,9 +165,9 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | 5 | O que você já cursou? | abas Obrigatórias (atalho + `TermTimeline`), Optativas (busca + cadeiras), Atividades (horas feitas de cada uma) | a cadeira mostra o que exige (e o sugerido, marcado como não oficial); progresso na barra de baixo; aviso de cadeira sem pré-requisito |
 | 6 | Como você quer cursar? | trilha (cartões, se o curso tiver), horas por semestre, cadeiras por semestre | horas mostram quanto dá por semana; cadeiras acima do que cabe nas horas ficam bloqueadas |
 | — | Gerando seu plano | animação curta montando as colunas | não é espera falsa: é o cálculo de verdade |
-| — | Seu plano está pronto (`/app/start/result`, variação A escolhida em 14/12) | `ProgressRing` + frase com %, semestres que faltam e formatura; barras por grupo pequenas; "Como o plano foi montado" em dois grupos, "Seu curso e histórico" (estrutura, ingresso, já feitas) e "Suas preferências" (trilha, carga, cadeiras); tocar volta ao passo; cartão "Seu próximo semestre" com as 3 primeiras cadeiras, "+N" e horas por semana; "Ver todos os semestres" abre uma folha por baixo com a `TermTimeline`; lista "Com o plano salvo" (ajustar cadeiras, registrar cada semestre, simular "E se?") | botão "Salvar meu plano" (com conta: "Abrir meu curso"), no tamanho normal também no celular → `/app`; sem conta, abre o cadastro; "Ajustar respostas" volta às cadeiras feitas |
+| — | Seu plano está pronto (`/app/new/result`, variação A escolhida em 14/12) | `ProgressRing` + frase com %, semestres que faltam e formatura; barras por grupo pequenas; "Como o plano foi montado" em dois grupos, "Seu curso e histórico" (estrutura, ingresso, já feitas) e "Suas preferências" (trilha, carga, cadeiras); tocar volta ao passo; cartão "Seu próximo semestre" com as 3 primeiras cadeiras, "+N" e horas por semana; "Ver todos os semestres" abre uma folha por baixo com a `TermTimeline`; lista "Com o plano salvo" (ajustar cadeiras, registrar cada semestre, simular "E se?") | botão "Salvar meu plano" (com conta: "Abrir meu curso"), no tamanho normal também no celular → `/app`; sem conta, abre o cadastro; "Ajustar respostas" volta às cadeiras feitas |
 
-- **Passos na URL (14/12):** cada passo tem endereço próprio: `/app/start/institution`, `/course`, `/curriculum`, `/entry`, `/completed`, `/preferences` e o resultado em `/app/start/result`. A URL guarda só o passo; as respostas ficam na sessão da aba (sobrevivem a recarregar e ao cadastro). Entrar em `/app/start` sem passo, ou por "Planejar este curso", sempre começa uma criação nova; "Ajustar respostas" no `/app` (`?edit=1`) parte do plano salvo. Não dá para pular passo: um endereço adiante do que já foi respondido volta para o primeiro passo que falta (substituindo a entrada do histórico, sem mensagem). "Continuar" empilha no histórico, então o Voltar do navegador e do celular volta um passo. Recarregar o resultado refaz o cálculo; sem respostas suficientes, volta ao passo que falta.
+- **Passos na URL (14/12):** cada passo tem endereço próprio: `/app/new/institution`, `/course`, `/curriculum`, `/entry`, `/completed`, `/preferences` e o resultado em `/app/new/result`. A URL guarda só o passo; as respostas ficam na sessão da aba (sobrevivem a recarregar e ao cadastro). Entrar em `/app/new` sem passo, ou por "Planejar este curso", sempre começa uma criação nova; depois de salvo, nada se edita por aqui: a edição fica nas folhas do `/app` (14/12). Não dá para pular passo: um endereço adiante do que já foi respondido volta para o primeiro passo que falta (substituindo a entrada do histórico, sem mensagem). "Continuar" empilha no histórico, então o Voltar do navegador e do celular volta um passo. Recarregar o resultado refaz o cálculo; sem respostas suficientes, volta ao passo que falta.
 - **Passos que aparecem (14/12):** o passo da estrutura some quando o curso só tem uma; entrando por "Planejar este curso", universidade e curso somem da contagem (corrigir pelo trilho de respostas devolve os passos). O "Passo N de M" conta só os que aparecem.
 - **Rascunho × plano salvo (14/12):** o rascunho da criação fica na sessão da aba e some ao fechar; "Salvar meu plano" copia as respostas para o plano salvo, que é o que o `/app` mostra (no navegador até a parte A3 guardar na conta).
 - **Padrão dos passos (14/12):** pergunta + uma linha de ajuda; um só cartão de escolha (`StartChoiceCard`, com versão compacta para períodos e opções de carga); filtro único (`StartFilters`: pílulas do filtro principal + os outros filtros em selects na mesma linha no computador, e no botão "Filtros" com folha por baixo só no celular); a escolha feita fica sempre à vista; "O que já cursou" em lista de semestres que abre e fecha; no celular, "Continuar" largo e fixo embaixo.
@@ -214,7 +215,7 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 ### `/institutions/:slug/courses/:course` (o curso)
 
 - **Objetivo:** a pessoa entende como é o curso (duração, cadeiras, pré-requisitos) e decide planejar.
-- **Ação principal:** "Planejar este curso" (→ `/app/start?course=…&curriculum=…`).
+- **Ação principal:** "Planejar este curso" (→ `/app/new?course=…&curriculum=…`).
 - **Seções, em ordem:**
 
 | # | Seção | Componentes | Notas |
@@ -320,7 +321,7 @@ Identidade de ferramenta: densa, legível, previsível. Mesma paleta e tipografi
 ### `/s/:code` (plano compartilhado)
 
 - **Objetivo:** quem recebe o link entende em segundos onde o aluno está no curso.
-- **Ação principal:** para quem não tem conta, "Planejar o meu curso" (→ `/app/start?course=…`).
+- **Ação principal:** para quem não tem conta, "Planejar o meu curso" (→ `/app/new?course=…`).
 - **Seções:** cabeçalho mínimo (`Logo`, sem menu); `CourseStatus` com `ProgressRing`, `GraduationForecast`, curso e universidade, primeiro nome do aluno; se o aluno escolheu mostrar o plano, `TermTimeline` em modo leitura (sem folha de ações) e, se houver, a `WeekGrid` do semestre atual; rodapé "Feito com o Gradua Aí" + chamada.
 - **Nunca aparece:** reprovações, trancamentos, e-mail, cenários.
 - **Estados:** link desligado ou inexistente → "não encontrado" (sem dizer qual dos dois); `noindex`.
@@ -348,7 +349,7 @@ O mapa está completo. O protótipo (branch `ui-ux`, modo mock) segue a ordem do
 2. Curadoria de blocks e camada 2: os blocks escolhidos e os componentes de domínio no `/ui`, com todos os estados, aprovados antes das telas.
 3. Layouts: landing, app, admin, conteúdo.
 4. Landing: `/`, universidade, curso.
-5. App: `/app/start`, `/app`, `/app/week`.
+5. App: `/app/new`, `/app`, `/app/week`.
 6. Modais.
 7. Admin.
 8. Compartilhado, perfil e conteúdo.

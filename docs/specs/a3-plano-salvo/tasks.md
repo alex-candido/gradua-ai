@@ -1,6 +1,6 @@
 # Tarefas A3: plano salvo
 
-Data: 14/12/2026. Status: aprovado (14/12/2026).
+Data: 14/12/2026. Status: em revisão (14/12/2026: passo a passo só cria; T08 e T11 mudaram).
 Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar (saída resumida) → mostrar → commit com aprovação. Branch `a3-plano-salvo`.
 
 | # | Tarefa | Pronto quando |
@@ -12,8 +12,9 @@ Base: [spec.md](spec.md). Uma tarefa por vez: implementar → testar (saída res
 | T05 | **Ajustes:** `PUT` e `DELETE /me/plans/{id}/adjustments/{code}`; conversão do semestre absoluto para o relativo; "tirar do plano" no planejador | testes: fixar, adiar e tirar mudam o cálculo; tirar obrigatória 400; semestre passado 400; ajuste vencido ignorado no cálculo; desfazer volta ao cálculo anterior |
 | T06 | **Conta:** `GET /me/export` e `DELETE /me` | testes: export sem senha nem tokens; exclusão apaga tudo em cascata, encerra as sessões e grava a auditoria; senha errada 403; só Google com "EXCLUIR" |
 | T07 | **Passo a passo salvando na conta:** URL `/app/start/<id>/<passo>`, rascunho por id, "Salvar meu plano" pelo `PUT` (também logo depois do cadastro), aviso de substituição da mesma estrutura, "Ajustar respostas" montado da conta | criar, salvar, ajustar respostas e salvar de novo pela tela, sem duplicar (conferido local, computador e celular) |
-| T08 | **Meu curso pela conta:** `/app` lendo os planos da conta; troca de curso, "Adicionar outro curso" e "Encerrar este curso"; sem plano vai ao `/app/start`; oferta do plano do navegador; "Primeiros passos"; folha "Preferências"; fim do plano no `localStorage` | trocar trilha, carga e limite recalcula e fica salvo depois de recarregar e em outro navegador; com dois cursos, trocar entre eles e encerrar um (conferido local, computador e celular) |
+| T08 | **Meu curso pela conta:** `/app` lendo os planos da conta; troca de curso, "Adicionar outro curso" e "Encerrar este curso"; sem plano vai ao `/app/new`; oferta do plano do navegador; "Primeiros passos"; folha "Preferências"; fim do plano no `localStorage` | trocar trilha, carga e limite recalcula e fica salvo depois de recarregar e em outro navegador; com dois cursos, trocar entre eles e encerrar um (conferido local, computador e celular) |
+| T11 | **Seu histórico e `/app/new`:** rota `/app/new` (o `/app/start` redireciona); o passo a passo sem o modo de edição; folha "Seu histórico" no `/app` (cadeiras feitas e horas de atividades) salvando pelo `PUT` com o id do plano; `PUT` com id já salvo e outra estrutura responde 400 | teste de API do 400; marcar e desmarcar cadeiras pela folha recalcula o plano e continua depois de recarregar (conferido local, computador e celular) |
 | T09 | **Folha da cadeira:** fixar em…, adiar para…, tirar do plano, desfazer; marca de ajuste na cadeira | cada ajuste muda o plano e continua depois de recarregar (conferido local, computador e celular) |
 | T10 | **Configurações → Conta:** "Baixar meus dados" e "Excluir conta" com folha de confirmação | baixar o JSON e excluir uma conta descartável pela tela (conferido local) |
 
-T07 a T10 seguem o `06-processo-de-tela` (referências escolhidas antes, peça no `/ui`, conferência no Chrome e no celular).
+T07 a T11 seguem o `06-processo-de-tela` (referências escolhidas antes, peça no `/ui`, conferência no Chrome e no celular).

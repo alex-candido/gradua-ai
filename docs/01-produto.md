@@ -64,7 +64,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 
 ### 6.2 Fluxos do aluno
 
-**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/start`), marca o que já cursou e gera o plano. Para ver e salvar o plano, cria a conta (conta no fim, decisão de 11/12); as respostas ficam no navegador até lá.
+**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/new`), marca o que já cursou e gera o plano. Para ver e salvar o plano, cria a conta (conta no fim, decisão de 11/12); as respostas ficam no navegador até lá.
 
 **1. Primeiro acesso.** Cria a conta → escolhe instituição, curso, estrutura curricular e semestre de ingresso → marca o que já cursou (atalho "estou no Nº semestre", que marca tudo até o anterior, e depois ajusta) → o plano é gerado → ajusta trilha, carga e cadeiras → este é o plano principal.
 
@@ -107,7 +107,7 @@ Três áreas, cada uma com um papel e uma identidade visual:
 
 **Regra:** o catálogo é para ver (landing, público); o plano é para fazer (só no app). Não há planejador na landing: o `/planner` do Integra deixa de existir.
 
-**Ponto de partida:** sempre `/app/start`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/start?course=...`, pulando a escolha do curso). O `/app/start` funciona sem conta (as respostas ficam no navegador); ao gerar o plano, "Salvar meu plano" pede o cadastro. O resto do app (`/app`, `/app/week`) exige conta.
+**Ponto de partida:** sempre `/app/new`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/new?course=...`, pulando a escolha do curso). O `/app/new` funciona sem conta (as respostas ficam no navegador); ao gerar o plano, "Salvar meu plano" pede o cadastro. O resto do app (`/app`, `/app/week`) exige conta.
 
 Rotas em inglês, textos em português.
 
@@ -122,7 +122,7 @@ Rotas em inglês, textos em português.
 | `/transparency/*` | público | dados, privacidade, termos, cookies |
 | `/app` | aluno (com conta) | **Meu curso:** progresso e formatura no topo, pendência do momento, linha do tempo dos semestres (passados = histórico, atual, futuros = plano); tocar numa cadeira abre as ações; "E se?" liga o modo simulação na mesma tela |
 | `/app/week` | aluno | **Minha semana:** grade de horários do semestre atual |
-| `/app/start` | qualquer pessoa; conta pedida no fim | criar o plano (primeiro acesso) |
+| `/app/new` | qualquer pessoa; conta pedida no fim | criar o plano (primeiro acesso) |
 | `/admin` | admin | painel com números agregados |
 | `/admin/users` | admin | contas (sem acesso aos planos) |
 | `/admin/imports` | admin | versões do catálogo |

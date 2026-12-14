@@ -1,6 +1,6 @@
 # Gradua Aí: modelo conceitual
 
-Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos). Status: aprovado.
+Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos; passo a passo só cria). Status: em revisão.
 Base: [01-produto.md](01-produto.md). Cobre o produto inteiro (partes A a E). Sem tabelas nem colunas: isso é o modelo lógico.
 
 ## 1. Contexto e atores
@@ -31,13 +31,13 @@ Na tela, o aluno não vê nome de entidade. Cada termo abaixo vale para o site i
 
 | Termo na tela | O que é | Vem de | Onde muda |
 |---|---|---|---|
-| **Seu curso** | instituição, curso, estrutura e semestre de ingresso | `Enrollment` | passo a passo; troca de curso (fluxo 5) |
-| **Seu histórico** | o que já aconteceu: semestres e cadeiras feitas, com resultado | trajetória (`StudentTerm`, `Attempt`) | passo a passo ("o que você já cursou"); registrar o semestre; importar do SIGAA |
-| **Suas preferências** | como quer cursar daqui para frente: trilha, carga e limite de cadeiras por semestre | atributos de `Plan` | passo a passo; folha "Preferências" no painel |
+| **Seu curso** | instituição, curso, estrutura e semestre de ingresso | `Enrollment` | passo a passo (ao criar); troca de curso no `/app`: trocar, adicionar outro, encerrar (fluxo 5) |
+| **Seu histórico** | o que já aconteceu: semestres e cadeiras feitas, com resultado | trajetória (`StudentTerm`, `Attempt`) | passo a passo ("o que você já cursou", ao criar); folha "Seu histórico" no `/app`; registrar o semestre; importar do SIGAA |
+| **Suas preferências** | como quer cursar daqui para frente: trilha, carga e limite de cadeiras por semestre | atributos de `Plan` | passo a passo (ao criar); folha "Preferências" no `/app` |
 | **Ajustes** | fixar, adiar ou tirar uma cadeira à mão | `PlanAdjustment` | no plano, na própria cadeira |
 | **Plano** | os semestres que faltam até a formatura, **calculados** a partir de curso + histórico + preferências + ajustes | cálculo, nunca guardado | não se edita direto: muda quando uma das quatro coisas acima muda |
 | **Cenário** ("E se?") | uma cópia das preferências e ajustes para testar outro caminho, sem mexer no plano principal | `Plan` do tipo cenário | simulação; vira o principal se o aluno aceitar |
-| **Passo a passo** | as perguntas que montam curso, histórico e preferências pela primeira vez (`/app/start`) | — | refeito do zero a cada entrada; "Ajustar respostas" parte do que está salvo |
+| **Passo a passo** | as perguntas que montam curso, histórico e preferências de um curso novo (`/app/new`) | — | **só cria**: na primeira vez e em "Adicionar outro curso"; sempre do zero. Depois de salvo, cada parte se edita no `/app`, na sua própria folha |
 | **Rascunho** | as respostas do passo a passo antes de salvar; ficam só naquela aba | sessão do navegador | some ao fechar a aba ou ao salvar |
 
 Regra de texto: "plano" é sempre o resultado calculado. O que o aluno escolhe são **preferências**; o que já fez é **histórico**. Evitar "configuração", "perfil do plano" e "dados do plano".

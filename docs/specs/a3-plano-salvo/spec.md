@@ -1,11 +1,11 @@
 # Spec A3: plano salvo
 
-Data: 14/12/2026. Status: aprovada (14/12/2026, com vários cursos ativos).
+Data: 14/12/2026. Status: em revisão (14/12/2026: o passo a passo só cria; a edição fica no `/app`).
 Base: [01-produto.md](../../01-produto.md) (fluxos 0, 1, 3 e 6; seção 6.3), [02-modelo-conceitual.md](../../02-modelo-conceitual.md) (seção 2.1, termos da tela), [03-modelo-logico.md](../../03-modelo-logico.md) (blocos 3 e 4).
 
 ## 1. Objetivo
 
-O plano criado no `/app/start` passa a ficar na conta, e não mais no navegador. O aluno abre o `/app` em qualquer aparelho, vê o plano, muda as preferências e ajusta cadeiras, e tudo fica salvo. Pode ter mais de um curso ao mesmo tempo (segunda graduação, dupla diplomação), cada um com o seu plano. Também pode baixar os seus dados e excluir a conta.
+O plano criado no `/app/new` passa a ficar na conta, e não mais no navegador. O aluno abre o `/app` em qualquer aparelho, vê o plano, muda as preferências e ajusta cadeiras, e tudo fica salvo. Pode ter mais de um curso ao mesmo tempo (segunda graduação, dupla diplomação), cada um com o seu plano. Também pode baixar os seus dados e excluir a conta.
 
 ## 2. Escopo
 
@@ -14,7 +14,7 @@ O plano criado no `/app/start` passa a ficar na conta, e não mais no navegador.
 - Salvar o passo a passo na conta (fluxos 0 e 1), com um id para cada criação.
 - Vários cursos ativos, cada um com o seu plano principal; trocar de curso no `/app`; "Adicionar outro curso"; "Encerrar este curso".
 - `/app` lendo o plano da conta, com "Primeiros passos", a folha "Preferências" e a folha da cadeira (fixar, adiar, tirar do plano) (fluxo 3).
-- "Ajustar respostas" editando o plano salvo.
+- Edição no próprio `/app`: histórico na folha "Seu histórico", preferências na folha "Preferências", curso na troca de curso. O passo a passo (`/app/new`) só cria.
 - Conta (fluxo 6): baixar os dados e excluir a conta com tudo.
 - Trazer para a conta, uma vez, o plano que já está no navegador (`gradua.plan`).
 
@@ -32,7 +32,7 @@ Uma migration por model, depois das da A2: `enrollments`, `student_terms`, `atte
 
 ## 4. Do passo a passo para as tabelas
 
-O rascunho do `/app/start` tem instituição, curso, estrutura, ingresso, cadeiras feitas, horas de atividades, trilha, carga e limite de cadeiras.
+O rascunho do `/app/new` tem instituição, curso, estrutura, ingresso, cadeiras feitas, horas de atividades, trilha, carga e limite de cadeiras.
 
 | Do rascunho | Vira |
 |---|---|
@@ -52,17 +52,16 @@ Se ainda não há semestre terminado (ingresso no semestre atual), as cadeiras m
 
 ## 5. Id de cada criação
 
-- Ao entrar no `/app/start`, o site cria um UUID, e a URL passa a ser `/app/start/<id>/<passo>`.
+- Ao entrar no `/app/new`, o site cria um UUID, e a URL passa a ser `/app/new/<id>/<passo>`. O `/app/start` antigo redireciona para o `/app/new`.
 - O rascunho fica no `sessionStorage` com a chave desse id. Rascunhos de outros ids são apagados a cada entrada nova.
 - Ao salvar, o id vira o `plans.public_id`. Salvar duas vezes com o mesmo id não duplica: a segunda vez atualiza.
-- "Ajustar respostas" abre `/app/start/<public_id do plano>/completed`, com o rascunho montado a partir da conta.
 - Id que já é de outro aluno é recusado com 409.
 
 ## 6. Vários cursos e salvar de novo
 
 O aluno pode ter vários vínculos ativos, um por estrutura curricular, cada um com o seu plano principal. Na A3, a trajetória só vem do passo a passo (o ciclo do semestre, que grava fatos novos, é a parte B). Ao salvar:
 
-- **Id já salvo** ("Ajustar respostas"): atualiza aquele plano. Se a estrutura for a mesma, substitui as cadeiras feitas e as preferências; os ajustes à mão continuam, menos os de cadeiras que agora estão feitas. Se o aluno trocou a estrutura ou o curso nas respostas, o vínculo daquele plano passa para a estrutura nova (na A3 ainda não há fatos do ciclo para preservar).
+- **Id já salvo** (folha "Seu histórico"): atualiza aquele plano, na mesma estrutura: substitui as cadeiras feitas e as preferências; os ajustes à mão continuam, menos os de cadeiras que agora estão feitas. Outra estrutura ou outro curso com um id já salvo responde 400: trocar de curso é "Encerrar este curso" + "Adicionar outro curso".
 - **Id novo, numa estrutura em que o aluno não tem vínculo ativo:** nasce mais um vínculo, com o seu plano. Os outros cursos não mudam.
 - **Id novo, numa estrutura em que o aluno já tem vínculo ativo:** a tela avisa ("Você já tem um plano de Ciência da Computação 2024.1. Substituir?") e, se o aluno confirmar, substitui aquele, como no primeiro caso. Sem confirmar, a API responde 409.
 - **Encerrar este curso** (no `/app`): o vínculo fica `status = 2` e some da troca de curso. Na A3 não há como reabrir; o histórico continua guardado e vai no export.
@@ -109,14 +108,15 @@ O cálculo reaproveita o `CurriculumService.plan` do `GET /courses/{slug}/plan`,
 
 ## 11. Telas
 
-- **`/app/start`:** URL com o id (seção 5). "Salvar meu plano" chama o `PUT`; sem conta, abre o cadastro e salva logo depois de criar a conta. Quando vai substituir outro curso, mostra o aviso da seção 6 antes.
-- **`/app` (Meu curso):** sem plano na conta, vai para o `/app/start` (ou mostra a oferta da seção 8). Com plano, abre o último curso aberto (guardado no navegador; na falta, o mais recente) e mostra:
-  - **Troca de curso** no topo, só com mais de um curso: o nome do curso abre uma folha com os cursos ativos, "Adicionar outro curso" (abre o `/app/start`) e, no curso aberto, "Encerrar este curso".
+- **`/app/new` (passo a passo):** só cria; usado na primeira vez e em "Adicionar outro curso". URL com o id (seção 5). "Salvar meu plano" chama o `PUT`; sem conta, abre o cadastro e salva logo depois de criar a conta. Quando vai substituir outro curso, mostra o aviso da seção 6 antes.
+- **`/app` (Meu curso):** sem plano na conta, vai para o `/app/new` (ou mostra a oferta da seção 8). Com plano, abre o último curso aberto (guardado no navegador; na falta, o mais recente) e mostra:
+  - **Troca de curso** no topo, só com mais de um curso: o nome do curso abre uma folha com os cursos ativos, "Adicionar outro curso" (abre o `/app/new`) e, no curso aberto, "Encerrar este curso".
   - **Primeiros passos:** um cartão que some quando tudo está feito ou quando o aluno o fecha:
     1. confira o próximo semestre;
     2. escolha a trilha (só se o curso tiver);
     3. confirme o e-mail.
   - **Folha "Preferências":** trilha, carga e limite, com o plano recalculado na hora.
+  - **Folha "Seu histórico":** as cadeiras feitas e as horas de atividades, com a mesma lista do passo "O que já cursou"; salvar recalcula o plano. Não existe mais "Ajustar respostas".
   - **Folha da cadeira** (ao tocar numa cadeira do plano): fixar em…, adiar para…, tirar do plano (só optativa), desfazer o ajuste. A cadeira mostra uma marca quando tem ajuste.
 - **Configurações → Conta:** "Baixar meus dados" e "Excluir conta", esta numa folha de confirmação.
 
@@ -126,6 +126,7 @@ Toda tela nova ou mudada segue o `06-processo-de-tela`.
 
 - Salvar o passo a passo cria o vínculo, os semestres concluídos, as tentativas aprovadas e o plano principal com o `public_id` da criação.
 - As obrigatórias ficam no semestre da regra da seção 4. Ingresso no semestre atual grava `aproveitado`.
+- Id já salvo com outra estrutura ou outro curso responde 400.
 - Salvar de novo com o mesmo id não duplica nada: as cadeiras e as preferências são substituídas, e os ajustes de cadeiras ainda pendentes continuam.
 - Id de outro aluno responde 409.
 - Id novo em outra estrutura cria mais um vínculo ativo, sem mudar os outros.
@@ -155,5 +156,6 @@ Toda tela nova ou mudada segue o `06-processo-de-tela`.
 6. **PDF e `.ics`:** saem da A3. O `.ics` vai para a parte B e o PDF para a parte D.
 7. **Excluir pelo Google:** quem só entra pelo Google confirma digitando "EXCLUIR", em vez de reautenticar no Google.
 8. **Plano do navegador:** é oferecido uma vez e depois apagado, mesmo se o aluno recusar.
-9. **`/app` sem plano:** vai direto para o `/app/start`, sem uma tela vazia própria. Com vários, abre o último curso aberto.
+9. **`/app` sem plano:** vai direto para o `/app/new`, sem uma tela vazia própria. Com vários, abre o último curso aberto.
 10. **Política de privacidade:** precisa citar o histórico e o plano guardados, o export e a exclusão antes de a A3 ir ao ar.
+11. **Passo a passo só cria (14/12):** editar pelo passo a passo obrigava a sair do `/app` para mudar pouco, deixava trocar de curso por dentro da edição e regravava o histórico inteiro, o que apagaria os fatos do ciclo do semestre (parte B). A edição passa para as folhas do `/app`, e a rota vira `/app/new`.

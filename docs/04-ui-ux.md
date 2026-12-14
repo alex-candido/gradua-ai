@@ -56,7 +56,7 @@ Três áreas com identidades diferentes (ver [01-produto.md](01-produto.md), 6.3
 
 | Rota | O que mostra | Parte |
 |---|---|---|
-| `/app/start` | criar o plano: universidade → curso → estrutura → ingresso → o que já cursou (atalho "estou no Nº semestre") → plano gerado; guia passo a passo no primeiro uso | A3 |
+| `/app/new` | criar o plano: universidade → curso → estrutura → ingresso → o que já cursou (atalho "estou no Nº semestre") → plano gerado; guia passo a passo no primeiro uso | A3 |
 | `/app` | **Meu curso:** anel de progresso e formatura no topo (tocar abre os detalhes por grupo); cartão da pendência do momento (confirmar matrícula, "Como foi?"); linha do tempo dos semestres deslizando de lado (passados em verde = histórico, atual = "agora", futuros = plano); tocar numa cadeira abre uma folha com fixar, adiar, tirar, pré-requisitos e resultado; "E se?" liga o modo simulação na mesma tela, com a formatura comparada; "Compartilhar" abre modal | A3, B, C, D |
 | `/app/week` | **Minha semana:** grade de horários do semestre atual, uma cor por cadeira (a mesma da linha do tempo); "Colar do SIGAA"; choque de horário em destaque; exportar para a agenda | B |
 
@@ -85,7 +85,7 @@ Navegação: no celular, barra embaixo com Curso e Semana; no computador, a mesm
 
 Os fluxos do produto (6.2), cada um como sequência de telas a aprovar:
 
-0. **Sem conta:** `/` → universidade → curso → "Planejar este curso" → `/app/start` → "Salvar" → cadastro → o rascunho vira o plano.
+0. **Sem conta:** `/` → universidade → curso → "Planejar este curso" → `/app/new` → "Salvar" → cadastro → o rascunho vira o plano.
 1. **Primeiro acesso:** cadastro → instituição, curso, estrutura, ingresso → o que já cursou → plano gerado → ajustes.
 2. **Ciclo do semestre:** cartão no início ("Em que você se matriculou?") → horários na Minha semana → cartão no fim ("Como foi?") → o plano recalcula → o que mudou.
 3. **Ajustar:** fixar, adiar, tirar cadeira; trocar trilha, carga ou limite.
@@ -143,4 +143,4 @@ Para cada parte, um registro curto neste documento: referências vistas, decisõ
 **Próximo:**
 1. Decidir a `SiteUpdateBar` (proposta: tirar e virar selo no herói).
 2. Conferir a landing no navegador e ajustar.
-3. App: componentes de domínio no `/ui`, depois `/app/start` e `/app` (ordem no `05-ui-mapa.md`).
+3. App: componentes de domínio no `/ui`, depois `/app/new` e `/app` (ordem no `05-ui-mapa.md`).
