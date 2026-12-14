@@ -64,6 +64,13 @@ class PlanAdjustFlowTest {
 	}
 
 	@Test
+	void shouldPinEvenBeforeThePrerequisites() throws Exception {
+		// CK0002 exige CK0001, que ainda não foi feita: quem decide é o aluno (spec A3, decisão 4).
+		adjust("CK0002", "pin", "2027.1").andExpect(status().isOk())
+				.andExpect(jsonPath("$.plan.terms[?(@.label == '2027.1')].components[*].code").value(hasItem("CK0002")));
+	}
+
+	@Test
 	void shouldDropOnlyElectives() throws Exception {
 		adjust("CK0001", "drop", null).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("plan.adjustment.mandatory"));
