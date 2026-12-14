@@ -1,13 +1,15 @@
-import { useSessionStorage } from '@vueuse/core'
+import { useLocalStorage, useSessionStorage } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import type { ChipStatus } from '~/components/domain/ComponentChip.vue'
+import type { FirstStep } from '~/components/domain/FirstSteps.vue'
+import type { SwitcherCourse } from '~/components/domain/CourseSwitcher.vue'
 
 export interface HomeChip { code: string, name: string, hours: number, status: ChipStatus }
 export interface HomeTerm { key: string, name: string, hours: number, count: number, when: 'past' | 'current' | 'future', chips: HomeChip[] }
 
 export function useCourseHome() {
   const store = usePlanStore()
-  const { plan, detail, curriculum, status, offerBrowserPlan } = storeToRefs(store)
+  const { plan, detail, plans, curriculum, status, offerBrowserPlan } = storeToRefs(store)
   const { me } = useAuth()
   const now = currentTerm()
 
@@ -49,11 +51,36 @@ export function useCourseHome() {
     }))]
   })
 
+  // Primeiros passos, por plano: o que já foi visto e se o cartão foi fechado.
+  const seen = useLocalStorage<Record<string, { next?: boolean, closed?: boolean }>>('gradua.first-steps', {})
+  const seenHere = computed(() => (detail.value && seen.value[detail.value.id]) || {})
+  function mark(key: 'next' | 'closed') {
+    if (detail.value) seen.value = { ...seen.value, [detail.value.id]: { ...seenHere.value, [key]: true } }
+  }
+  const firstSteps = computed<FirstStep[]>(() => {
+    if (!detail.value) return []
+    const steps: FirstStep[] = [
+      { key: 'next', title: `Confira o próximo semestre${next.value ? ` (${next.value.label})` : ''}`, text: 'Veja se as cadeiras sugeridas fazem sentido para você.', done: !!seenHere.value.next, action: 'Ver' },
+    ]
+    if (curriculum.value?.tracks.length) {
+      steps.push({ key: 'track', title: 'Escolha a sua trilha', text: 'O plano passa a priorizar as optativas dela.', done: !!detail.value.track, action: 'Escolher' })
+    }
+    if (me.value) {
+      steps.push({ key: 'email', title: 'Confirme o seu e-mail', text: `Mandamos um link para ${me.value.email}. Sem confirmar, não dá para recuperar a conta.`, done: me.value.emailVerified, action: 'Reenviar' })
+    }
+    return steps
+  })
+  const showFirstSteps = computed(() => !seenHere.value.closed && firstSteps.value.some(s => !s.done))
+
+  const switcherCourses = computed<SwitcherCourse[]>(() => plans.value.map(p => ({
+    id: p.id, name: p.courseName, institution: p.institution, curriculum: p.curriculum, percent: p.percentDone,
+  })))
+
   const dismissed = useSessionStorage<string[]>('gradua.dismissed-tasks', [])
   const dismissTask = (kind: string) => { dismissed.value = [...dismissed.value, kind] }
 
   const task = computed(() => {
-    if (me.value && !me.value.emailVerified && !dismissed.value.includes('email')) {
+    if (me.value && !me.value.emailVerified && !showFirstSteps.value && !dismissed.value.includes('email')) {
       return { title: 'Confirme o seu e-mail', text: `Mandamos um link para ${me.value.email}. Sem confirmar, não dá para recuperar a conta.`, action: 'Reenviar e-mail', kind: 'email' as const }
     }
     if (plan.value?.unplanned.length && !dismissed.value.includes('pace')) {
@@ -63,5 +90,5 @@ export function useCourseHome() {
     return null
   })
 
-  return { status, detail, offerBrowserPlan, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.load() }
+  return { status, detail, offerBrowserPlan, firstSteps, showFirstSteps, markSeen: mark, switcherCourses, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.load() }
 }

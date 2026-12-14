@@ -13,8 +13,9 @@ header.gradua-app-top
       SiteLogo
     .app-top-course(v-if="course")
       span.app-top-sep(aria-hidden="true") /
-      span.app-top-course-name {{ course }}
-      span.app-top-institution(v-if="institution") {{ institution }}
+      slot(name="course")
+        span.app-top-course-name {{ course }}
+        span.app-top-institution(v-if="institution") {{ institution }}
     span.flex-1
     DropdownMenu(v-if="me")
       DropdownMenuTrigger(as-child)

@@ -4,6 +4,17 @@ import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Plus, Re
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
+const panelOpen = ref(false)
+const panelHours = ref(384)
+const firstSteps = [
+  { key: 'next', title: 'Confira o próximo semestre', text: 'Veja se as cadeiras de 2027.1 fazem sentido para você.', done: true },
+  { key: 'track', title: 'Escolha a sua trilha', text: 'O plano prioriza as optativas da trilha.', done: false, action: 'Escolher' },
+  { key: 'email', title: 'Confirme o seu e-mail', text: 'Sem confirmar, não dá para recuperar a conta.', done: false, action: 'Reenviar' },
+]
+const switcherCourses = [
+  { id: 'a', name: 'Engenharia de Computação', institution: 'UFC', curriculum: '2024.1', percent: 53 },
+  { id: 'b', name: 'Matemática Industrial', institution: 'UFC', curriculum: '2019.1', percent: 12 },
+]
 const { chips, terms, sections, form, authViews, progress, step, steps, rows, notify, notifyError } = useUiCatalog()
 const uiFilter = ref('all')
 </script>
@@ -55,6 +66,22 @@ const uiFilter = ref('all')
         CourseStat(label="Semestres que faltam" value="5" hint="até 384 h por semestre")
       h3.ui-catalog-sub Pendência do momento
       TaskCard(title="Confirme o seu e-mail" text="Mandamos um link para ana@exemplo.com. Sem confirmar, não dá para recuperar a conta." action="Reenviar e-mail" dismissible)
+      h3.ui-catalog-sub Primeiros passos (some quando os três estão feitos ou ao fechar)
+      FirstSteps(:steps="firstSteps")
+      h3.ui-catalog-sub Troca de curso (menu no computador, folha por baixo no celular)
+      .ui-catalog-row
+        CourseSwitcher(:courses="switcherCourses" current-id="a")
+          span.text-sm.font-semibold Engenharia de Computação
+      h3.ui-catalog-sub Folha do painel (ao lado no computador, por baixo no celular) e número com − e +
+      .ui-catalog-row
+        Button(variant="outline" @click="panelOpen = true")
+          SlidersHorizontal(data-icon="inline-start")
+          | Preferências
+      NumberStepper(v-model="panelHours" :min="256" :max="512" :step="32" unit="horas por semestre" :hint="`~${Math.round(panelHours / 16)} h por semana`" label="Horas por semestre")
+      PanelSheet(v-model:open="panelOpen" title="Preferências" description="Como você quer cursar daqui para frente.")
+        NumberStepper(v-model="panelHours" :min="256" :max="512" :step="32" unit="horas por semestre" :hint="`~${Math.round(panelHours / 16)} h por semana`" label="Horas por semestre")
+        template(#footer)
+          Button.w-full Salvar
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")

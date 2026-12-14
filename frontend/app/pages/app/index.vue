@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { CalendarCheck, Clock, GraduationCap, PieChart, RefreshCw, Sparkles } from '@lucide/vue'
+import { CalendarCheck, Clock, GraduationCap, PieChart, RefreshCw, SlidersHorizontal, Sparkles } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'account' })
 useSeoMeta({ title: 'Meu curso · Gradua Aí', robots: 'noindex' })
 
-const { status, detail, offerBrowserPlan, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
+const { status, detail, offerBrowserPlan, firstSteps, showFirstSteps, markSeen, switcherCourses, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
 const icons: Record<string, unknown> = { done: PieChart, graduation: GraduationCap, remaining: CalendarCheck, next: Clock }
 const { resend } = useAuth()
 const planStore = usePlanStore()
@@ -22,15 +22,42 @@ function startFresh() {
   navigateTo('/app/start')
 }
 const sent = ref(false)
+const preferencesOpen = ref(false)
+const closeOpen = ref(false)
+const closing = ref(false)
+const timeline = useTemplateRef<HTMLElement>('timeline')
+
 async function act(kind: string) {
   if (kind === 'email') { await resend().catch(() => {}); sent.value = true }
-  else await navigateTo('/app/start')
+  else if (kind === 'pace') preferencesOpen.value = true
+}
+async function firstStep(key: string) {
+  if (key === 'next') {
+    markSeen('next')
+    timeline.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  else if (key === 'track') preferencesOpen.value = true
+  else if (key === 'email') { await resend().catch(() => {}); sent.value = true }
+}
+async function closeCourse() {
+  closing.value = true
+  try {
+    await planStore.closeCurrent()
+    closeOpen.value = false
+  }
+  finally {
+    closing.value = false
+  }
 }
 </script>
 
 <template lang="pug">
 .gradua-page-app
   AppTopBar(:course="course?.name" :institution="course?.institutionAcronym")
+    template(#course v-if="detail")
+      CourseSwitcher(:courses="switcherCourses" :current-id="detail.id" @select="planStore.switchTo" @add="navigateTo('/app/start')" @close="closeOpen = true")
+        span.app-top-course-name {{ course?.name ?? detail.courseName }}
+        span.app-top-institution {{ detail.institution }}
 
   main.app-main
     template(v-if="offerBrowserPlan")
@@ -45,7 +72,7 @@ async function act(kind: string) {
           Button(:disabled="importing" @click="importPlan") {{ importing ? 'Trazendo…' : 'Trazer para a conta' }}
 
     template(v-else-if="status === 'empty'")
-      section.app-plan-loading
+      section.app-plan(ref="timeline")-loading
 
     template(v-else-if="status === 'error'")
       Alert(variant="destructive")
@@ -61,8 +88,9 @@ async function act(kind: string) {
         div
           p.app-kicker {{ course?.institutionAcronym }} · {{ course?.campusName }}
           h1.app-title {{ course?.name ?? 'Meu curso' }}
-        Button(variant="outline" size="sm" as-child)
-          NuxtLink(:to="detail ? `/app/start/${detail.id}/completed` : '/app/start'") Ajustar respostas
+        Button(variant="outline" size="sm" @click="preferencesOpen = true")
+          SlidersHorizontal(data-icon="inline-start")
+          | Preferências
 
       section.app-stats(aria-label="Situação do curso")
         template(v-if="status === 'ready'")
@@ -72,11 +100,13 @@ async function act(kind: string) {
         template(v-else)
           Skeleton.h-28.rounded-2xl(v-for="n in 4" :key="n")
 
+      FirstSteps(v-if="status === 'ready' && showFirstSteps" :steps="firstSteps" @act="firstStep" @dismiss="markSeen('closed')")
+
       TaskCard(
         v-if="task" :title="sent ? 'E-mail reenviado' : task.title" :text="sent ? 'Confira a sua caixa de entrada (e o spam).' : task.text"
         :action="sent ? undefined : task.action" dismissible @act="act(task.kind)" @dismiss="dismissTask(task.kind)")
 
-      section.app-plan
+      section.app-plan(ref="timeline")
         .app-plan-head
           h2.app-plan-title Seu plano, semestre a semestre
           p.app-plan-hint Do que você já fez até a formatura.
@@ -89,6 +119,15 @@ async function act(kind: string) {
         .app-plan-loading(v-else)
           Skeleton.h-80.w-64.shrink-0.rounded-2xl(v-for="n in 3" :key="n")
 
+  AppPreferencesSheet(v-model:open="preferencesOpen")
+  Dialog(v-model:open="closeOpen")
+    DialogContent
+      DialogHeader
+        DialogTitle Encerrar {{ course?.name ?? 'este curso' }}?
+        DialogDescription O curso sai da sua lista e o plano deixa de ser calculado. O histórico continua guardado e vai junto quando você baixar os seus dados. Ainda não dá para reabrir.
+      DialogFooter
+        Button(variant="outline" :disabled="closing" @click="closeOpen = false") Cancelar
+        Button(variant="destructive" :disabled="closing" @click="closeCourse") {{ closing ? 'Encerrando…' : 'Encerrar curso' }}
   AppTabBar
   AuthModal
 </template>

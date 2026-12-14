@@ -90,11 +90,29 @@ export const usePlanStore = defineStore('plan', () => {
     browserPlan.value = null
   }
 
+  async function refreshList() {
+    plans.value = await api<PlanSummary[]>('/api/v1/me/plans').catch(() => plans.value)
+  }
+
+  async function savePreferences(prefs: { track: string | null, maxHours: number, maxCourses: number | null }) {
+    if (!detail.value) return
+    detail.value = await api<PlanDetail>(`/api/v1/me/plans/${detail.value.id}`, { method: 'PATCH', body: prefs })
+    await refreshList()
+  }
+
+  async function closeCurrent() {
+    if (!detail.value) return
+    await api(`/api/v1/me/plans/${detail.value.id}/close`, { method: 'POST' })
+    currentId.value = ''
+    detail.value = null
+    await load()
+  }
+
   // Depois de salvar no /app/start: o /app abre o plano salvo e recarrega da conta.
   function opened(id: string) {
     currentId.value = id
     status.value = 'idle'
   }
 
-  return { plans, detail, curriculum, plan, status, currentId, offerBrowserPlan, load, switchTo, importBrowserPlan, dismissBrowserPlan, opened }
+  return { plans, detail, curriculum, plan, status, currentId, offerBrowserPlan, load, switchTo, savePreferences, closeCurrent, importBrowserPlan, dismissBrowserPlan, opened }
 })
