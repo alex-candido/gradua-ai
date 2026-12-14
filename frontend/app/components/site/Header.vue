@@ -17,7 +17,7 @@ header.gradua-site-header
           Button.site-header-desktop(variant="ghost" size="sm" as-child)
             NuxtLink(:to="loginTo") Entrar
           Button.site-header-desktop(size="sm" as-child)
-            NuxtLink(to="/app/start") Começar meu plano
+            NuxtLink(to="/app/new") Começar meu plano
         DropdownMenu(v-else)
           DropdownMenuTrigger(as-child)
             button.site-header-account(type="button")
@@ -57,7 +57,7 @@ header.gradua-site-header
           Button(variant="outline" as-child)
             NuxtLink(:to="loginTo") Entrar
           Button(as-child)
-            NuxtLink(to="/app/start") Começar meu plano
+            NuxtLink(to="/app/new") Começar meu plano
 </template>
 
 <style>

@@ -13,13 +13,15 @@ export const usePlanStore = defineStore('plan', () => {
     localStorage.removeItem('gradua.start')
   }
   const browserPlan = useLocalStorage<StartDraft | null>('gradua.plan', null, { serializer: StorageSerializers.object })
-  const currentId = useLocalStorage<string>('gradua.current-plan', '')
+  // Só para o /app sem id saber qual curso abrir; o curso aberto é o da URL.
+  const lastOpened = useLocalStorage<string>('gradua.current-plan', '')
 
   const plans = ref<PlanSummary[]>([])
   const detail = ref<PlanDetail | null>(null)
   const curriculum = ref<CurriculumDetail | null>(null)
-  const status = ref<'idle' | 'loading' | 'ready' | 'empty' | 'error'>('idle')
+  const status = ref<'idle' | 'loading' | 'ready' | 'missing' | 'error'>('idle')
   const plan = computed(() => detail.value?.plan ?? null)
+  const hasBrowserPlan = computed(() => !!browserPlan.value?.course && !!browserPlan.value.entry)
 
   // Outra conta (ou saiu): nada do plano anterior fica na tela.
   const { me } = useAuth()
@@ -29,51 +31,39 @@ export const usePlanStore = defineStore('plan', () => {
     detail.value = null
     curriculum.value = null
     status.value = 'idle'
-    if (!now) currentId.value = ''
+    if (!now) lastOpened.value = ''
   })
-  const offerBrowserPlan = computed(() => status.value === 'empty' && !!browserPlan.value?.course && !!browserPlan.value.entry)
+
+  async function loadList() {
+    plans.value = await api<PlanSummary[]>('/api/v1/me/plans')
+    return plans.value
+  }
+
+  // Para onde o /app sem id leva: o último curso aberto, ou o mais recente.
+  async function entry(): Promise<string | null> {
+    const list = await loadList()
+    if (!list.length) return null
+    return list.some(p => p.id === lastOpened.value) ? lastOpened.value : list[0]!.id
+  }
 
   async function open(id: string) {
-    const loaded = await api<PlanDetail>(`/api/v1/me/plans/${id}`)
-    curriculum.value = await fetchCurriculum(loaded.course, loaded.curriculum).catch(() => null)
-    detail.value = loaded
-    currentId.value = loaded.id
-  }
-
-  // Recarrega sempre ao abrir o /app; o esqueleto só aparece quando ainda não há plano na tela.
-  async function load() {
-    if (!detail.value) status.value = 'loading'
+    if (detail.value?.id !== id) status.value = 'loading'
     try {
-      plans.value = await api<PlanSummary[]>('/api/v1/me/plans')
-      if (!plans.value.length) {
-        detail.value = null
-        status.value = 'empty'
-        return
-      }
-      const id = plans.value.some(p => p.id === currentId.value) ? currentId.value : plans.value[0]!.id
-      await open(id)
+      const [loaded] = await Promise.all([api<PlanDetail>(`/api/v1/me/plans/${id}`), loadList()])
+      curriculum.value = await fetchCurriculum(loaded.course, loaded.curriculum).catch(() => null)
+      detail.value = loaded
+      lastOpened.value = loaded.id
       status.value = 'ready'
     }
-    catch {
-      status.value = 'error'
-    }
-  }
-
-  async function switchTo(id: string) {
-    if (id === detail.value?.id) return
-    status.value = 'loading'
-    try {
-      await open(id)
-      status.value = 'ready'
-    }
-    catch {
-      status.value = 'error'
+    catch (e) {
+      const code = (e as { statusCode?: number }).statusCode
+      status.value = code === 404 || code === 400 ? 'missing' : 'error'
     }
   }
 
   async function importBrowserPlan() {
     const d = browserPlan.value
-    if (!d) return
+    if (!d) return null
     const saved = await api<{ id: string }>(`/api/v1/me/plans/${crypto.randomUUID()}`, {
       method: 'PUT',
       body: {
@@ -82,37 +72,35 @@ export const usePlanStore = defineStore('plan', () => {
       },
     })
     browserPlan.value = null
-    currentId.value = saved.id
-    await load()
+    return saved.id
   }
 
   function dismissBrowserPlan() {
     browserPlan.value = null
   }
 
-  async function refreshList() {
-    plans.value = await api<PlanSummary[]>('/api/v1/me/plans').catch(() => plans.value)
-  }
-
   async function savePreferences(prefs: { track: string | null, maxHours: number, maxCourses: number | null }) {
     if (!detail.value) return
     detail.value = await api<PlanDetail>(`/api/v1/me/plans/${detail.value.id}`, { method: 'PATCH', body: prefs })
-    await refreshList()
+    await loadList().catch(() => {})
   }
 
   async function closeCurrent() {
     if (!detail.value) return
     await api(`/api/v1/me/plans/${detail.value.id}/close`, { method: 'POST' })
-    currentId.value = ''
+    lastOpened.value = ''
     detail.value = null
-    await load()
   }
 
-  // Depois de salvar no /app/start: o /app abre o plano salvo e recarrega da conta.
+  // Depois de salvar no /app/new: o próximo /app abre o plano salvo, já da conta.
   function opened(id: string) {
-    currentId.value = id
+    lastOpened.value = id
+    detail.value = null
     status.value = 'idle'
   }
 
-  return { plans, detail, curriculum, plan, status, currentId, offerBrowserPlan, load, switchTo, savePreferences, closeCurrent, importBrowserPlan, dismissBrowserPlan, opened }
+  return {
+    plans, detail, curriculum, plan, status, hasBrowserPlan,
+    entry, open, importBrowserPlan, dismissBrowserPlan, savePreferences, closeCurrent, opened,
+  }
 })

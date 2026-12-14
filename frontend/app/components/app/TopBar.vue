@@ -3,7 +3,7 @@ import { LogOut, Settings, Shield } from '@lucide/vue'
 
 defineProps<{ course?: string, institution?: string }>()
 const { me, isAdmin, settingsTo, initials, leave } = useSiteHeader()
-const tabs = APP_TABS
+const tabs = useAppTabs()
 </script>
 
 <template lang="pug">
@@ -40,7 +40,7 @@ header.gradua-app-top
           LogOut
           | Sair
   nav.app-top-tabs(aria-label="Seções do app")
-    NuxtLink.app-top-tab(v-for="t in tabs" :key="t.to" :to="t.to" exact-active-class="is-active")
+    NuxtLink.app-top-tab(v-for="t in tabs" :key="t.label" :to="t.to" exact-active-class="is-active")
       component(:is="t.icon")
       | {{ t.label }}
 </template>

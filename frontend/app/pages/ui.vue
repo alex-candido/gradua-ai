@@ -5,6 +5,7 @@ definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
 const panelOpen = ref(false)
+const panelWideOpen = ref(false)
 const panelHours = ref(384)
 const firstSteps = [
   { key: 'next', title: 'Confira o próximo semestre', text: 'Veja se as cadeiras de 2027.1 fazem sentido para você.', done: true },
@@ -77,11 +78,16 @@ const uiFilter = ref('all')
         Button(variant="outline" @click="panelOpen = true")
           SlidersHorizontal(data-icon="inline-start")
           | Preferências
+        Button(variant="outline" @click="panelWideOpen = true") Folha larga (Seu histórico)
       NumberStepper(v-model="panelHours" :min="256" :max="512" :step="32" unit="horas por semestre" :hint="`~${Math.round(panelHours / 16)} h por semana`" label="Horas por semestre")
       PanelSheet(v-model:open="panelOpen" title="Preferências" description="Como você quer cursar daqui para frente.")
         NumberStepper(v-model="panelHours" :min="256" :max="512" :step="32" unit="horas por semestre" :hint="`~${Math.round(panelHours / 16)} h por semana`" label="Horas por semestre")
         template(#footer)
           Button.w-full Salvar
+      PanelSheet(v-model:open="panelWideOpen" wide title="Seu histórico" description="Versão larga, para listas como a das cadeiras feitas.")
+        p.text-sm.text-muted-foreground A lista do passo “O que já cursou” entra aqui.
+        template(#footer)
+          Button.w-full Salvar e refazer o plano
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")
@@ -142,7 +148,7 @@ const uiFilter = ref('all')
               ArrowRight(data-icon="inline-end")
         .ui-catalog-case
           p.ui-catalog-case-title Passo a passo
-          p.ui-catalog-case-where Rodapé do /app/start
+          p.ui-catalog-case-where Rodapé do /app/new
           .ui-catalog-row
             Button(variant="ghost")
               ArrowLeft(data-icon="inline-start")

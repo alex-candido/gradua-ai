@@ -13,7 +13,7 @@ section.gradua-landing-cta
       h2.cta-title Descubra quando você se forma
       p.cta-text Escolha o curso, marque o que já fez e saia com o plano pronto. Crie a conta só se quiser salvar.
       Button.cta-button(as-child)
-        NuxtLink(to="/app/start")
+        NuxtLink(to="/app/new")
           | Começar meu plano
           ArrowRight(data-icon="inline-end")
 </template>

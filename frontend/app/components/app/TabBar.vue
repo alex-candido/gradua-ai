@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const tabs = APP_TABS
+const tabs = useAppTabs()
 </script>
 
 <template lang="pug">
 nav.gradua-app-tabbar(aria-label="Seções do app")
-  NuxtLink.app-tabbar-item(v-for="t in tabs" :key="t.to" :to="t.to" exact-active-class="is-active")
+  NuxtLink.app-tabbar-item(v-for="t in tabs" :key="t.label" :to="t.to" exact-active-class="is-active")
     component(:is="t.icon")
     span {{ t.label }}
 </template>

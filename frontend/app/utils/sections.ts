@@ -5,7 +5,7 @@ export interface Section { key: string, title: string, links: SectionLink[] }
 export const sections: Section[] = [
   { key: 'product', title: 'Produto', links: [
     { label: 'Universidades', to: '/#universidades' },
-    { label: 'Começar meu plano', to: '/app/start' },
+    { label: 'Começar meu plano', to: '/app/new' },
   ] },
   { key: 'institutional', title: 'Institucional', links: [
     { label: 'Sobre', to: '/institutional/about' },

@@ -91,7 +91,7 @@ export async function useCoursePage() {
   }
 
   const planLink = computed(() => ({
-    path: '/app/start',
+    path: '/app/new',
     query: { institution: institutionSlug, course: courseSlug, curriculum: detail.value?.code },
   }))
 

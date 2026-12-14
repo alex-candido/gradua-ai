@@ -24,21 +24,7 @@ export const START_STEP_LABELS: Record<StartStep, string> = {
 }
 const STEPS: StartStep[] = ['institution', 'course', 'curriculum', 'entry', 'completed', 'preferences']
 const EMPTY: StartDraft = { institution: '', course: '', curriculum: '', entry: '', done: [], activityHours: {}, track: '', maxHours: '384', maxCourses: '', reached: '', origin: '', id: '' }
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 interface SavedPlan { id: string, course: string, curriculum: string, created: boolean }
-interface AccountPlan {
-  id: string, institutionSlug: string, course: string, curriculum: string, entry: string, done: string[]
-  activityHours: Record<string, number>, track: string | null, maxHours: number | null, maxCourses: number | null
-}
-
-function draftFrom(saved: AccountPlan): StartDraft {
-  return {
-    ...EMPTY, id: saved.id, institution: saved.institutionSlug, course: saved.course, curriculum: saved.curriculum,
-    entry: saved.entry, done: saved.done, activityHours: saved.activityHours, track: saved.track ?? '',
-    maxHours: saved.maxHours ? String(saved.maxHours) : EMPTY.maxHours, maxCourses: saved.maxCourses ? String(saved.maxCourses) : '', reached: 'preferences',
-  }
-}
 
 export function studentQuery(draft: StartDraft): StudentQuery {
   const query: StudentQuery = { done: draft.done }
@@ -54,10 +40,10 @@ export function useStartWizard() {
   const route = useRoute()
   const router = useRouter()
 
-  // Rascunho só desta aba e só desta criação (o id na URL); uma criação nova apaga o rascunho anterior.
+  // Rascunho só desta aba; o id dele vira o id do plano ao salvar, e salvar de novo não duplica.
   const draft = useSessionStorage<StartDraft>('gradua.start.draft', { ...EMPTY }, { mergeDefaults: true })
   const planStore = usePlanStore()
-  const at = (step: StartRoute) => `/app/start/${draft.value.id}/${step}`
+  const at = (step: StartRoute) => `/app/new/${step}`
   const requested = computed<StartRoute | ''>(() => {
     const step = route.params.step
     return typeof step === 'string' && [...STEPS, 'result'].includes(step) ? step as StartRoute : ''
@@ -210,10 +196,9 @@ export function useStartWizard() {
     }
   }
 
-  onMounted(async () => {
-    const urlId = route.params.id
-    // Sem id na URL (ou um endereço antigo): é uma criação nova.
-    if (typeof urlId !== 'string' || !UUID.test(urlId)) {
+  onMounted(() => {
+    // Sem passo na URL, ou sem rascunho na aba: é uma criação nova.
+    if (!requested.value || !draft.value.id) {
       const id = crypto.randomUUID()
       // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
       const { institution: i, course: c, curriculum: cu } = route.query
@@ -225,12 +210,6 @@ export function useStartWizard() {
       }
       draft.value = { ...EMPTY, id }
       return router.replace(at('institution'))
-    }
-    if (draft.value.id !== urlId) {
-      // "Ajustar respostas": o id é de um plano salvo, e o rascunho vem da conta.
-      const saved = me.value ? await api<AccountPlan>(`/api/v1/me/plans/${urlId}`).catch(() => null) : null
-      draft.value = saved ? draftFrom(saved) : { ...EMPTY, id: urlId }
-      if (saved && !requested.value) return router.replace(at('completed'))
     }
     const wanted = requested.value || draft.value.reached || 'institution'
     const target = allowedStep(wanted)
@@ -264,7 +243,7 @@ export function useStartWizard() {
       })
       planStore.opened(saved.id)
       conflict.value = ''
-      return navigateTo('/app')
+      return navigateTo(`/app/${saved.id}`)
     }
     catch (e) {
       const data = (e as { data?: { code?: string, detail?: string } }).data

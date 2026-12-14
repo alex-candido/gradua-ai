@@ -78,7 +78,7 @@ section.gradua-landing-hero
 
       .hero-actions
         Button(as-child)
-          NuxtLink(to="/app/start")
+          NuxtLink(to="/app/new")
             | Começar meu plano
             Sparkles(data-icon="inline-end")
         Button(variant="secondary" as-child)

@@ -9,12 +9,16 @@ export interface HomeTerm { key: string, name: string, hours: number, count: num
 
 export function useCourseHome() {
   const store = usePlanStore()
-  const { plan, detail, plans, curriculum, status, offerBrowserPlan } = storeToRefs(store)
+  const { plan, detail, plans, curriculum, status } = storeToRefs(store)
+  const route = useRoute()
+  const id = computed(() => String(route.params.id ?? ''))
   const { me } = useAuth()
   const now = currentTerm()
 
-  onMounted(() => store.load())
-  watch(status, (s) => { if (s === 'empty' && !offerBrowserPlan.value) navigateTo('/app/start', { replace: true }) }, { immediate: true })
+  // O curso aberto é o da URL; id que não é do aluno (ou de curso encerrado) volta para /app.
+  onMounted(() => store.open(id.value))
+  watch(id, (now) => { if (now) store.open(now) })
+  watch(status, (s) => { if (s === 'missing') navigateTo('/app', { replace: true }) })
 
   const course = computed(() => curriculum.value?.course)
   const total = computed(() => plan.value?.progress.total)
@@ -90,5 +94,5 @@ export function useCourseHome() {
     return null
   })
 
-  return { status, detail, offerBrowserPlan, firstSteps, showFirstSteps, markSeen: mark, switcherCourses, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.load() }
+  return { id, status, detail, firstSteps, showFirstSteps, markSeen: mark, switcherCourses, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.open(id.value) }
 }

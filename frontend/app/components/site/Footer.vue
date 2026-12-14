@@ -12,7 +12,7 @@ footer.gradua-site-footer
         SiteLogo
         p.site-footer-text Quanto falta, o que dá para cursar agora e um plano até a formatura.
         Button.site-footer-cta(size="sm" as-child)
-          NuxtLink(to="/app/start")
+          NuxtLink(to="/app/new")
             | Começar meu plano
             ArrowRight(data-icon="inline-end")
       nav.site-footer-column(v-for="s in sections" :key="s.key" :aria-label="s.title")

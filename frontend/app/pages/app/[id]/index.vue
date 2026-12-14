@@ -1,28 +1,17 @@
 <script setup lang="ts">
-import { CalendarCheck, Clock, GraduationCap, PieChart, RefreshCw, SlidersHorizontal, Sparkles } from '@lucide/vue'
+import { CalendarCheck, Clock, GraduationCap, History, PieChart, RefreshCw, SlidersHorizontal } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'account' })
 useSeoMeta({ title: 'Meu curso · Gradua Aí', robots: 'noindex' })
 
-const { status, detail, offerBrowserPlan, firstSteps, showFirstSteps, markSeen, switcherCourses, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
+const { status, detail, firstSteps, showFirstSteps, markSeen, switcherCourses, course, stats, terms, task, showAllDone, hiddenDone, dismissTask, reload } = useCourseHome()
 const icons: Record<string, unknown> = { done: PieChart, graduation: GraduationCap, remaining: CalendarCheck, next: Clock }
 const { resend } = useAuth()
 const planStore = usePlanStore()
-const importing = ref(false)
-const importFailed = ref(false)
-async function importPlan() {
-  importing.value = true
-  importFailed.value = false
-  try { await planStore.importBrowserPlan() }
-  catch { importFailed.value = true }
-  finally { importing.value = false }
-}
-function startFresh() {
-  planStore.dismissBrowserPlan()
-  navigateTo('/app/start')
-}
 const sent = ref(false)
+const openCourse = (next: string) => navigateTo(`/app/${next}`)
 const preferencesOpen = ref(false)
+const historyOpen = ref(false)
 const closeOpen = ref(false)
 const closing = ref(false)
 const timeline = useTemplateRef<HTMLElement>('timeline')
@@ -44,6 +33,7 @@ async function closeCourse() {
   try {
     await planStore.closeCurrent()
     closeOpen.value = false
+    await navigateTo('/app', { replace: true })
   }
   finally {
     closing.value = false
@@ -55,26 +45,12 @@ async function closeCourse() {
 .gradua-page-app
   AppTopBar(:course="course?.name" :institution="course?.institutionAcronym")
     template(#course v-if="detail")
-      CourseSwitcher(:courses="switcherCourses" :current-id="detail.id" @select="planStore.switchTo" @add="navigateTo('/app/start')" @close="closeOpen = true")
+      CourseSwitcher(:courses="switcherCourses" :current-id="detail.id" @select="openCourse" @add="navigateTo('/app/new')" @close="closeOpen = true")
         span.app-top-course-name {{ course?.name ?? detail.courseName }}
         span.app-top-institution {{ detail.institution }}
 
   main.app-main
-    template(v-if="offerBrowserPlan")
-      section.app-empty
-        span.app-empty-icon
-          Sparkles
-        h1.app-empty-title Encontramos um plano neste navegador
-        p.app-empty-text Ele foi montado antes de você ter conta. Trazer para a sua conta? Assim ele fica salvo em qualquer aparelho.
-        p.app-empty-error(v-if="importFailed") Não deu para trazer o plano. Tente de novo ou monte um novo.
-        .app-empty-actions
-          Button(variant="outline" :disabled="importing" @click="startFresh") Montar um novo
-          Button(:disabled="importing" @click="importPlan") {{ importing ? 'Trazendo…' : 'Trazer para a conta' }}
-
-    template(v-else-if="status === 'empty'")
-      section.app-plan(ref="timeline")-loading
-
-    template(v-else-if="status === 'error'")
+    template(v-if="status === 'error'")
       Alert(variant="destructive")
         AlertTitle Não deu para carregar o seu plano
         AlertDescription
@@ -88,9 +64,13 @@ async function closeCourse() {
         div
           p.app-kicker {{ course?.institutionAcronym }} · {{ course?.campusName }}
           h1.app-title {{ course?.name ?? 'Meu curso' }}
-        Button(variant="outline" size="sm" @click="preferencesOpen = true")
-          SlidersHorizontal(data-icon="inline-start")
-          | Preferências
+        .app-head-actions
+          Button(variant="outline" size="sm" @click="historyOpen = true")
+            History(data-icon="inline-start")
+            | Seu histórico
+          Button(variant="outline" size="sm" @click="preferencesOpen = true")
+            SlidersHorizontal(data-icon="inline-start")
+            | Preferências
 
       section.app-stats(aria-label="Situação do curso")
         template(v-if="status === 'ready'")
@@ -120,6 +100,7 @@ async function closeCourse() {
           Skeleton.h-80.w-64.shrink-0.rounded-2xl(v-for="n in 3" :key="n")
 
   AppPreferencesSheet(v-model:open="preferencesOpen")
+  AppHistorySheet(v-model:open="historyOpen")
   Dialog(v-model:open="closeOpen")
     DialogContent
       DialogHeader
@@ -135,13 +116,8 @@ async function closeCourse() {
 <style>
 .gradua-page-app {
   @apply min-h-dvh bg-background pb-20 sm:pb-10;
+  .app-head-actions { @apply flex flex-wrap gap-2; }
   .app-main { @apply mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 sm:px-6; }
-  .app-empty { @apply mt-10 flex flex-col items-center gap-3 rounded-3xl border border-dashed bg-card p-10 text-center; }
-  .app-empty-icon { @apply grid size-12 place-items-center rounded-2xl bg-secondary text-primary [&_svg]:size-6; }
-  .app-empty-title { @apply font-heading text-xl font-bold; }
-  .app-empty-text { @apply mb-2 max-w-sm text-sm text-muted-foreground; }
-  .app-empty-error { @apply text-sm text-destructive; }
-  .app-empty-actions { @apply flex flex-wrap justify-center gap-2; }
   .app-head { @apply flex flex-wrap items-end justify-between gap-3; }
   .app-kicker { @apply text-xs font-semibold tracking-wide text-muted-foreground uppercase; }
   .app-title { @apply font-heading text-2xl font-bold tracking-tight sm:text-3xl; }
