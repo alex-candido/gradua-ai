@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ConsentService {
 	// Data dos textos publicados em /transparency/terms e /transparency/privacy; muda junto com eles.
-	public static final String CURRENT_VERSION = "2026-12-13";
+	public static final String CURRENT_VERSION = "2026-12-15";
 	private static final Pattern IP_LITERAL = Pattern.compile("[0-9A-Fa-f:.]{2,45}");
 
 	private final UserConsentRepository consents;
