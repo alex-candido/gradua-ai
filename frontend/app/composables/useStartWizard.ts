@@ -135,7 +135,8 @@ export function useStartWizard() {
     direction.value = to >= from ? 'forward' : 'back'
     if (to > STEPS.indexOf(draft.value.reached || 'institution')) draft.value.reached = step === 'result' ? 'preferences' : step
     if (step === 'result') {
-      if (!plan.value) generate()
+      if (plan.value) phase.value = 'ready'
+      else generate()
     }
     else {
       current.value = step

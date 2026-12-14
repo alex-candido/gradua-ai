@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, Save, X } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, X } from '@lucide/vue'
 import { onKeyStroke } from '@vueuse/core'
 
 definePageMeta({ layout: false, key: 'app-start' })
@@ -18,6 +18,16 @@ const question = computed(() => ({
   preferences: 'Como você quer cursar daqui para frente?',
 }[current.value]))
 
+const { me } = useAuth()
+// O que gerou o plano, para a aluna conferir no resultado.
+const choices = computed(() => [
+  { step: 'curriculum' as const, label: 'Estrutura', value: draft.value.curriculum },
+  { step: 'entry' as const, label: 'Ingresso', value: draft.value.entry ? `${draft.value.entry} · ${semester.value}º semestre` : '' },
+  { step: 'completed' as const, label: 'Já feitas', value: `${draft.value.done.length} ${draft.value.done.length === 1 ? 'cadeira' : 'cadeiras'}` },
+  { step: 'preferences' as const, label: 'Trilha', value: curriculum.value?.tracks.find(t => t.slug === draft.value.track)?.name ?? (curriculum.value?.tracks.length ? 'Ainda não escolhida' : 'O curso não tem trilhas') },
+  { step: 'preferences' as const, label: 'Carga', value: `até ${draft.value.maxHours} h por semestre` },
+  { step: 'preferences' as const, label: 'Cadeiras', value: draft.value.maxCourses ? `até ${draft.value.maxCourses} por semestre` : 'sem limite' },
+].filter(c => c.value))
 const help = computed(() => ({
   institution: 'Procure pela sigla, pelo nome ou pela cidade.',
   course: 'Escolha o curso como aparece no SIGAA.',
@@ -76,14 +86,14 @@ onKeyStroke('Enter', (e) => {
 
       template(v-else-if="plan")
         .start-body
-          StartResult(:plan="plan" :course-name="course?.name ?? ''" :institution="institution?.acronym ?? ''")
+          StartResult(:plan="plan" :course-name="course?.name ?? ''" :institution="institution?.acronym ?? ''" :choices="choices" @edit="go")
         footer.start-nav
           Button(variant="ghost" @click="go('completed')")
             ArrowLeft(data-icon="inline-start")
-            | Ajustar respostas
-          Button(@click="save")
-            Save(data-icon="inline-start")
-            | Salvar meu plano
+            span Ajustar #[span(class="max-sm:hidden") respostas]
+          Button.start-nav-save(@click="save")
+            | {{ me ? 'Abrir meu curso' : 'Salvar meu plano' }}
+            ArrowRight(data-icon="inline-end")
   AuthModal
 </template>
 
@@ -107,7 +117,7 @@ onKeyStroke('Enter', (e) => {
     @apply md:static md:bg-card md:px-8 md:py-4;
   }
   .start-nav-info { @apply text-center text-xs font-medium text-muted-foreground max-sm:hidden sm:text-sm; }
-  .start-nav > [data-slot="button"]:last-child { @apply max-sm:h-12 max-sm:flex-1 max-sm:text-base; }
+  .start-nav > [data-slot="button"]:last-child:not(.start-nav-save) { @apply max-sm:h-12 max-sm:flex-1 max-sm:text-base; }
   .start-help { @apply -mt-1 mb-5 text-sm text-muted-foreground sm:text-base; }
   .start-question { @apply mb-2 font-heading text-2xl font-bold tracking-tight text-balance outline-none sm:text-3xl; }
 
