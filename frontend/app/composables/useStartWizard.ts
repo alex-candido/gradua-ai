@@ -11,15 +11,18 @@ export interface StartDraft {
   track: string
   maxHours: string
   maxCourses: string
+  reached: StartStep | ''
+  origin: '' | 'course'
 }
 
 export type StartStep = 'institution' | 'course' | 'curriculum' | 'entry' | 'completed' | 'preferences'
+export type StartRoute = StartStep | 'result'
 
 export const START_STEP_LABELS: Record<StartStep, string> = {
   institution: 'Universidade', course: 'Curso', curriculum: 'Estrutura', entry: 'Ingresso', completed: 'O que já cursou', preferences: 'Como quer cursar',
 }
 const STEPS: StartStep[] = ['institution', 'course', 'curriculum', 'entry', 'completed', 'preferences']
-const EMPTY: StartDraft = { institution: '', course: '', curriculum: '', entry: '', done: [], activityHours: {}, track: '', maxHours: '384', maxCourses: '' }
+const EMPTY: StartDraft = { institution: '', course: '', curriculum: '', entry: '', done: [], activityHours: {}, track: '', maxHours: '384', maxCourses: '', reached: '', origin: '' }
 
 export function studentQuery(draft: StartDraft): StudentQuery {
   const query: StudentQuery = { done: draft.done }
@@ -35,9 +38,14 @@ export function useStartWizard() {
   const router = useRouter()
 
   const draft = useLocalStorage<StartDraft>('gradua.start', { ...EMPTY }, { mergeDefaults: true })
+  const requested = computed<StartRoute | ''>(() => {
+    const step = route.params.step
+    return typeof step === 'string' && [...STEPS, 'result'].includes(step) ? step as StartRoute : ''
+  })
   const current = ref<StartStep>('institution')
   const direction = ref<'forward' | 'back'>('forward')
   const phase = ref<'steps' | 'generating' | 'ready'>('steps')
+  const resumed = ref(false)
   const plan = ref<PlanView | null>(null)
   const failed = ref(false)
 
@@ -65,7 +73,10 @@ export function useStartWizard() {
 
   const institution = computed(() => institutions.value.find(i => i.slug === draft.value.institution))
   const course = computed<CourseCard | undefined>(() => detail.value?.campuses.flatMap(c => c.courses).find(c => c.slug === draft.value.course))
-  const index = computed(() => STEPS.indexOf(current.value))
+  const steps = computed(() => STEPS.filter(step => step === current.value || (
+    !(draft.value.origin === 'course' && (step === 'institution' || step === 'course'))
+    && !(step === 'curriculum' && course.value && course.value.curricula.length <= 1))))
+  const index = computed(() => Math.max(0, steps.value.indexOf(current.value)))
   const semester = computed(() => draft.value.entry ? semesterNumber(draft.value.entry) : 0)
 
   const answered: Record<StartStep, () => boolean> = {
@@ -78,6 +89,30 @@ export function useStartWizard() {
   }
   const canContinue = computed(() => answered[current.value]())
 
+  const filled: Record<StartStep, () => boolean> = {
+    institution: () => !!draft.value.institution,
+    course: () => !!draft.value.course,
+    curriculum: () => !!draft.value.curriculum,
+    entry: () => !!draft.value.entry,
+    completed: () => true,
+    preferences: () => !!draft.value.maxHours,
+  }
+  const reachedIndex = computed(() => {
+    if (draft.value.reached) return STEPS.indexOf(draft.value.reached)
+    const missing = STEPS.findIndex(step => step !== 'completed' && !filled[step]())
+    return missing === -1 ? STEPS.indexOf('completed') : missing
+  })
+
+  // Primeiro passo que ainda falta: não dá para pular para frente pela URL.
+  function allowedStep(wanted: StartRoute): StartRoute {
+    const target = wanted === 'result' ? STEPS.length : STEPS.indexOf(wanted)
+    for (const [i, step] of STEPS.entries()) {
+      if (i >= target) break
+      if (!filled[step]() || i > reachedIndex.value) return step
+    }
+    return wanted
+  }
+
   const trail = computed(() => {
     const items: { step: StartStep, label: string }[] = []
     if (institution.value) items.push({ step: 'institution', label: institution.value.acronym })
@@ -85,15 +120,36 @@ export function useStartWizard() {
     if (draft.value.curriculum) items.push({ step: 'curriculum', label: `Estrutura ${draft.value.curriculum}` })
     if (draft.value.entry) items.push({ step: 'entry', label: `Ingresso ${draft.value.entry} (${semester.value}º semestre)` })
     items.push({ step: 'completed', label: `${draft.value.done.length} cadeiras feitas` })
-    return items.filter(t => STEPS.indexOf(t.step) < index.value || phase.value !== 'steps')
+    return items.filter(t => STEPS.indexOf(t.step) < STEPS.indexOf(current.value) || phase.value !== 'steps')
   })
 
-  function go(step: StartStep) {
-    direction.value = STEPS.indexOf(step) >= index.value ? 'forward' : 'back'
-    current.value = step
-    phase.value = 'steps'
-    if (import.meta.client) window.scrollTo({ top: 0 })
+  function go(step: StartRoute) {
+    if (step === 'institution' || step === 'course') draft.value.origin = ''
+    resumed.value = false
+    return router.push(`/app/start/${step}`)
   }
+
+  function show(step: StartRoute) {
+    const from = phase.value === 'steps' ? STEPS.indexOf(current.value) : STEPS.length
+    const to = step === 'result' ? STEPS.length : STEPS.indexOf(step)
+    direction.value = to >= from ? 'forward' : 'back'
+    if (to > STEPS.indexOf(draft.value.reached || 'institution')) draft.value.reached = step === 'result' ? 'preferences' : step
+    if (step === 'result') {
+      if (!plan.value) generate()
+    }
+    else {
+      current.value = step
+      phase.value = 'steps'
+    }
+    window.scrollTo({ top: 0 })
+  }
+
+  watch(requested, (wanted) => {
+    const target = allowedStep(wanted || draft.value.reached || 'institution')
+    if (target !== wanted) return router.replace(`/app/start/${target}`)
+    show(target)
+  })
+  watch(() => JSON.stringify({ ...draft.value, reached: '', origin: '' }), () => { plan.value = null })
 
   function selectInstitution(slug: string) {
     if (draft.value.institution !== slug) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: slug })
@@ -108,15 +164,19 @@ export function useStartWizard() {
   }
 
   function back() {
-    const previous = STEPS[index.value - 1]
+    const previous = steps.value[index.value - 1]
     if (previous) go(previous)
   }
 
   function next() {
     if (!canContinue.value) return
-    const following = STEPS[index.value + 1]
-    if (following) return go(following)
-    generate()
+    go(steps.value[index.value + 1] ?? 'result')
+  }
+
+  function restart() {
+    draft.value = { ...EMPTY }
+    resumed.value = false
+    go('institution')
   }
 
   async function generate() {
@@ -128,23 +188,31 @@ export function useStartWizard() {
       const [result] = await Promise.all([fetchPlan(draft.value.course, draft.value.curriculum, student.value, options), minimum])
       plan.value = result
       phase.value = 'ready'
-      if (import.meta.client) window.scrollTo({ top: 0 })
+      window.scrollTo({ top: 0 })
     }
     catch {
       failed.value = true
-      phase.value = 'steps'
+      router.replace('/app/start/preferences')
     }
   }
 
-  // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
   onMounted(() => {
+    // Vindo de "Planejar este curso": universidade, curso e estrutura já escolhidos.
     const { institution: i, course: c, curriculum: cu } = route.query
-    if (typeof i !== 'string' || typeof c !== 'string') return
-    const code = typeof cu === 'string' ? cu : ''
-    if (draft.value.course !== c) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: i, course: c, curriculum: code })
-    else if (code) selectCurriculum(code)
-    go(code ? 'entry' : 'curriculum')
-    router.replace({ query: {} })
+    if (typeof i === 'string' && typeof c === 'string') {
+      const code = typeof cu === 'string' ? cu : ''
+      if (draft.value.course !== c) Object.assign(draft.value, { ...EMPTY, entry: draft.value.entry, institution: i, course: c, curriculum: code })
+      else if (code) selectCurriculum(code)
+      draft.value.origin = 'course'
+      const step = code ? 'entry' : 'curriculum'
+      if (STEPS.indexOf(step) > reachedIndex.value) draft.value.reached = step
+      return router.replace(`/app/start/${step}`)
+    }
+    resumed.value = !!draft.value.institution && !requested.value
+    const wanted = requested.value || draft.value.reached || 'institution'
+    const target = allowedStep(wanted)
+    if (target !== requested.value) return router.replace(`/app/start/${target}`)
+    show(target)
   })
 
   const wantsToSave = ref(false)
@@ -162,7 +230,7 @@ export function useStartWizard() {
   }))
 
   return {
-    draft, current, steps: STEPS, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
+    draft, current, steps, index, resumed, restart, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
     semester, loading, canContinue, trail, go, back, next, save, selectInstitution, selectCourse, selectCurriculum,
   }
 }

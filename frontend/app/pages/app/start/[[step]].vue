@@ -2,11 +2,11 @@
 import { ArrowLeft, ArrowRight, Save, X } from '@lucide/vue'
 import { onKeyStroke } from '@vueuse/core'
 
-definePageMeta({ layout: false })
+definePageMeta({ layout: false, key: 'app-start' })
 useSeoMeta({ title: 'Criar meu plano · Gradua Aí', robots: 'noindex' })
 
 const {
-  draft, current, steps, index, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
+  draft, current, steps, index, resumed, restart, direction, phase, plan, failed, institutions, detail, curriculum, check, institution, course,
   semester, loading, canContinue, trail, go, back, next, save, selectInstitution, selectCourse, selectCurriculum,
 } = useStartWizard()
 const question = computed(() => ({
@@ -18,6 +18,7 @@ const question = computed(() => ({
   preferences: 'Como você quer cursar daqui para frente?',
 }[current.value]))
 
+const { me } = useAuth()
 const heading = useTemplateRef<HTMLElement>('heading')
 watch(current, () => nextTick(() => heading.value?.focus()))
 onKeyStroke('Enter', (e) => {
@@ -31,14 +32,19 @@ onKeyStroke('Enter', (e) => {
   header.start-top
     NuxtLink(to="/" aria-label="Gradua Aí, página inicial")
       SiteLogo
-    Button(variant="ghost" size="icon" as-child)
-      NuxtLink(to="/" aria-label="Sair sem terminar")
-        X
+    .start-top-right
+      p.start-saved(v-if="!me && draft.institution") Suas respostas ficam neste navegador
+      Button(variant="ghost" size="icon" as-child)
+        NuxtLink(to="/" aria-label="Sair; suas respostas ficam guardadas neste navegador")
+          X
 
   main.start-main
     .start-card
       template(v-if="phase === 'steps'")
         .start-head
+          .start-resume(v-if="resumed")
+            p Continuando de onde você parou.
+            Button(variant="link" size="sm" @click="restart") Começar de novo
           StartSteps(:steps="steps" :index="index" :trail="trail" @go="go")
         .start-body
           Transition(:name="`start-${direction}`" mode="out-in")
@@ -78,6 +84,14 @@ onKeyStroke('Enter', (e) => {
 </template>
 
 <style>
+.gradua-page-start {
+  .start-top-right { @apply flex items-center gap-2; }
+  .start-saved { @apply text-xs text-muted-foreground max-sm:hidden; }
+  .start-resume {
+    @apply mb-3 flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-1.5 text-xs text-secondary-foreground;
+    [data-slot="button"] { @apply h-auto p-0 text-xs; }
+  }
+}
 .gradua-page-start {
   @apply flex min-h-dvh flex-col bg-background;
   background-image: radial-gradient(50rem 24rem at 50% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%);
