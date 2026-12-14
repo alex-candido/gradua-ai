@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, ChevronDown, Plus, Search, Settings } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Plus, RefreshCw, Save, Search, Settings, SlidersHorizontal, Trash2, X } from '@lucide/vue'
 
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
@@ -94,6 +94,87 @@ const { chips, terms, sections, form, authViews, progress, step, steps, rows, no
         Button
           Plus
           | Adicionar horário
+
+    section#button-cases.ui-catalog-section
+      h2.ui-catalog-section-title Botões por caso
+      .ui-catalog-cases
+        .ui-catalog-case
+          p.ui-catalog-case-title Ação principal da página
+          p.ui-catalog-case-where Hero, chamada final, card do curso, barra do celular
+          Button
+            | Começar meu plano
+            ArrowRight(data-icon="inline-end")
+        .ui-catalog-case
+          p.ui-catalog-case-title Ao lado da principal
+          p.ui-catalog-case-where "Ver como funciona" no hero
+          .ui-catalog-row
+            Button Começar meu plano
+            Button(variant="secondary")
+              | Ver como funciona
+              ArrowRight(data-icon="inline-end")
+        .ui-catalog-case
+          p.ui-catalog-case-title Passo a passo
+          p.ui-catalog-case-where Rodapé do /app/start
+          .ui-catalog-row
+            Button(variant="ghost")
+              ArrowLeft(data-icon="inline-start")
+              | Voltar
+            Button
+              | Continuar
+              ArrowRight(data-icon="inline-end")
+        .ui-catalog-case
+          p.ui-catalog-case-title Concluir e salvar
+          p.ui-catalog-case-where Salvar meu plano
+          Button
+            Save(data-icon="inline-start")
+            | Salvar meu plano
+        .ui-catalog-case
+          p.ui-catalog-case-title Tentar de novo
+          p.ui-catalog-case-where Telas de erro de carregamento
+          Button(variant="outline")
+            RefreshCw(data-icon="inline-start")
+            | Tentar de novo
+        .ui-catalog-case
+          p.ui-catalog-case-title Ver mais
+          p.ui-catalog-case-where Optativas, universidades no passo a passo
+          Button.w-full(variant="outline")
+            | Ver mais 12 optativas
+            ChevronDown(data-icon="inline-end")
+        .ui-catalog-case
+          p.ui-catalog-case-title Filtro com contagem
+          p.ui-catalog-case-where Filtrar cursos no celular
+          Button(variant="outline")
+            SlidersHorizontal(data-icon="inline-start")
+            | Filtrar
+            span.gradua-button-count 2
+        .ui-catalog-case
+          p.ui-catalog-case-title Limpar e cancelar
+          p.ui-catalog-case-where Limpar filtros, Cancelar
+          .ui-catalog-row
+            Button(variant="ghost") Limpar filtros
+            Button(variant="ghost") Cancelar
+        .ui-catalog-case
+          p.ui-catalog-case-title Ir para página de apoio
+          p.ui-catalog-case-where Ver as fontes, Pedir inclusão, Voltar ao início
+          Button(variant="link")
+            | Ver as fontes
+            ArrowRight(data-icon="inline-end")
+        .ui-catalog-case
+          p.ui-catalog-case-title Só ícone
+          p.ui-catalog-case-where Setas da linha do tempo, fechar
+          .ui-catalog-row
+            Button.rounded-full(variant="outline" size="icon-sm" aria-label="Anteriores")
+              ChevronLeft
+            Button.rounded-full(variant="outline" size="icon-sm" aria-label="Próximos")
+              ChevronRight
+            Button(variant="ghost" size="icon" aria-label="Fechar")
+              X
+        .ui-catalog-case
+          p.ui-catalog-case-title Ação que apaga
+          p.ui-catalog-case-where Excluir conta, remover plano
+          Button(variant="destructive")
+            Trash2(data-icon="inline-start")
+            | Excluir conta
 
     section#fields.ui-catalog-section
       h2.ui-catalog-section-title Campos
@@ -332,6 +413,10 @@ const { chips, terms, sections, form, authViews, progress, step, steps, rows, no
 </template>
 
 <style>
+.ui-catalog-cases { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+.ui-catalog-case { @apply flex flex-col items-start gap-3 rounded-xl border bg-card p-4; }
+.ui-catalog-case-title { @apply text-sm font-semibold; }
+.ui-catalog-case-where { @apply -mt-2 text-xs text-muted-foreground; }
 .ui-catalog-stats { @apply grid gap-3 sm:grid-cols-3; }
 .ui-catalog-course-loading { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
 .gradua-ui-catalog {

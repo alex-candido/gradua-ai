@@ -10,9 +10,9 @@ watch(() => props.terms, () => nextTick(update), { deep: true })
 <template lang="pug">
 section.gradua-term-timeline(:aria-label="label ?? 'Semestres'")
   .timeline-controls
-    Button(variant="outline" size="icon-sm" :disabled="!canBack" aria-label="Semestres anteriores" @click="scroll(-1)")
+    Button.rounded-full(variant="outline" size="icon-sm" :disabled="!canBack" aria-label="Semestres anteriores" @click="scroll(-1)")
       ChevronLeft
-    Button(variant="outline" size="icon-sm" :disabled="!canForward" aria-label="Próximos semestres" @click="scroll(1)")
+    Button.rounded-full(variant="outline" size="icon-sm" :disabled="!canForward" aria-label="Próximos semestres" @click="scroll(1)")
       ChevronRight
   p.timeline-hint(v-if="terms.length > 1") {{ terms.length }} semestres · deslize para o lado
   ol.timeline-track(ref="track")

@@ -19,9 +19,9 @@ SiteContainer.gradua-planned-page
     p.planned-box-title O que vai ter aqui
     ol.planned-list
       li(v-for="s in sections" :key="s") {{ s }}
-  Button(variant="ghost" as-child)
+  Button(variant="link" as-child)
     NuxtLink(to="/")
-      ArrowLeft
+      ArrowLeft(data-icon="inline-start")
       | Voltar ao início
 </template>
 

@@ -28,7 +28,7 @@ aside.gradua-course-plan-card
   Button.plan-card-button(size="lg" as-child)
     NuxtLink(:to="to")
       | Planejar este curso
-      ArrowRight
+      ArrowRight(data-icon="inline-end")
 </template>
 
 <style>

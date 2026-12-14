@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw, SearchX } from '@lucide/vue'
+import { ArrowRight, RefreshCw, SearchX } from '@lucide/vue'
 
 const {
   institution, status, notFound, failed, refresh, query, campus, degree, shift, options, campusCounts, groups, total,
@@ -37,9 +37,11 @@ useSeoMeta({
         p.university-empty-title Nenhum curso com essa busca
         p.university-empty-text Tente outro nome ou tire os filtros. Se o seu curso não está na lista, peça a inclusão.
         .university-empty-actions
-          Button(variant="outline" @click="clear") Limpar busca e filtros
-          Button(variant="ghost" as-child)
-            NuxtLink(to="/institutional/contact") Pedir inclusão
+          Button(variant="ghost" @click="clear") Limpar busca e filtros
+          Button(variant="link" as-child)
+            NuxtLink(to="/institutional/contact")
+              | Pedir inclusão
+              ArrowRight(data-icon="inline-end")
       UniversityAbout(:acronym="institution.acronym" :updated-at="updatedAt")
 
   SiteContainer(v-else-if="notFound")
@@ -55,7 +57,7 @@ useSeoMeta({
       h1.university-state-title Não foi possível carregar a universidade
       p.university-state-text Pode ser a conexão. Tente de novo em alguns segundos.
       Button(variant="outline" :disabled="status === 'pending'" @click="refresh()")
-        RefreshCw
+        RefreshCw(data-icon="inline-start")
         | Tentar de novo
 
   SiteContainer.university-loading(v-else)

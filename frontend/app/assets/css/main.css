@@ -98,3 +98,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* contagem dentro de botão (ex.: filtros ativos) */
+.gradua-button-count {
+  @apply grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground;
+}

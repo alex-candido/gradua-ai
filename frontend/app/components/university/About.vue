@@ -12,10 +12,10 @@ section.gradua-university-about
     h2.university-about-title De onde vêm estes dados
     p.university-about-text As estruturas curriculares da {{ acronym }} vêm de documentos públicos: o SIGAA e o projeto pedagógico de cada curso.
     p.university-about-date(v-if="updatedAt") Atualizado em {{ updatedAt }}
-  Button(variant="outline" as-child)
+  Button(variant="link" as-child)
     NuxtLink(to="/transparency/data")
       | Ver as fontes
-      ArrowRight
+      ArrowRight(data-icon="inline-end")
 </template>
 
 <style>

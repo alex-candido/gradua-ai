@@ -46,9 +46,9 @@ const summary = computed(() => props.filtering
     Sheet
       SheetTrigger(as-child)
         Button.course-finder-sheet-trigger(variant="outline")
-          SlidersHorizontal
+          SlidersHorizontal(data-icon="inline-start")
           | Filtrar
-          span.course-finder-badge(v-if="activeFilters") {{ activeFilters }}
+          span.gradua-button-count(v-if="activeFilters") {{ activeFilters }}
       SheetContent.gradua-university-course-sheet(side="bottom")
         SheetHeader
           SheetTitle Filtrar cursos
@@ -80,7 +80,6 @@ const summary = computed(() => props.filtering
   .course-finder-search-clear { @apply grid size-6 place-items-center rounded-md hover:bg-muted; }
   .course-finder-inline { @apply hidden lg:flex; }
   .course-finder-sheet-trigger { @apply h-10 rounded-xl lg:hidden; }
-  .course-finder-badge { @apply grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground; }
   .course-finder-clear { @apply hidden h-10 lg:inline-flex; }
 }
 

@@ -14,7 +14,7 @@ footer.gradua-site-footer
         Button.site-footer-cta(size="sm" as-child)
           NuxtLink(to="/app/start")
             | Começar meu plano
-            ArrowRight
+            ArrowRight(data-icon="inline-end")
       nav.site-footer-column(v-for="s in sections" :key="s.key" :aria-label="s.title")
         p.site-footer-title {{ s.title }}
         ul.site-footer-links

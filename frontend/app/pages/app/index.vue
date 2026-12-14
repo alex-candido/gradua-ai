@@ -34,7 +34,7 @@ async function act(kind: string) {
         AlertDescription
           | Tente de novo em instantes.
           Button.mt-3(size="sm" variant="outline" @click="reload")
-            RefreshCw
+            RefreshCw(data-icon="inline-start")
             | Tentar de novo
 
     template(v-else)

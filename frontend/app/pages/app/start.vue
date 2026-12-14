@@ -55,12 +55,12 @@ onKeyStroke('Enter', (e) => {
               StartStepPreferences(v-else v-model="draft" :curriculum="curriculum")
         footer.start-nav
           Button(variant="ghost" :disabled="index === 0" @click="back")
-            ArrowLeft
+            ArrowLeft(data-icon="inline-start")
             | Voltar
           p.start-nav-info(v-if="current === 'completed' && check") {{ draft.done.length }} cadeiras · {{ percent(check.progress.total.doneHours, check.progress.total.requiredHours) }}% do curso
           Button(:disabled="!canContinue" @click="next")
             | {{ current === 'preferences' ? 'Gerar meu plano' : 'Continuar' }}
-            ArrowRight
+            ArrowRight(data-icon="inline-end")
 
       StartGenerating(v-else-if="phase === 'generating'")
 
@@ -69,10 +69,10 @@ onKeyStroke('Enter', (e) => {
           StartResult(:plan="plan" :course-name="course?.name ?? ''" :institution="institution?.acronym ?? ''")
         footer.start-nav
           Button(variant="ghost" @click="go('completed')")
-            ArrowLeft
+            ArrowLeft(data-icon="inline-start")
             | Ajustar respostas
           Button(@click="save")
-            Save
+            Save(data-icon="inline-start")
             | Salvar meu plano
   AuthModal
 </template>
@@ -115,7 +115,7 @@ onKeyStroke('Enter', (e) => {
   .start-list-label { @apply pt-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase; }
   .start-list { @apply -mx-1 flex flex-col gap-1; }
   .start-group { @apply flex items-center gap-2 pt-3 text-sm font-semibold; span { @apply rounded-full bg-muted px-2 text-xs text-muted-foreground; } }
-  .start-more { @apply self-center; }
+  .start-more { @apply w-full; }
   .start-grid { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
   .start-term {
     @apply flex flex-col items-center rounded-xl border-2 bg-card py-2 transition sm:w-24 hover:border-primary/40;

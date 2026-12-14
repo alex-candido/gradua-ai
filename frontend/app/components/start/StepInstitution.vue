@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue'
+import { ChevronDown, Search } from '@lucide/vue'
 import type { InstitutionSummary } from '~/types/gradua'
 
 const props = defineProps<{ institutions: InstitutionSummary[], selected: string, loading: boolean }>()
@@ -29,6 +29,8 @@ const { query, category, uf, categories, states, filtering, matches, shown, more
     StartChoiceCard(
       v-for="i in shown" :key="i.slug" :title="i.name" :mark="i.acronym" :selected="i.slug === selected"
       :meta="`${i.categoryLabel} · ${i.city}, ${i.state} · ${i.courseCount} cursos`" @click="emit('select', i.slug)")
-    Button.start-more.col-span-full(v-if="shown.length < matches.length" variant="ghost" size="sm" @click="more") Ver mais universidades
+    Button.start-more.col-span-full(v-if="shown.length < matches.length" variant="outline" @click="more")
+      | Ver mais universidades
+      ChevronDown(data-icon="inline-end")
   p.start-empty(v-if="!loading && filtering && !matches.length") Nenhuma universidade encontrada. Tente outro nome ou tire os filtros.
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue'
+import { ArrowRight, Search } from '@lucide/vue'
 import type { CourseCard, InstitutionDetail } from '~/types/gradua'
 
 const props = defineProps<{ detail: InstitutionDetail | null, selected: string, loading: boolean }>()
@@ -15,8 +15,10 @@ const countOf = (key: string) => campusCounts.value[key] ?? 0
   .start-missing(v-else-if="!detail")
     p.start-missing-title Ainda não temos os cursos desta universidade
     p.start-missing-text Estamos trazendo as estruturas curriculares aos poucos. Volte e escolha outra, ou peça a inclusão.
-    Button(variant="outline" as-child)
-      NuxtLink(to="/institutional/contact") Pedir inclusão
+    Button(variant="link" as-child)
+      NuxtLink(to="/institutional/contact")
+        | Pedir inclusão
+        ArrowRight(data-icon="inline-end")
   template(v-else)
     .start-search
       Search

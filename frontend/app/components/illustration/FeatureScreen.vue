@@ -37,7 +37,7 @@ const week = [
         .mock-check Física I
       Button.mock-cta(size="sm")
         | Atualizar meu plano
-        ArrowRight
+        ArrowRight(data-icon="inline-end")
     template(v-else-if="kind === 'week'")
       .mock-week
         .mock-day(v-for="d in week" :key="d.day")

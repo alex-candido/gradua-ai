@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Info, RefreshCw, Search, TriangleAlert } from '@lucide/vue'
+import { ArrowRight, ChevronDown, Info, RefreshCw, Search, TriangleAlert } from '@lucide/vue'
 
 const {
   institutionSlug, detail, course, status, notFound, failed, refresh, missing, terms, facts, electiveQuery, filteredElectives,
@@ -68,6 +68,7 @@ const tab = ref('terms')
             p.course-empty(v-else) Nenhuma optativa com esse nome.
             Button.course-more(v-if="filteredElectives.length > visibleElectives.length" variant="outline" @click="moreElectives")
               | Ver mais {{ filteredElectives.length - visibleElectives.length }} optativas
+              ChevronDown(data-icon="inline-end")
             template(v-if="activities.length")
               h3.course-subtitle Atividades
               .course-chips
@@ -91,7 +92,7 @@ const tab = ref('terms')
       Button(size="lg" as-child)
         NuxtLink(:to="planLink")
           | Planejar este curso
-          ArrowRight
+          ArrowRight(data-icon="inline-end")
 
     ComponentSheet(
       v-model:open="sheetOpen" :item="selected?.item ?? null" :requires="selected?.requires ?? []"
@@ -110,7 +111,7 @@ const tab = ref('terms')
       h1.course-state-title Não foi possível carregar o curso
       p.course-state-text Pode ser a conexão. Tente de novo em alguns segundos.
       Button(variant="outline" :disabled="status === 'pending'" @click="refresh()")
-        RefreshCw
+        RefreshCw(data-icon="inline-start")
         | Tentar de novo
 
   SiteContainer.course-loading(v-else)
@@ -145,7 +146,7 @@ const tab = ref('terms')
     input { @apply h-full min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm; }
   }
   .course-empty { @apply mb-6 text-sm text-muted-foreground; }
-  .course-more { @apply mb-8; }
+  .course-more { @apply mb-8 w-full; }
   .course-notes { @apply flex flex-col gap-3; }
   .course-source { @apply text-xs text-muted-foreground; a { @apply ml-1 font-medium text-primary hover:underline; } }
   .course-mobile-bar { @apply fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 p-3 backdrop-blur lg:hidden; a { @apply w-full; } }

@@ -81,10 +81,10 @@ section.gradua-landing-hero
           NuxtLink(to="/app/start")
             | Começar meu plano
             Sparkles(data-icon="inline-end")
-        Button.hero-secondary(variant="secondary" as-child)
+        Button(variant="secondary" as-child)
           a(href="#como-funciona")
             | Ver como funciona
-            ArrowRight.hero-secondary-arrow(data-icon="inline-end")
+            ArrowRight(data-icon="inline-end")
 
     IllustrationHeroPhone.hero-visual
 </template>
@@ -154,11 +154,5 @@ section.gradua-landing-hero
   .hero-pop-enter-from, .hero-pop-leave-to { @apply -translate-y-1 opacity-0; }
 
   .hero-actions { @apply mt-5 flex flex-wrap gap-2.5; }
-  .hero-secondary-arrow { @apply transition-transform; }
-  .hero-secondary:hover .hero-secondary-arrow { @apply translate-x-0.5; }
-  .hero-secondary {
-    @apply bg-muted text-foreground hover:bg-accent;
-    box-shadow: 0 1px 3px rgb(15 76 92 / .08), 0 1px 2px -1px rgb(15 76 92 / .08);
-  }
 }
 </style>
