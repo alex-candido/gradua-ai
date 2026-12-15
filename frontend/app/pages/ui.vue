@@ -17,6 +17,13 @@ const adjustStates = [
 const panelOpen = ref(false)
 const panelWideOpen = ref(false)
 const enrollOpen = ref(false)
+const demoResultCourses = [
+  { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64, activity: false },
+  { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', hours: 96, activity: false },
+  { code: 'AT0001', name: 'Atividades Complementares', hours: 192, activity: true },
+]
+const demoResults = ref<Record<string, 'passed' | 'failed' | 'withdrawn' | undefined>>({ CK0211: 'passed', AT0001: 'passed' })
+const demoHours = ref<Record<string, number | undefined>>({})
 const enrollCourses = [
   { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64 },
   { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', hours: 96 },
@@ -136,6 +143,11 @@ const uiFilter = ref('all')
           .flex.w-full.flex-col.gap-2
             Button.w-full(:disabled="!enrollSelected.length") Confirmar matrícula
             Button.w-full(variant="ghost") Não vou cursar este semestre
+      h3.ui-catalog-sub Ciclo do semestre · "Como foi?" e formatura antes e depois
+      ResultList(v-model:results="demoResults" v-model:hours="demoHours" :courses="demoResultCourses")
+      .grid.gap-3(class="sm:grid-cols-2")
+        GraduationChange(before="2031.1" after="2031.2")
+        GraduationChange(before="2031.1" after="2031.1")
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")

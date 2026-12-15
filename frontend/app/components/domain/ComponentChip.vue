@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Ban, Check, Clock, Lock, Pin, X } from '@lucide/vue'
+import { Ban, Check, Clock, Lock, Minus, Pin, X } from '@lucide/vue'
 
-export type ChipStatus = 'done' | 'current' | 'planned' | 'available' | 'blocked' | 'failed' | 'catalog'
+export type ChipStatus = 'done' | 'current' | 'planned' | 'available' | 'blocked' | 'failed' | 'withdrawn' | 'catalog'
 
 const props = withDefaults(defineProps<{
   name: string
@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
 }>(), { code: '', hours: 0, detail: '', adjustment: '' })
 
 const labels: Record<ChipStatus, string> = {
-  done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada', catalog: '',
+  done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada', withdrawn: 'Trancada', catalog: '',
 }
 const statusLabel = computed(() => labels[props.status])
 </script>
@@ -25,6 +25,7 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
     Check(v-if="status === 'done'")
     Lock(v-else-if="status === 'blocked'")
     X(v-else-if="status === 'failed'")
+    Minus(v-else-if="status === 'withdrawn'")
   span.chip-body
     span.chip-name(:title="name") {{ name }}
     span.chip-meta
@@ -47,6 +48,7 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
   &.is-done { --chip: var(--color-success); --chip-soft: var(--color-success-soft); }
   &.is-current { --chip: var(--color-highlight); --chip-soft: var(--color-highlight-soft); }
   &.is-available { --chip: var(--primary); --chip-soft: var(--card); @apply border-dashed border-primary/40; }
+  &.is-withdrawn { --chip: var(--color-blocked); --chip-soft: var(--color-blocked-soft); @apply bg-muted/60; }
   &.is-blocked { --chip: var(--color-blocked); --chip-soft: var(--color-blocked-soft); @apply bg-muted/60 text-muted-foreground; }
   &.is-failed { --chip: var(--destructive); --chip-soft: color-mix(in oklab, var(--destructive) 12%, white); }
   &.is-done, &.is-current, &.is-failed { @apply border-(--chip)/25 bg-(--chip-soft); }

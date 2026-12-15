@@ -19,6 +19,7 @@ export type Completed = Schemas['Completed']
 export type Adjustment = Schemas['Adjustment']
 export type PlanSummary = Schemas['PlanSummaryResponse']
 export type PlanDetail = Schemas['PlanDetailResponse']
+export type TermResultsResponse = Schemas['TermResultsResponse']
 export type PlanAdjustment = Schemas['AdjustmentResponse']
 
 export interface CatalogItem { code: string, name: string, hours: number, label: string, inTrack: boolean }
