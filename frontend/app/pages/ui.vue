@@ -25,6 +25,8 @@ const demoWeek = [
   { code: 'CK0117', name: 'Matemática Discreta', teacher: null, meetings: [
     { weekday: 1, startsAt: '09:00', endsAt: '11:00', room: 'Bloco 914' }, { weekday: 5, startsAt: '15:30', endsAt: '17:30', room: null }] },
 ]
+const demoRows = ref([{ weekday: 1, startsAt: '08:00', endsAt: '10:00', room: 'Bloco 910' }])
+const demoSlots = [1, 2, 3, 4, 5].map(n => ({ shift: 'M', slot: n, startsAt: `${String(7 + n).padStart(2, '0')}:00`, endsAt: `${String(8 + n).padStart(2, '0')}:00` }))
 const demoClashes = [{ weekday: 1, startsAt: '09:00', endsAt: '10:00', codes: ['CK0211', 'CK0117'] }]
 const demoResultCourses = [
   { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64, activity: false },
@@ -160,6 +162,9 @@ const uiFilter = ref('all')
       h3.ui-catalog-sub Minha semana · grade (computador: régua de horas; celular: dia a dia) e cadeiras sem horário
       WeekGrid(:courses="demoWeek" :clashes="demoClashes" :now="{ weekday: 2, time: '10:40' }" monday="2026-12-14")
       PendingSchedules(:courses="[{ code: 'CK0326', name: 'Álgebra Linear' }]")
+      h3.ui-catalog-sub Minha semana · horário de uma cadeira (código do SIGAA preenche as aulas; tente 24M12)
+      .max-w-md
+        ScheduleInput(v-model="demoRows" :slots="demoSlots" id-prefix="ui-schedule")
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")

@@ -75,12 +75,12 @@ const dotsOn = (day: number) => blocks.value.filter(b => b.weekday === day).slic
 .gradua-week-grid
   //- Computador: a semana inteira com a régua de horas.
   .week-desktop(:style="{ '--days': days.length }")
-    .week-head
+    .grid-head
       .week-gutter
       .week-day-head(v-for="d in days" :key="d" :class="{ 'is-today': d === now?.weekday }")
         span.head-name {{ SHORT[d - 1] }}
         span.head-date(v-if="dayNumber(d)") {{ dayNumber(d) }}
-    .week-body
+    .grid-body
       .week-hours
         .week-hour(v-for="h in hours" :key="h" :style="{ height: `${PX_PER_HOUR}px` }")
           span(v-if="h !== firstHour") {{ h }}h
@@ -129,11 +129,11 @@ const dotsOn = (day: number) => blocks.value.filter(b => b.weekday === day).slic
 <style>
 .gradua-week-grid {
   .week-desktop { @apply hidden overflow-hidden rounded-2xl border bg-card md:block; }
-  .week-head, .week-body {
+  .grid-head, .grid-body {
     @apply grid;
     grid-template-columns: 3.5rem repeat(var(--days), minmax(0, 1fr));
   }
-  .week-head { @apply border-b; }
+  .grid-head { @apply border-b; }
   .week-gutter { @apply border-r; }
   .week-day-head {
     @apply flex items-center justify-center gap-1.5 border-r py-3 text-sm text-muted-foreground last:border-r-0;
