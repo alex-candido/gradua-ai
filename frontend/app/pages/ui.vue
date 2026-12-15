@@ -17,6 +17,15 @@ const adjustStates = [
 const panelOpen = ref(false)
 const panelWideOpen = ref(false)
 const enrollOpen = ref(false)
+const demoWeek = [
+  { code: 'CK0211', name: 'Fundamentos de Programação', teacher: 'Prof. Ana Lima', meetings: [
+    { weekday: 1, startsAt: '08:00', endsAt: '10:00', room: 'Bloco 910, sala 3' }, { weekday: 3, startsAt: '08:00', endsAt: '10:00', room: 'Lab 2' }] },
+  { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', teacher: null, meetings: [
+    { weekday: 2, startsAt: '10:00', endsAt: '12:00', room: null }, { weekday: 4, startsAt: '10:00', endsAt: '12:00', room: null }] },
+  { code: 'CK0117', name: 'Matemática Discreta', teacher: null, meetings: [
+    { weekday: 1, startsAt: '09:00', endsAt: '11:00', room: 'Bloco 914' }, { weekday: 5, startsAt: '15:30', endsAt: '17:30', room: null }] },
+]
+const demoClashes = [{ weekday: 1, startsAt: '09:00', endsAt: '10:00', codes: ['CK0211', 'CK0117'] }]
 const demoResultCourses = [
   { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64, activity: false },
   { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', hours: 96, activity: false },
@@ -148,6 +157,9 @@ const uiFilter = ref('all')
       .grid.gap-3(class="sm:grid-cols-2")
         GraduationChange(before="2031.1" after="2031.2")
         GraduationChange(before="2031.1" after="2031.1")
+      h3.ui-catalog-sub Minha semana · grade (computador: régua de horas; celular: dia a dia) e cadeiras sem horário
+      WeekGrid(:courses="demoWeek" :clashes="demoClashes" :today="2")
+      PendingSchedules(:courses="[{ code: 'CK0326', name: 'Álgebra Linear' }]")
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")
