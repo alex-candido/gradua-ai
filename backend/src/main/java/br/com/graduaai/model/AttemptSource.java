@@ -9,7 +9,8 @@ import lombok.RequiredArgsConstructor;
 public enum AttemptSource {
 	STUDENT(0, "Informado pelo aluno"),
 	SHORTCUT(1, "Atalho do semestre"),
-	TRANSCRIPT(2, "Histórico importado");
+	TRANSCRIPT(2, "Histórico importado"),
+	CYCLE(3, "Ciclo do semestre");
 
 	@EnumeratedValue
 	private final int value;

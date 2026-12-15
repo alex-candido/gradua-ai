@@ -153,6 +153,21 @@ class TrajectorySchemaTest {
 	}
 
 	@Test
+	void shouldAcceptAnAttemptRegisteredInTheSemesterCycle() {
+		long term = studentTerm(enrollment(computacao, 0), "2024.1");
+		jdbc.update("INSERT INTO attempts (student_term_id, component_id, source, created_at, updated_at) "
+				+ "VALUES (?, ?, 3, now(), now())", term, calculo);
+		assertThat(count("attempts")).isEqualTo(1);
+	}
+
+	@Test
+	void shouldRejectAnUnknownAttemptSource() {
+		long term = studentTerm(enrollment(computacao, 0), "2024.1");
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO attempts (student_term_id, component_id, source, created_at, "
+				+ "updated_at) VALUES (?, ?, 4, now(), now())", term, calculo)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
 	void shouldDeleteTheTrajectoryWithTheStudent() {
 		attempt(studentTerm(enrollment(computacao, 0), "2024.1"));
 		jdbc.update("DELETE FROM students WHERE id = ?", student);
