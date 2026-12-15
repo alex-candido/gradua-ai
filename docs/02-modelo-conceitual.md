@@ -1,6 +1,6 @@
 # Gradua Aí: modelo conceitual
 
-Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos; passo a passo só cria; rascunho na API, aprovado em 14/12/2026). Status: em revisão.
+Data: 09/12/2026, revisado em 14/12/2026 (termos da tela, seção 2.1; vários cursos ativos; passo a passo só cria; rascunho na API, aprovado em 14/12/2026; conta arquivada, 15/12/2026). Status: aprovado em 15/12/2026.
 Base: [01-produto.md](01-produto.md). Cobre o produto inteiro (partes A a E). Sem tabelas nem colunas: isso é o modelo lógico.
 
 ## 1. Contexto e atores
@@ -98,7 +98,7 @@ As equivalências continuam como atributo da cadeira (não são entidade). O reg
 
 | Entidade | O que é | Cardinalidade | Exemplo |
 |---|---|---|---|
-| `User` | a **conta**: e-mail e formas de entrar (senha, Google) | — | conta de Alex |
+| `User` | a **conta**: e-mail e formas de entrar (senha, Google); **ativa** ou **arquivada** | — | conta de Alex |
 | `Role` | o papel: `ROLE_STUDENT`, `ROLE_ADMIN`, `ROLE_SUPERUSER` | N contas ↔ N papéis | `ROLE_ADMIN` |
 | `Privilege` | a ação fina que um papel concede | N papéis ↔ N privilégios | `catalog:import` |
 | `AuditEntry` | o registro de uma ação de admin ou superuser | 1 conta → N registros | "importou o catálogo v2026.12" |
@@ -157,7 +157,8 @@ Mudar de estrutura ou de curso (fluxo 5) cria um cenário que aponta para a estr
 | Estado do semestre | atributo de `StudentTerm` |
 | Principal ou cenário | atributo de `Plan` |
 | Login (senha, Google), sessão, e-mails | integração de autenticação e de envio |
-| Tarefas do admin (apagar rascunhos abandonados) | ação manual por botão no admin, registrada em `AuditEntry`; o produto não tem rotina automática |
+| Tarefas do admin (apagar rascunhos abandonados e contas arquivadas há mais de 30 dias) | ação manual por botão no admin, registrada em `AuditEntry`; o produto não tem rotina automática |
+| Conta arquivada | atributo de `User` (a data do pedido): excluir a conta a arquiva, sem apagar nada; entrar nos 30 dias permite mantê-la; depois, a tarefa do admin apaga a conta e tudo dela |
 | Dono do rascunho sem conta | cookie seguro do navegador; no banco, só um resumo (hash) dele |
 | Lembretes do início e fim do semestre | calculados das datas de `AcademicTerm` |
 | Cartão em imagem e PDF | gerados na hora a partir do plano e do perfil |

@@ -1,6 +1,6 @@
 # Gradua Aí: documento do produto
 
-Data: 11/12/2026. Status: em revisão (conta para ver e salvar o plano, decisão de 11/12).
+Data: 11/12/2026. Status: em revisão (conta para ver e salvar o plano, decisão de 11/12; rascunho na API, 14/12; excluir arquiva por 30 dias, 15/12).
 Origem: brainstorming de 09/12/2026, a partir do Integra Universidade (`projects/integra-universidade`).
 
 ## 1. O que é e por quê
@@ -41,7 +41,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 ## 4. Restrições
 
 - **Dados:** o catálogo (instituições, cursos, estruturas, cadeiras, pré-requisitos, equivalências, trilhas) vem do repositório público `alex-candido/dados-curriculares`, como no Integra.
-- **LGPD:** a conta guarda dados pessoais e acadêmicos. O aluno pode exportar e excluir tudo. Dados agregados só anônimos e com consentimento.
+- **LGPD:** a conta guarda dados pessoais e acadêmicos. O aluno pode exportar e excluir tudo (excluir arquiva a conta por 30 dias, para dar tempo de voltar atrás; depois, tudo é apagado). Dados agregados só anônimos e com consentimento.
 - **Hospedagem:** Vercel e Neon, como o Integra. O plano Hobby da Vercel é só para uso não comercial, o que serve ao MVP gratuito; se um dia houver cobrança, o plano muda antes.
 - **Equipe:** uma pessoa mantém o produto. Nada que exija moderação de conteúdo ou atendimento constante.
 - **Nome:** Gradua Aí. Domínios `graduaai.com.br`, `.com` e `.app` estavam livres em 09/12/2026. A marca ainda não foi consultada no INPI.
@@ -64,7 +64,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 
 ### 6.2 Fluxos do aluno
 
-**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/new`), marca o que já cursou e gera o plano. Para ver e salvar o plano, cria a conta (conta no fim, decisão de 11/12); as respostas ficam no navegador até lá.
+**0. Sem conta.** Escolhe a universidade e o curso, entra no app (`/app/new`), marca o que já cursou e gera o plano. Para ver e salvar o plano, cria a conta (conta no fim, decisão de 11/12); até lá, as respostas ficam num rascunho na API, ligado ao navegador (decisão de 14/12).
 
 **1. Primeiro acesso.** Cria a conta → escolhe instituição, curso, estrutura curricular e semestre de ingresso → marca o que já cursou (atalho "estou no Nº semestre", que marca tudo até o anterior, e depois ajusta) → o plano é gerado → ajusta trilha, carga e cadeiras → este é o plano principal.
 
@@ -80,7 +80,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 
 **5. Mudança de estrutura ou de curso.** O Gradua Aí monta um cenário na estrutura (ou no curso) nova, aproveitando o que já foi cursado pelas equivalências. O aluno compara e decide.
 
-**6. Conta.** Perfil, exportar o plano (PDF, calendário `.ics`), excluir a conta com todos os dados.
+**6. Conta.** Perfil, exportar o plano (PDF, calendário `.ics`), excluir a conta com todos os dados (fica arquivada por 30 dias; entrar de novo nesse prazo permite mantê-la).
 
 **7. Compartilhar o plano.** Gera um link só de leitura (`/s/<código>`), sem precisar de conta para abrir. O aluno escolhe mostrar só o progresso ou também o plano semestre a semestre. Nunca aparecem reprovações, trancamentos, e-mail ou cenários. O link é ao vivo e pode ser desativado. Há também um cartão em imagem para mandar ou postar.
 
@@ -107,7 +107,7 @@ Três áreas, cada uma com um papel e uma identidade visual:
 
 **Regra:** o catálogo é para ver (landing, público); o plano é para fazer (só no app). Não há planejador na landing: o `/planner` do Integra deixa de existir.
 
-**Ponto de partida:** sempre `/app/new`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/new?course=...`, pulando a escolha do curso). O `/app/new` funciona sem conta (as respostas ficam no navegador); ao gerar o plano, "Salvar meu plano" pede o cadastro. O resto do app (`/app`, `/app/week`) exige conta.
+**Ponto de partida:** sempre `/app/new`, por duas portas: "Começar meu plano" na primeira página, ou "Planejar este curso" na página do curso (`/app/new?course=...`, pulando a escolha do curso). O `/app/new` funciona sem conta (as respostas ficam num rascunho na API, ligado ao navegador); ao gerar o plano, "Salvar meu plano" pede o cadastro. O resto do app (`/app`, `/app/week`) exige conta.
 
 Rotas em inglês, textos em português.
 
