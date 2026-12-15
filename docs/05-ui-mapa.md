@@ -202,6 +202,9 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 - **Estados:** matrícula ainda não confirmada → `TaskCard` "Confirme sua matrícula de 2026.2" levando ao `/app`; sem nenhum horário → ilustração + "Adicionar horários" + "Colar do SIGAA"; fora do período letivo → mostra o próximo semestre planejado como prévia, sem horários.
 - **Celular × computador:** no celular, um dia por vez deslizando de lado, com a semana numa faixa de dias no topo (hoje destacado); no computador, a semana inteira em colunas.
 
+- **Referências escolhidas (15/12):** computador, a semana como grade com régua de horas e blocos com nome, hora e sala ([shadcn.io Class Timetable](https://www.shadcn.io/blocks/calendar-class-timetable), PRO: só visual), no lugar de faixas por turno (escondem a duração); celular, faixa de dias com um ponto por aula e a lista do dia em cartões ([shadcn.io Compact Week](https://www.shadcn.io/blocks/calendar-compact-week), PRO: só visual), no lugar da grade rolando de lado.
+- **Feito na T07 da B2 (15/12):** `WeekGrid` (cor por cadeira, sábado só com aula, hoje destacado, choque com borda vermelha e coluna dividida), `PendingSchedules`, página com os estados matrícula não confirmada (`TaskCard` que abre a folha da matrícula ali mesmo), fora do período (aviso e as cadeiras do próximo semestre do plano), semana vazia e aviso de choque no topo.
+
 ### `/institutions/:slug` (a universidade)
 
 - **Objetivo:** a pessoa acha o curso dela dentro da universidade.
