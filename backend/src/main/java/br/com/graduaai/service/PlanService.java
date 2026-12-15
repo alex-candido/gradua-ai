@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,8 @@ import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
 import br.com.graduaai.dto.PlanView;
+import br.com.graduaai.dto.ScenarioRequest;
+import br.com.graduaai.dto.ScenarioSummaryResponse;
 import br.com.graduaai.exception.BusinessException;
 import br.com.graduaai.exception.NotFoundException;
 import br.com.graduaai.model.Activity;
@@ -49,6 +52,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 @RequiredArgsConstructor
 public class PlanService {
+	static final int MAX_SCENARIOS = 5;
 	private static final Set<AttemptResult> COMPLETED = Set.of(AttemptResult.PASSED, AttemptResult.CREDITED);
 	private static final Map<String, AdjustmentKind> KINDS = Map.of(
 			"pin", AdjustmentKind.PIN, "defer", AdjustmentKind.DEFER, "drop", AdjustmentKind.DROP);
@@ -95,6 +99,41 @@ public class PlanService {
 	@Transactional(readOnly = true)
 	public PlanDetailResponse get(Long userId, UUID id) {
 		return detail(planSave.ownPlan(userId, id));
+	}
+
+	// E se? (spec C1, seção 4): copia do plano aberto as preferências e os ajustes.
+	public PlanDetailResponse createScenario(Long userId, UUID id, ScenarioRequest request) {
+		var source = planSave.ownPlan(userId, id);
+		var enrollment = source.getEnrollment();
+		var existing = plans.findByEnrollmentAndKindOrderByCreatedAt(enrollment, PlanKind.SCENARIO);
+		if (existing.size() >= MAX_SCENARIOS) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.scenario.limit", MAX_SCENARIOS);
+		}
+		var name = request == null || request.name() == null || request.name().isBlank()
+				? defaultName(existing) : request.name().strip();
+		var scenario = plans.save(Plan.scenario(source, name));
+		for (var adjustment : adjustments.findByPlan(source)) {
+			adjustments.save(new PlanAdjustment(scenario, adjustment.getComponent(), adjustment.getKind(), adjustment.getTerm()));
+		}
+		return detail(scenario);
+	}
+
+	@Transactional(readOnly = true)
+	public List<ScenarioSummaryResponse> scenarios(Long userId, UUID id) {
+		var enrollment = planSave.ownPlan(userId, id).getEnrollment();
+		return plans.findByEnrollmentAndKindOrderByCreatedAt(enrollment, PlanKind.SCENARIO).stream()
+				.map(s -> new ScenarioSummaryResponse(s.getPublicId(), s.getName(), detail(s).plan().graduation(), s.getCreatedAt()))
+				.toList();
+	}
+
+	// "Cenário N" com o menor N livre.
+	private static String defaultName(List<Plan> existing) {
+		var taken = existing.stream().map(Plan::getName).collect(Collectors.toSet());
+		int n = 1;
+		while (taken.contains("Cenário " + n)) {
+			n++;
+		}
+		return "Cenário " + n;
 	}
 
 	public PlanDetailResponse choose(Long userId, UUID id, PlanPreferencesRequest request) {
@@ -211,7 +250,10 @@ public class PlanService {
 		PlanView view = curricula.plan(curriculum, history.done(), history.hours(), history.ongoing(), track,
 				new PlanOptions(maxHours == null ? 0 : maxHours, maxCourses, deferred, added, dropped), start);
 
-		return new PlanDetailResponse(plan.getPublicId(), course.getCampus().getInstitution().getAcronym(),
+		var mainId = plan.isMain() ? plan.getPublicId()
+				: plans.findByEnrollmentAndKind(enrollment, PlanKind.MAIN).map(Plan::getPublicId).orElse(null);
+		return new PlanDetailResponse(plan.getPublicId(), plan.isMain() ? "main" : "scenario", plan.getName(), mainId,
+				course.getCampus().getInstitution().getAcronym(),
 				course.getCampus().getInstitution().getSlug(),
 				course.getSlug(), course.getName(), curriculum.getCode(), enrollment.getEntryTerm(), history.done(),
 				history.hours(), track, maxHours, maxCourses, listed, view, cycle(enrollment));

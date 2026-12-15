@@ -1,5 +1,6 @@
 package br.com.graduaai.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,4 +14,6 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
 	Optional<Plan> findByPublicId(UUID publicId);
 
 	Optional<Plan> findByEnrollmentAndKind(Enrollment enrollment, PlanKind kind);
+
+	List<Plan> findByEnrollmentAndKindOrderByCreatedAt(Enrollment enrollment, PlanKind kind);
 }

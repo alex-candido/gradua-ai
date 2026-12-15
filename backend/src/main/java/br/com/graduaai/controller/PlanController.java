@@ -27,6 +27,8 @@ import br.com.graduaai.dto.HistoryRequest;
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
+import br.com.graduaai.dto.ScenarioRequest;
+import br.com.graduaai.dto.ScenarioSummaryResponse;
 import br.com.graduaai.dto.TermEnrollmentRequest;
 import br.com.graduaai.dto.TermResultsRequest;
 import br.com.graduaai.dto.TermResultsResponse;
@@ -64,6 +66,22 @@ public class PlanController {
 	@GetMapping("/{publicId}")
 	public PlanDetailResponse get(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
 		return plans.get(me.getUserId(), publicId);
+	}
+
+	// POST /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/scenarios  {"name":"E se eu trancar 2027.1"}
+	@Operation(summary = "E se?: cria um cenário copiando o plano (preferências e ajustes), até 5 por curso")
+	@PostMapping("/{publicId}/scenarios")
+	@ResponseStatus(HttpStatus.CREATED)
+	public PlanDetailResponse createScenario(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@Valid @RequestBody(required = false) ScenarioRequest body) {
+		return plans.createScenario(me.getUserId(), publicId, body);
+	}
+
+	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/scenarios
+	@Operation(summary = "Os cenários do curso do plano, com a formatura de cada um")
+	@GetMapping("/{publicId}/scenarios")
+	public List<ScenarioSummaryResponse> scenarios(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		return plans.scenarios(me.getUserId(), publicId);
 	}
 
 	// PATCH /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10  {"track":"ia","maxHours":320,"maxCourses":5}

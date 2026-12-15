@@ -106,6 +106,24 @@ public class Plan extends TimestampedEntity {
 		return plan;
 	}
 
+	// Cenário (E se?, spec C1): copia as preferências do plano de origem; os ajustes são copiados pelo service.
+	public static Plan scenario(Plan source, String name) {
+		var plan = new Plan();
+		plan.enrollment = source.enrollment;
+		plan.kind = PlanKind.SCENARIO;
+		plan.name = name;
+		plan.source = source;
+		plan.track = source.track;
+		plan.maxHoursPerTerm = source.maxHoursPerTerm;
+		plan.maxComponentsPerTerm = source.maxComponentsPerTerm;
+		plan.graduationGoal = source.graduationGoal;
+		return plan;
+	}
+
+	public boolean isMain() {
+		return kind == PlanKind.MAIN;
+	}
+
 	public void choose(Track track, Integer maxHoursPerTerm, Short maxComponentsPerTerm) {
 		this.track = track;
 		this.maxHoursPerTerm = maxHoursPerTerm;
