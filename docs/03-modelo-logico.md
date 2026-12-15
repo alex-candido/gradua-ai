@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026; `attempts.source = 3` aprovado em 15/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -425,7 +425,7 @@ Semestres planejados não ficam aqui: são calculados pelo plano (bloco 4). Um s
 | `component_id` | BIGINT | FK `curricular_components`, NOT NULL |
 | `result` | SMALLINT | nulo = cursando; `0` aprovado, `1` reprovado, `2` trancado, `3` aproveitado (aproveitamento de estudos ou dispensa) |
 | `hours` | INTEGER | só atividade: horas cumpridas (> 0); nulo = a carga da cadeira |
-| `source` | SMALLINT | NOT NULL; `0` informado pelo aluno, `1` atalho "estou no Nº semestre", `2` histórico importado |
+| `source` | SMALLINT | NOT NULL; `0` informado pelo aluno, `1` atalho "estou no Nº semestre", `2` histórico importado, `3` registrado no ciclo do semestre |
 | `official_transcript_id` | BIGINT | FK `official_transcripts`, ON DELETE SET NULL; o histórico que confirmou esta tentativa |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
