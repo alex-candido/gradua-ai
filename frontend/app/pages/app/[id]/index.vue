@@ -16,6 +16,7 @@ const sent = ref(false)
 const openCourse = (next: string) => navigateTo(`/app/${next}`)
 const preferencesOpen = ref(false)
 const historyOpen = ref(false)
+const enrollOpen = ref(false)
 const closeOpen = ref(false)
 const closing = ref(false)
 const timeline = useTemplateRef<HTMLElement>('timeline')
@@ -23,6 +24,7 @@ const timeline = useTemplateRef<HTMLElement>('timeline')
 async function act(kind: string) {
   if (kind === 'email') { await resend().catch(() => {}); sent.value = true }
   else if (kind === 'pace') preferencesOpen.value = true
+  else if (kind === 'enroll') enrollOpen.value = true
 }
 async function firstStep(key: string) {
   if (key === 'next') {
@@ -121,6 +123,7 @@ async function closeCourse() {
   AppPreferencesSheet(v-model:open="preferencesOpen")
   SettingsModal
   AppHistorySheet(v-model:open="historyOpen")
+  AppEnrollmentSheet(v-model:open="enrollOpen")
   Dialog(v-model:open="closeOpen")
     DialogContent
       DialogHeader

@@ -16,6 +16,18 @@ const adjustStates = [
 ]
 const panelOpen = ref(false)
 const panelWideOpen = ref(false)
+const enrollOpen = ref(false)
+const enrollCourses = [
+  { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64 },
+  { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', hours: 96 },
+  { code: 'CK0117', name: 'Matemática Discreta', hours: 64 },
+]
+const enrollAvailable = [
+  { code: 'CK0222', name: 'Laboratório de Programação', hours: 32 },
+  { code: 'CK0245', name: 'Introdução à Computação', hours: 32 },
+  { code: 'CK0326', name: 'Álgebra Linear', hours: 64 },
+]
+const enrollSelected = ref(enrollCourses.map(c => c.code))
 const panelHours = ref(384)
 const firstSteps = [
   { key: 'next', title: 'Confira o próximo semestre', text: 'Veja se as cadeiras de 2027.1 fazem sentido para você.', done: true },
@@ -116,6 +128,14 @@ const uiFilter = ref('all')
         p.text-sm.text-muted-foreground A lista do passo “O que já cursou” entra aqui.
         template(#footer)
           Button.w-full Salvar e refazer o plano
+      h3.ui-catalog-sub Ciclo do semestre · lembrete e folha da matrícula
+      TaskCard(title="Confirme sua matrícula de 2027.1" text="As aulas começam em 01/03 (data aproximada). Diga em que você se matriculou para o plano seguir dali." action="Confirmar matrícula" dismissible @act="enrollOpen = true")
+      PanelSheet(v-model:open="enrollOpen" title="Matrícula de 2027.1" description="Desmarque o que você não pegou e adicione o que faltar.")
+        EnrollmentList(v-model="enrollSelected" :courses="enrollCourses" :available="enrollAvailable")
+        template(#footer)
+          .flex.w-full.flex-col.gap-2
+            Button.w-full(:disabled="!enrollSelected.length") Confirmar matrícula
+            Button.w-full(variant="ghost") Não vou cursar este semestre
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")

@@ -81,9 +81,29 @@ export function useCourseHome() {
   })))
 
   const dismissed = useSessionStorage<string[]>('gradua.dismissed-tasks', [])
-  const dismissTask = (kind: string) => { dismissed.value = [...dismissed.value, kind] }
+  // O lembrete do ciclo volta 3 dias depois de "Agora não", até a aluna responder.
+  const snoozed = useLocalStorage<Record<string, number>>('gradua.cycle-snooze', {})
+  const cycleKey = computed(() => {
+    const c = detail.value?.cycle
+    return c?.pending ? `${detail.value?.id}:${c.pending}:${c.pendingTerm}` : ''
+  })
+  const dismissTask = (kind: string) => {
+    if (kind === 'enroll') snoozed.value = { ...snoozed.value, [cycleKey.value]: Date.now() + SNOOZE_MS }
+    else dismissed.value = [...dismissed.value, kind]
+  }
 
   const task = computed(() => {
+    const cycle = detail.value?.cycle
+    if (cycle?.pending === 'enroll' && cycle.pendingTerm && (snoozed.value[cycleKey.value] ?? 0) < Date.now()) {
+      const startsOn = cycle.current.startsOn
+      const started = startsOn <= today()
+      const when = `${dayMonth(startsOn)}${cycle.current.approximate ? ' (data aproximada)' : ''}`
+      return {
+        title: `Confirme sua matrícula de ${cycle.pendingTerm}`,
+        text: `As aulas ${started ? 'começaram' : 'começam'} em ${when}. Diga em que você se matriculou para o plano seguir dali.`,
+        action: 'Confirmar matrícula', kind: 'enroll' as const,
+      }
+    }
     if (me.value && !me.value.emailVerified && !showFirstSteps.value && !dismissed.value.includes('email')) {
       return { title: 'Confirme o seu e-mail', text: `Mandamos um link para ${me.value.email}. Sem confirmar, não dá para recuperar a conta.`, action: 'Reenviar e-mail', kind: 'email' as const }
     }
@@ -95,4 +115,16 @@ export function useCourseHome() {
   })
 
   return { id, status, detail, firstSteps, showFirstSteps, markSeen: mark, switcherCourses, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.open(id.value) }
+}
+
+const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000
+
+function today() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function dayMonth(iso: string) {
+  const [, month, day] = iso.split('-')
+  return `${day}/${month}`
 }

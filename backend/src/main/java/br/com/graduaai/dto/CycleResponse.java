@@ -12,13 +12,16 @@ public record CycleResponse(
 		@Schema(nullable = true) String pendingTerm,
 		List<Term> terms) {
 
+	@Schema(name = "CyclePeriod")
 	public record Period(String term, LocalDate startsOn, LocalDate endsOn, boolean approximate) {
 	}
 
+	@Schema(name = "CycleTerm")
 	public record Term(String term, String status, LocalDate startsOn, LocalDate endsOn, boolean approximate,
 			List<Course> components) {
 	}
 
+	@Schema(name = "CycleCourse")
 	public record Course(String code, String name, @Schema(nullable = true, description = "passed, failed ou withdrawn") String result,
 			@Schema(nullable = true) Integer hours) {
 	}
