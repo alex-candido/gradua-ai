@@ -1,5 +1,6 @@
 package br.com.graduaai.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,4 +17,8 @@ public interface StudentTermRepository extends JpaRepository<StudentTerm, Long> 
 	@Modifying(flushAutomatically = true)
 	@Query("delete from StudentTerm t where t.enrollment = :enrollment")
 	void deleteByEnrollment(Enrollment enrollment);
+
+	@Modifying(flushAutomatically = true)
+	@Query("delete from StudentTerm t where t.enrollment = :enrollment and t.id not in :kept")
+	void deleteByEnrollmentExcept(Enrollment enrollment, Collection<Long> kept);
 }

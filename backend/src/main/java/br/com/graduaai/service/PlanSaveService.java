@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
@@ -248,10 +249,30 @@ public class PlanSaveService {
 
 	// O passo a passo não diz quando cada cadeira foi feita: a obrigatória vai para o semestre sugerido,
 	// contado do ingresso; o resto, para o último semestre terminado (spec A3, seção 4).
-	private void rebuildHistory(Enrollment enrollment, Semester entry, Semester next, Map<String, Done> history) {
-		studentTerms.deleteByEnrollment(enrollment);
+	// Troca só o histórico inicial: os semestres do ciclo ficam, e o histórico termina antes do primeiro deles (spec B1, seção 8).
+	private void rebuildHistory(Enrollment enrollment, Semester entry, Semester next, Map<String, Done> requested) {
+		var cycle = studentTerms.findByEnrollmentOrderByTerm(enrollment).stream().filter(calendar::isCycle).toList();
+		if (cycle.isEmpty()) {
+			studentTerms.deleteByEnrollment(enrollment);
+		} else {
+			studentTerms.deleteByEnrollmentExcept(enrollment, cycle.stream().map(StudentTerm::getId).toList());
+		}
+		var passedInCycle = cycle.stream().flatMap(t -> attempts.findByStudentTerm(t).stream())
+				.filter(a -> a.getResult() == AttemptResult.PASSED || a.getResult() == AttemptResult.CREDITED)
+				.map(a -> a.getComponent().getCode()).collect(Collectors.toSet());
+		var history = new LinkedHashMap<>(requested);
+		history.keySet().removeAll(passedInCycle);
 		if (history.isEmpty()) {
 			return;
+		}
+		if (!cycle.isEmpty()) {
+			var firstCycle = Semester.parse(cycle.getFirst().getTerm());
+			if (!firstCycle.isAfter(entry)) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "cycle.history.overlap", firstCycle.code());
+			}
+			if (next.isAfter(firstCycle)) {
+				next = firstCycle;
+			}
 		}
 		var lastFinished = next.plus(-1);
 		boolean nothingFinished = entry.isAfter(lastFinished);
