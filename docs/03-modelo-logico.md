@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026; `attempts.source = 3` aprovado em 15/12/2026; `class_meetings`, `class_slots` e `attempts.teacher` aprovados em 14/12/2026).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026; `attempts.source = 3` aprovado em 15/12/2026; `class_meetings`, `class_slots` e `attempts.teacher` aprovados em 14/12/2026; origem do quadro de `class_slots` revista e aprovada em 14/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -362,7 +362,7 @@ PK composta. Recriada a cada importação.
 | `ends_at` | TIME | NOT NULL; CHECK `ends_at > starts_at` |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-Único: (`institution_id`, `shift`, `slot`). Traduz o código de horário do SIGAA (`24M12`) em horas. A migration traz o quadro da UFC (provisório até ser confirmado).
+Único: (`institution_id`, `shift`, `slot`). Traduz o código de horário do SIGAA (`24M12`) em horas. Preenchida na subida da API pelo `class-slots.csv`, depois da importação do catálogo, só para instituição sem quadro; a UFC primeiro (provisório até ser confirmado).
 
 ### `data_imports`: cada importação do `dados-curriculares`
 

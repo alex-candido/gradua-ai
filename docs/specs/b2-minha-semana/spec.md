@@ -1,6 +1,6 @@
 # Spec B2: Minha semana
 
-Data: 14/12/2026. Status: aprovado em 14/12/2026 (o quadro de horários da UFC, seção 13 item 1, segue provisório até ser confirmado).
+Data: 14/12/2026. Status: aprovado em 14/12/2026 (revisto na T01: o quadro de horários vem do `class-slots.csv`, não da migration). O quadro da UFC, seção 13 item 1, segue provisório até ser confirmado.
 Base: [01-produto.md](../../01-produto.md) (grade da semana, decisão de 09/12), [05-ui-mapa.md](../../05-ui-mapa.md) (`/app/week`), [03-modelo-logico.md](../../03-modelo-logico.md) (`attempts`, `academic_terms`), [B1](../b1-ciclo-do-semestre/spec.md).
 
 ## 1. Objetivo
@@ -45,7 +45,7 @@ Duas tabelas novas e uma coluna nova, com uma migration por mudança:
 | `slot` | SMALLINT | NOT NULL; 1–6 |
 | `starts_at`, `ends_at` | TIME | NOT NULL; CHECK `ends_at > starts_at` |
 
-Único: (`institution_id`, `shift`, `slot`). A migration já traz o quadro da UFC (seção 13, item 1). Sem quadro cadastrado, colar o código do SIGAA não fica disponível; os horários à mão continuam.
+Único: (`institution_id`, `shift`, `slot`). O quadro vem do `class-slots.csv` (no código da API): na subida, depois da importação do catálogo, cada instituição do arquivo que existe e ainda não tem quadro ganha o seu. A migration não pode trazê-lo, porque as instituições só existem depois da importação. A UFC é a primeira (seção 13, item 1). Sem quadro cadastrado, colar o código do SIGAA não fica disponível; os horários à mão continuam.
 
 ## 4. O horário de uma cadeira
 
@@ -109,7 +109,7 @@ Nada de serviço externo: o `.ics` é gerado pela API, sem biblioteca nova se o 
 
 ## 13. Decisões para conferir
 
-1. **Quadro de horários da UFC:** não achei a tabela oficial pública (o manual do SIGAA da UFC deu 404, e cada universidade usa minutos diferentes). A migration traz o quadro abaixo, que precisa da sua confirmação ou correção:
+1. **Quadro de horários da UFC:** não achei a tabela oficial pública (o manual do SIGAA da UFC deu 404, e cada universidade usa minutos diferentes). O `class-slots.csv` traz o quadro abaixo, que precisa da sua confirmação ou correção:
    - manhã: M1 08:00–09:00, M2 09:00–10:00, M3 10:00–11:00, M4 11:00–12:00, M5 12:00–13:00
    - tarde: T1 13:30–14:30, T2 14:30–15:30, T3 15:30–16:30, T4 16:30–17:30, T5 17:30–18:30, T6 18:30–19:30
    - noite: N1 18:00–19:00, N2 19:00–20:00, N3 20:00–21:00, N4 21:00–22:00
