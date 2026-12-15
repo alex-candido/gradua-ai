@@ -23,6 +23,11 @@ public abstract class TimestampedEntity extends BaseEntity {
 		updatedAt = createdAt;
 	}
 
+	// Marca a mudança mesmo quando só as linhas filhas mudaram.
+	protected void touch() {
+		updatedAt = Instant.now();
+	}
+
 	@PreUpdate
 	void onUpdate() {
 		updatedAt = Instant.now();

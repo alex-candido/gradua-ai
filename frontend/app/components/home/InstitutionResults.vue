@@ -41,11 +41,11 @@ const groups = computed(() => {
 <style>
 .gradua-home-institution-results {
   @apply mt-8 space-y-10;
-  .institution-results-count { @apply text-sm text-muted; }
+  .institution-results-count { @apply text-sm text-muted-foreground; }
   .institution-results-empty { @apply flex flex-col items-center gap-1 py-10 text-center; }
-  .institution-results-empty-icon { @apply mb-2 size-8 text-muted; }
+  .institution-results-empty-icon { @apply mb-2 size-8 text-muted-foreground; }
   .institution-results-empty-title { @apply font-semibold; }
-  .institution-results-empty-text { @apply mb-4 text-sm text-muted; }
+  .institution-results-empty-text { @apply mb-4 text-sm text-muted-foreground; }
   .institution-group-head { @apply mb-4 flex items-center justify-between; }
   .institution-group-title { @apply flex items-center gap-2 font-display text-lg font-bold; }
   .institution-group-total { @apply rounded-full bg-brand-soft px-2 py-0.5 font-sans text-xs font-semibold text-brand; }

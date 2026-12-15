@@ -1,6 +1,6 @@
 # Gradua Aí: mapa de seções e componentes
 
-Data: 09/12/2026. Status: aprovado (09/12/2026), com a curadoria de blocks.
+Data: 09/12/2026. Status: em revisão (14/12/2026: passo a passo só cria, rota `/app/new`, edição nas folhas do `/app`).
 Base: [04-ui-ux.md](04-ui-ux.md) (áreas, telas, shadcn-vue).
 
 ## 1. Método
@@ -22,7 +22,33 @@ Nada de tela desenhada solta. Cada tela é montada de peças definidas antes, em
 - **Celular primeiro**; no computador a tela ganha largura, não outra estrutura.
 - Lógica nos composables; o template só liga (padrão já combinado).
 
-**Curadoria de blocks (decisão do usuário, 09/12):** cada seção parte de um block de referência de qualidade, não do zero. Para cada seção, 2–3 candidatos lado a lado com link (shadcn-vue blocks, shadcn/ui blocks, bibliotecas da comunidade como shadcnblocks e Origin UI); o usuário escolhe; o escolhido fica registrado na seção; a adaptação recebe as nossas cores, os componentes de domínio e os estados que os blocks não trazem, e é comparada com o original no `/ui`. Blocks em React são traduzidos para Vue (mesmos componentes); a licença de cada um é conferida antes de copiar — sem licença para copiar, o block vira só referência visual.
+**Curadoria de blocks (decisão do usuário, 09/12):** cada seção parte de um block de referência de qualidade, não do zero. Para cada seção, 2–3 candidatos lado a lado com link (shadcn-vue blocks, shadcn/ui blocks, bibliotecas da comunidade: [shadcn-ui-blocks.com](https://www.shadcn-ui-blocks.com/), [shadcnstudio.com/blocks](https://shadcnstudio.com/blocks), [shadcnuikit.com/blocks](https://shadcnuikit.com/blocks), shadcnblocks (tem versão em Vue), Tailark (landing), Aceternity UI (animações de landing), ReUI e Shadcn Space (app e painel, calendário), Origin UI Vue, Inspira UI e UI Thing (já em Vue/Nuxt), shadcn.io e outras); o usuário escolhe; o escolhido fica registrado na seção; a adaptação recebe as nossas cores, os componentes de domínio e os estados que os blocks não trazem, e é comparada com o original no `/ui`. Blocks em React são traduzidos para Vue (mesmos componentes); a licença de cada um é conferida antes de copiar — sem licença para copiar, o block vira só referência visual.
+
+**Fontes de referência** (todas entram na curadoria; licença conferida antes de copiar código):
+
+| Tipo | Biblioteca | Para quê | Observação |
+|---|---|---|---|
+| Blocks | [shadcn-vue blocks](https://www.shadcn-vue.com/blocks) | app e admin (sidebar, login, painel, calendário) | Vue, grátis; acessível pelo MCP `shadcnVue` |
+| Blocks | [shadcn-ui-blocks.com](https://www.shadcn-ui-blocks.com/) | landing (features, stats, CTA, footers) | grátis; React |
+| Blocks | [shadcnblocks](https://www.shadcnblocks.com/blocks) / [Vue](https://www.shadcnblocksvue.com) | landing e app; footer, navbar | grátis e pagos |
+| Blocks | [shadcnuikit](https://shadcnuikit.com/blocks) | herói, how it works, navbars | maioria paga (só referência visual) |
+| Blocks | [shadcnstudio](https://shadcnstudio.com/blocks) | bento, kanban, estatísticas | grátis e pagos |
+| Blocks | [Tailark](https://tailark.com/) | landing | |
+| Blocks | [ReUI](https://reui.io/) e Shadcn Space | app, painel, filtros, calendário | ReUI pago |
+| Blocks | [shadcn.io](https://www.shadcn.io/) | catálogo grande, MCP pago | independente do shadcn |
+| Componentes | [Kibo UI](https://www.kibo-ui.com/) | status, pill, kanban | aberto; React |
+| Componentes | [Dice UI](https://www.diceui.com/) | kanban, circular progress, stat | aberto; React |
+| Componentes Vue | Origin UI Vue, [Inspira UI](https://inspira-ui.com/), UI Thing | portes em Vue/Nuxt | Inspira = Magic UI/Aceternity em Vue |
+| Animação | [Magic UI](https://magicui.design/docs/components) | number ticker, progresso circular, confete, animated beam, blur fade | React + motion |
+| Animação | [Aceternity UI](https://ui.aceternity.com/) | efeitos de landing | React |
+| Animação | [Animata](https://animata.design/components) | timeline animada, progress, counter | React |
+| Animação | [Cult UI](https://www.cult-ui.com/docs/components) | onboarding, wizard expandable, dynamic island, toast | React + motion |
+| Animação | [Eldora UI](https://www.eldoraui.site/docs/components) | título palavra por palavra, badge animado, botão brilhante | React |
+| Animação | [Lukacho UI](https://ui.lukacho.com/components) | fundo do herói (grid beam), skeleton, marquee | React |
+| Tema | [tweakcn](https://tweakcn.com/) | editar o tema; colar o `:root` em `theme.css` | |
+| Produtos | Stellic, Coursicle, Degree Works, MyPlan | fluxos de planejamento acadêmico | só referência de produto |
+
+Componentes de animação em React são refeitos com a animação do Vue e do Tailwind, sem acrescentar `motion`.
 
 **Para cada página:** objetivo (uma frase), ação principal, seções em ordem, componentes de cada seção, estados, diferença celular × computador.
 
@@ -50,14 +76,19 @@ Nada de tela desenhada solta. Cada tela é montada de peças definidas antes, em
 
 Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, `--accent` = laranja, `--success` = verde, `--muted`, `--border`…). Fontes: Space Grotesk nos títulos, Inter no texto.
 
+**Botão (13/12, referência [shadcn/studio](https://shadcnstudio.com/docs/components/button)):** principal com volume (brilho branco por dentro, contorno fino e sombra pequena), 40 px de altura, cantos de 10 px e mais espaço nas laterais; secundário e contorno com sombra leve. Variações novas: `highlight` (laranja com volume, ação de destaque) e as claras coloridas `success`, `warning` e `destructive` (fundo claro, texto na cor).
+
+**Botões por caso (14/12, seção no `/ui`):** ação principal escura com seta que anda; ao lado dela, a clara (`secondary`); passo a passo com "Voltar" só texto e "Continuar" escuro; salvar com ícone à esquerda; "Tentar de novo" com contorno e ícone; "Ver mais" com contorno na largura toda e seta para baixo; filtro com contagem em bolinha; limpar e cancelar só texto; páginas de apoio como link com seta; só ícone redondo com contorno; ação que apaga em vermelho claro com lixeira.
+
 ### Camada 2: domínio
 
 | Componente | Para que serve | Onde aparece | Variações / estados |
 |---|---|---|---|
 | `InstitutionCard` | uma universidade no catálogo | `/`, busca | com logo/sigla, nº de cursos, cidade; carregando |
 | `CourseCard` | um curso | universidade, busca, criar o plano | grau, turno, campus; selecionado |
-| `ComponentChip` | **a cadeira**, sempre igual | linha do tempo, folha, página do curso, semana, criar o plano | feita, em curso, planejada, disponível, bloqueada (pré-requisito), fixada, reprovada; com a cor da cadeira; compacto ou completo |
-| `TermColumn` | **um semestre** com suas cadeiras | linha do tempo, página do curso, compartilhado | passado (verde), atual ("agora"), futuro; carga e nº de cadeiras; acima do limite |
+| `ComponentChip` | **a cadeira**, sempre igual | linha do tempo, folha, página do curso, semana, criar o plano | feita, em curso, planejada, disponível, bloqueada (pré-requisito), fixada, reprovada; linha extra opcional ("Exige: …"); **um formato só** |
+| `TermColumn` | **um semestre** com suas cadeiras | linha do tempo, página do curso, compartilhado | passado (verde), atual ("agora"), futuro; carga e nº de cadeiras (ou "3 de 5 feitas"); acima do limite; ação no topo ("Marcar todas") |
+| `TermTimeline` | **a linha do tempo de semestres**, a mesma em todas as telas | criar o plano (o que já cursou e o resultado), `/app`, compartilhado | rola para o lado com setas no computador e deslizando no celular; cada semestre é um `TermColumn` |
 | `ProgressRing` | % concluído | topo do app, compartilhado, perfil | tamanho grande e pequeno; toque abre detalhes |
 | `GraduationForecast` | formatura prevista | topo do app, modo simulação, compartilhado | normal; comparando ("2030.1 → 2030.2", melhor/pior) |
 | `RequirementGroups` | quanto falta por grupo (obrigatórias, optativas, atividades) | detalhes do progresso, página do curso | barras por grupo |
@@ -70,17 +101,24 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | `CurriculumPicker` | escolher a estrutura curricular de um curso | página do curso, criar o plano | atual marcada; antigas; fora do catálogo |
 | `ScheduleInput` | o horário de uma cadeira | Minha semana | colar código do SIGAA (`24M12`) com prévia; ou dias e horas manuais; sala e professor opcionais; código inválido |
 
+### Regra de padronização
+
+- Semestres aparecem sempre pela `TermTimeline`; não existe outra lista ou carrossel de semestres.
+- A cadeira (`ComponentChip`) tem um formato só em todas as telas.
+- Antes de ser usada numa tela, a peça existe no `/ui`.
+- Variação nova entra na peça, como propriedade, e não na tela.
+
 ## 4. Páginas
 
 ### `/` (primeira página)
 
 - **Objetivo:** quem chega entende em segundos o que o Gradua Aí faz e acha a sua universidade.
-- **Ação principal:** "Começar meu plano" (vai para `/app/start`).
+- **Ação principal:** "Começar meu plano" (vai para `/app/new`).
 - **Seções, em ordem:**
 
 | # | Seção | Componentes | Notas |
 |---|---|---|---|
-| 1 | `LandingHero` | título, subtítulo, `Button` "Começar meu plano", `Command` de busca ("sua universidade ou curso") | a busca leva direto à universidade ou ao curso |
+| 1 | `LandingHero` | título, frase curta, busca em pílula com "Buscar" dentro (lista no formato `Command`, com grupos Universidades e Cursos, setas, Enter e Esc) e, embaixo, os botões "Começar meu plano" (principal com volume) e "Ver como funciona" (cinza claro), no estilo da home da shadcn/studio; celular ilustrado (`IllustrationHeroPhone`) | revisto em 14/12: a busca leva direto à universidade ou ao curso; sem resultado, sugere pedir a universidade; a lista abre por cima da página, sem corte |
 | 2 | `InstitutionGrid` | `InstitutionCard` × N, filtro por estado | como no Coursicle; "Sua universidade não está aqui?" com pedido |
 | 3 | `Tutorial` | 3 passos com o app de verdade em movimento: escolher o curso → marcar o que cursou → ver a formatura | peça de maior cuidado da landing; usa `ComponentChip`, `TermColumn`, `GraduationForecast` com dados de exemplo |
 | 4 | `FeatureHighlights` | `Card` × 3–4: plano até a formatura, ciclo do semestre, minha semana, E se? | cada um com uma imagem real da tela |
@@ -92,6 +130,15 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 ### `/app` (Meu curso)
 
+- **Referências escolhidas (11/12):** barra de cima com abas, sem menu lateral ([shadcnblocks Dashboard 10](https://www.shadcnblocks.com/block/dashboard10)); linha de números no topo ([shadcn/studio Dashboard Shell 10](https://shadcnstudio.com/blocks/dashboard-and-application/dashboard-shell)); semestres como quadro, com contagem no cabeçalho da coluna ([ReUI Kanban Board 3](https://reui.io/blocks/application/kanban-board/kanban-board-3)). Os três são pagos: só referência visual.
+- **Feito (11/12):** `AppTopBar` (curso, abas Meu curso / Minha semana, conta), `CourseStat` × 4 (% feito, formatura, semestres que faltam, próximo semestre), `TaskCard` (e-mail não confirmado; cadeiras fora do plano; "Agora não" esconde), `TermTimeline` com "Já feitas" (4 visíveis, "Ver as outras") e os semestres do plano; `AppTabBar` no celular. O plano vem do rascunho do `/app/new` guardado no navegador (store `plan`); guardar o plano na conta depende de uma parte nova do backend.
+- **Referências da T08 (14/12):** "Primeiros passos" como lista aberta com contagem, fechar e a ação de cada passo ao lado ([shadcnblocks Onboarding 3](https://www.shadcnblocks.com/block/onboarding3), pago: só visual); troca de curso no nome do curso, no padrão do seletor de times ([shadcn-vue sidebar-07](https://www.shadcn-vue.com/blocks/sidebar#sidebar-07), grátis), em menu no computador e folha por baixo no celular; folha "Preferências" ao lado no computador ([Sheet](https://www.shadcn-vue.com/docs/components/sheet)) e por baixo no celular, com as horas em número grande e − e + ([Drawer](https://www.shadcn-vue.com/docs/components/drawer)).
+- **Feito na T08 (14/12):** `PanelSheet` (folha do painel, ao lado ou por baixo), `NumberStepper`, `FirstSteps` e `CourseSwitcher` no `/ui`; o `/app` lê os planos da conta, troca de curso (sempre visível, para dar acesso a "Adicionar outro curso" e "Encerrar este curso" mesmo com um curso só), encerra com confirmação, mostra "Primeiros passos" por plano e a folha "Preferências" (`PATCH`). Com "Primeiros passos" na tela, o aviso de e-mail sai do `TaskCard`.
+- **Endereços (14/12):** `/app/<id do plano>` e `/app/<id do plano>/week`; `/app` redireciona para o último curso aberto. A troca de curso muda o endereço.
+- **Folha da cadeira no `/app` (14/12):** a mesma `ComponentSheet` da página do curso (referência já escolhida, shadcn/studio Product Quick View 1), com a peça `AdjustmentForm` no topo: pílulas da ação (Fixar em…, Adiar para…, Tirar do plano, este só para optativa), um `Select` do semestre e "Salvar e refazer o plano"; "Desfazer ajuste" quando há ajuste. A cadeira ajustada leva um ícone no `ComponentChip`; as tiradas do plano ficam em "Fora do plano", abaixo da linha do tempo.
+- **Configurações → Conta, dados e exclusão (14/12):** referências shadcn/studio Account Settings 13, 03 e 01 (pagas, só visual). Fim da aba Conta com duas linhas `SettingsActionRow` (título, frase e ação à direita; no celular a ação desce): "Baixar meus dados" e "Excluir conta", o vermelho só no botão. A confirmação é um `Dialog` pequeno (`SettingsDeleteAccountDialog`) com o campo da senha ou EXCLUIR, e "Excluir conta" só ativo com o campo preenchido. Desde 15/12 o texto explica que a conta sai do ar e é apagada de vez em 30 dias, e que basta entrar de novo para mantê-la.
+- **Conta arquivada (15/12):** **Referências escolhidas:** o aviso de aceite pendente da própria janela de entrar (escolhido) e o AlertDialog do shadcn-vue (descartado, para não ter dois jeitos de mostrar o mesmo tipo de decisão). Tela `restore` na janela de entrar (`AuthModal`): abre sozinha quando o `/me` traz `deletesAt`, não fecha por fora; título com os dias que faltam, frase com a data em que tudo é apagado, botão "Manter minha conta" e, embaixo, "Não quer manter? Sair da conta". Manter recarrega a página.
+- **Edição (14/12):** sem "Ajustar respostas". Curso na troca de curso do topo; histórico na folha "Seu histórico" (a mesma lista do passo "O que já cursou"); preferências na folha "Preferências"; cadeira na `ComponentSheet`. Cada folha salva na conta e recalcula o plano.
 - **Objetivo:** a aluna sabe onde está no curso e o que fazer agora.
 - **Ação principal:** a do `TaskCard` (quando houver); sem pendência, tocar numa cadeira para ajustar.
 - **Seções, em ordem:**
@@ -106,10 +153,10 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 | — | `ComponentSheet` | `Sheet` | abre ao tocar numa cadeira |
 | — | `AppTabBar` | Curso, Semana | só no celular, embaixo |
 
-- **Estados:** sem plano → vai para `/app/start`; sem conta → rascunho no navegador, com aviso "Salve para não perder" e `Button` "Salvar"; carregando → `Skeleton` do anel e de três colunas.
+- **Estados:** sem plano → vai para `/app/new`; sem conta → rascunho no navegador, com aviso "Salve para não perder" e `Button` "Salvar"; carregando → `Skeleton` do anel e de três colunas.
 - **Celular × computador:** no celular, a linha do tempo mostra 1,2 semestre (o próximo aparece cortado, convidando a deslizar) e a folha abre por baixo; no computador, 4–5 semestres e a folha abre ao lado.
 
-### `/app/start` (criar o plano)
+### `/app/new` (criar o plano; antes `/app/start`)
 
 - **Objetivo:** em poucos minutos, a aluna sai com um plano que é a cara da situação dela.
 - **Ação principal:** "Continuar" em cada passo; no fim, "Ver meu plano".
@@ -117,17 +164,22 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 | Passo | Pergunta | Componentes | Notas |
 |---|---|---|---|
-| 1 | Qual a sua universidade? | `Command` de busca + `InstitutionCard` | as mais usadas aparecem antes de digitar |
-| 2 | Qual o seu curso? | busca + `CourseCard` (campus, turno) | filtro por campus quando houver vários |
-| 3 | Qual a sua estrutura curricular? | `Card` por estrutura, a atual marcada como "a mais comum" | pula sozinho se só houver uma; texto curto explicando o que é |
-| 4 | Quando você entrou? | `Select` de período (2025.2…) | mostra "você está no Nº semestre" calculado pelo calendário |
-| 5 | O que você já cursou? | `TermShortcut` + lista por semestre com `ComponentChip` marcável | o atalho marca tudo até o semestre anterior; depois ajusta (ex.: tocar em Cálculo II → "reprovei"); busca de cadeira para achar rápido |
+| 1 | Qual a sua universidade? | busca + filtro por tipo (pílulas) e estado (`Select`) + cartões em grade | sem filtro, mostra as 6 mais buscadas; com filtro, 12 por vez e "ver mais" |
+| 2 | Qual o seu curso? | busca + `Select` de campus, grau e turno + cartões agrupados por campus | o grupo mostra a quantidade de cursos; o nome do curso vem sem o campus |
+| 3 | Qual a sua estrutura curricular? | `Select` com a estrutura em vigor já marcada | sempre aparece; abaixo, carga total e nº de semestres |
+| 4 | Quando você entrou? | botões de período, do mais recente ao mais antigo, cada um com "Nº sem." | embaixo, uma linha: "Em 2026.2, você está no 6º semestre" |
+| 5 | O que você já cursou? | abas Obrigatórias (atalho + `TermTimeline`), Optativas (busca + cadeiras), Atividades (horas feitas de cada uma) | a cadeira mostra o que exige (e o sugerido, marcado como não oficial); progresso na barra de baixo; aviso de cadeira sem pré-requisito |
+| 6 | Como você quer cursar? | trilha (cartões, se o curso tiver), horas por semestre, cadeiras por semestre | horas mostram quanto dá por semana; cadeiras acima do que cabe nas horas ficam bloqueadas |
 | — | Gerando seu plano | animação curta montando as colunas | não é espera falsa: é o cálculo de verdade |
-| — | Seu plano está pronto | `ProgressRing`, `GraduationForecast`, prévia da `TermTimeline` | "Ver meu plano" → `/app`; sem conta, "Salvar" → cadastro |
+| — | Seu plano está pronto (`/app/new/result`, variação A escolhida em 14/12) | `ProgressRing` + frase com %, semestres que faltam e formatura; barras por grupo pequenas; "Como o plano foi montado" em dois grupos, "Seu curso e histórico" (estrutura, ingresso, já feitas) e "Suas preferências" (trilha, carga, cadeiras); tocar volta ao passo; cartão "Seu próximo semestre" com as 3 primeiras cadeiras, "+N" e horas por semana; "Ver todos os semestres" abre uma folha por baixo com a `TermTimeline`; lista "Com o plano salvo" (ajustar cadeiras, registrar cada semestre, simular "E se?") | botão "Salvar meu plano" (com conta: "Abrir meu curso"), no tamanho normal também no celular → `/app`; sem conta, abre o cadastro; "Ajustar respostas" volta às cadeiras feitas |
 
+- **Passos na URL (14/12):** cada passo tem endereço próprio: `/app/new/institution`, `/course`, `/curriculum`, `/entry`, `/completed`, `/preferences` e o resultado em `/app/new/result`. A URL guarda só o passo; as respostas ficam na sessão da aba (sobrevivem a recarregar e ao cadastro). Entrar em `/app/new` sem passo, ou por "Planejar este curso", sempre começa uma criação nova; depois de salvo, nada se edita por aqui: a edição fica nas folhas do `/app` (14/12). Não dá para pular passo: um endereço adiante do que já foi respondido volta para o primeiro passo que falta (substituindo a entrada do histórico, sem mensagem). "Continuar" empilha no histórico, então o Voltar do navegador e do celular volta um passo. Recarregar o resultado refaz o cálculo; sem respostas suficientes, volta ao passo que falta.
+- **Passos que aparecem (14/12):** o passo da estrutura some quando o curso só tem uma; entrando por "Planejar este curso", universidade e curso somem da contagem (corrigir pelo trilho de respostas devolve os passos). O "Passo N de M" conta só os que aparecem.
+- **Rascunho × plano salvo (14/12):** o rascunho da criação fica na sessão da aba e some ao fechar; "Salvar meu plano" copia as respostas para o plano salvo, que é o que o `/app` mostra (no navegador até a parte A3 guardar na conta).
+- **Padrão dos passos (14/12):** pergunta + uma linha de ajuda; um só cartão de escolha (`StartChoiceCard`, com versão compacta para períodos e opções de carga); filtro único (`StartFilters`: pílulas do filtro principal + os outros filtros em selects na mesma linha no computador, e no botão "Filtros" com folha por baixo só no celular); a escolha feita fica sempre à vista; "O que já cursou" em lista de semestres que abre e fecha; no celular, "Continuar" largo e fixo embaixo.
 - **Guia do primeiro uso:** na primeira abertura do `/app` depois daqui, três dicas curtas apontando a formatura, uma cadeira ("toque para ajustar") e o "E se?". Pode pular; não volta depois.
 - **Estados:** catálogo carregando (`Skeleton` dos cartões); universidade sem o curso (pedido de inclusão); sem conta, o progresso dos passos fica no navegador e sobrevive a recarregar a página.
-- **Celular × computador:** no celular, tela cheia com o botão "Continuar" fixo embaixo; no computador, cartão central largo e, no passo 5, os semestres lado a lado.
+- **Celular × computador:** no celular, tela cheia com o botão "Continuar" fixo embaixo; no computador, cartão central da mesma largura em todos os passos; os semestres sempre na `TermTimeline`.
 
 ### `/app/week` (Minha semana)
 
@@ -164,11 +216,12 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 - **Estados:** carregando (`Skeleton` dos cartões); busca sem resultado ("não achou o curso?" com pedido de inclusão); universidade inexistente → página "não encontrado" com a busca de universidades.
 - **Celular × computador:** no celular, filtros num `Sheet` aberto por um botão "Filtrar"; no computador, filtros em linha acima da lista e cartões em 3 colunas.
+- **Referências escolhidas (13/12):** herói com título em dois tons e linha de números com fio em cima ([Tailark Dusk Stats](https://tailark.com/blocks/dusk/stats), gratuito); barra de busca com título e contagem, busca, agrupar e `Select` numa linha só ([shadcn/studio Datatable Grouping 01](https://shadcnstudio.com/blocks/datatable/datatable-grouping), pago: só referência visual); cartões discretos em grade de 3 colunas ([Tailark Quartz Integrations](https://tailark.com/blocks/quartz/integrations), pago: só referência visual).
 
 ### `/institutions/:slug/courses/:course` (o curso)
 
 - **Objetivo:** a pessoa entende como é o curso (duração, cadeiras, pré-requisitos) e decide planejar.
-- **Ação principal:** "Planejar este curso" (→ `/app/start?course=…&curriculum=…`).
+- **Ação principal:** "Planejar este curso" (→ `/app/new?course=…&curriculum=…`).
 - **Seções, em ordem:**
 
 | # | Seção | Componentes | Notas |
@@ -186,7 +239,8 @@ Cores: as variáveis do shadcn recebem a nossa paleta (`--primary` = petróleo, 
 
 - **SEO:** título e descrição próprios ("Grade de Engenharia de Computação da UFC: cadeiras, pré-requisitos e duração"); é a página que as pessoas acham no Google.
 - **Estados:** carregando; curso fora do catálogo → aviso "este curso saiu do catálogo em …" sem o botão de planejar; estrutura inexistente na URL → abre a atual com aviso.
-- **Celular × computador:** no celular, a aba Semestres mostra os semestres empilhados (não em linha do tempo), e o mapa abre em tela cheia com zoom; no computador, semestres em colunas lado a lado.
+- **Celular × computador:** os semestres ficam sempre na `TermTimeline` (no celular, deslizando para o lado; no computador, com setas); o mapa abre em tela cheia com zoom no celular.
+- **Referências escolhidas (13/12):** duas colunas com o conteúdo à esquerda e um cartão fixo à direita com a estrutura e "Planejar este curso" ([shadcn/studio Product Overview 10](https://shadcnstudio.com/blocks/ecommerce/product-overview), pago: só referência visual); folha da cadeira com selo, título, linha de dados e listas "Exige" e "Libera" ([shadcn/studio Product Quick View 1](https://shadcnstudio.com/blocks/ecommerce/product-quick-view), pago: só referência visual). A API não tem ementa: a folha mostra carga, semestre, pré-requisitos e o que a cadeira libera.
 
 ### Modais
 
@@ -200,13 +254,16 @@ Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subind
 | Tela | Conteúdo | Notas |
 |---|---|---|
 | `login` | `Button` "Entrar com Google", `Separator` "ou", e-mail, senha (com mostrar/ocultar), "Entrar"; links "Esqueci a senha" e "Criar conta" | |
-| `signup` | Google, nome, e-mail, senha com indicador de força simples, "Criar conta"; link para termos e privacidade | vindo do "Salvar" do rascunho, o título muda para "Salve seu plano" e explica que o rascunho vira o plano |
+| `signup` | Google, nome, e-mail, senha com indicador de força simples, caixa obrigatória "Li e aceito os Termos de uso e a Política de privacidade" (links em nova aba), "Criar conta" | vindo do "Salvar" do rascunho, o título muda para "Salve seu plano" e explica que o rascunho vira o plano |
 | `forgot` | e-mail, "Enviar link" → estado "Enviamos um link para …" com "reenviar" depois de 60 s | resposta igual para e-mail que não existe |
 | `reset` | nova senha, "Criar nova senha" → vai para `login` com aviso de sucesso | token inválido: texto + "pedir novo link" |
+| `consent` | caixa obrigatória com os dois links e "Continuar"; sem fechar e sem clicar fora | abre sozinho quando o `/me` diz `consentRequired` (primeiro login pelo Google ou texto novo) |
 | `confirm` | carregando → "E-mail confirmado" ou "link inválido" + "reenviar" | abre sozinho pelo link do e-mail |
 
 - **Estados:** enviando (botão com `Spinner`, campos travados); erro de credencial (mensagem genérica no `Alert`); Google com erro (`?error=google`) no `Alert`.
 - **Depois de entrar:** fecha e fica na mesma página; se veio do "Salvar", o rascunho é salvo e aparece o `Sonner` "Plano salvo".
+- **Referências escolhidas (13/12):** cartão centrado com Google em cima, separador "ou continue com", "Esqueci a senha" ao lado do rótulo da senha, link para criar conta e linha de termos embaixo ([shadcn-vue login-03](https://www.shadcn-vue.com/blocks/login), MIT). Abre no `Dialog`; no celular, ocupa a largura e fica presa ao rodapé.
+- **Variação escolhida (13/12, troca o visual da linha acima):** janela dividida. À esquerda, painel na cor primária com o traçado do logo, a frase "Do primeiro semestre à formatura, num plano só." e três vantagens da conta; à direita, o formulário. Usada em **entrar** e **criar conta** (largura `3xl`). Esqueci a senha, nova senha, confirmar e-mail e aceite ficam numa janela estreita, sem o painel. No celular, entrar e criar conta ocupam a tela toda, com o painel reduzido a uma faixa no topo (X, traçado do logo e a frase) e campos de 48 px; as janelas estreitas continuam presas ao rodapé. Todo campo tem texto de exemplo (nome, e-mail, senha).
 
 #### Configurações (`?settings=`)
 
@@ -216,8 +273,9 @@ Regras comuns: no computador, `Dialog` centralizado; no celular, `Drawer` subind
 | Seção | Conteúdo | Parte |
 |---|---|---|
 | Conta | `Avatar` com iniciais, nome (salvar), e-mail com situação da confirmação e "reenviar" | A2 |
+| Conta (fim) | "Seus dados" (baixar o JSON) e "Excluir conta" (confirma com a senha, ou digitando EXCLUIR quem só entra pelo Google; arquiva por 30 dias, e entrar de novo mostra o aviso para manter a conta) | A3 |
 | Segurança | trocar senha (atual + nova) ou, sem senha, "criar senha" pelo link; Google ligado ou não | A2 |
-| Dados | exportar o plano (PDF, agenda `.ics`), excluir a conta (com confirmação digitando o e-mail) | A3 |
+| Dados | exportar o plano (PDF, agenda `.ics`) | depois |
 | Notificações | lembretes de início e fim de semestre (`Switch`) | B |
 | Perfil público | ligar, escolher blocos, endereço `/u/…`, ver como os outros veem | D |
 
@@ -270,7 +328,7 @@ Identidade de ferramenta: densa, legível, previsível. Mesma paleta e tipografi
 ### `/s/:code` (plano compartilhado)
 
 - **Objetivo:** quem recebe o link entende em segundos onde o aluno está no curso.
-- **Ação principal:** para quem não tem conta, "Planejar o meu curso" (→ `/app/start?course=…`).
+- **Ação principal:** para quem não tem conta, "Planejar o meu curso" (→ `/app/new?course=…`).
 - **Seções:** cabeçalho mínimo (`Logo`, sem menu); `CourseStatus` com `ProgressRing`, `GraduationForecast`, curso e universidade, primeiro nome do aluno; se o aluno escolheu mostrar o plano, `TermTimeline` em modo leitura (sem folha de ações) e, se houver, a `WeekGrid` do semestre atual; rodapé "Feito com o Gradua Aí" + chamada.
 - **Nunca aparece:** reprovações, trancamentos, e-mail, cenários.
 - **Estados:** link desligado ou inexistente → "não encontrado" (sem dizer qual dos dois); `noindex`.
@@ -298,7 +356,7 @@ O mapa está completo. O protótipo (branch `ui-ux`, modo mock) segue a ordem do
 2. Curadoria de blocks e camada 2: os blocks escolhidos e os componentes de domínio no `/ui`, com todos os estados, aprovados antes das telas.
 3. Layouts: landing, app, admin, conteúdo.
 4. Landing: `/`, universidade, curso.
-5. App: `/app/start`, `/app`, `/app/week`.
+5. App: `/app/new`, `/app`, `/app/week`.
 6. Modais.
 7. Admin.
 8. Compartilhado, perfil e conteúdo.
@@ -326,7 +384,7 @@ Quarta leva:
 13. Modais viram `Drawer` de baixo no celular e abrem pela URL (o "voltar" fecha).
 14. "Entrar com Google" como primeira opção quando ligado.
 15. Cadastro vindo do "Salvar" do rascunho com título e texto próprios ("Salve seu plano").
-16. Configurações ganham a seção Dados (exportar e excluir) na A3; excluir pede para digitar o e-mail.
+16. Configurações → Conta ganha, no fim, "Seus dados" e "Excluir conta" na A3; excluir pede a senha, ou EXCLUIR para quem só entra pelo Google.
 
 Quinta leva:
 17. Admin com `Sidebar` do shadcn e cor só para situação.

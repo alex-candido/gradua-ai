@@ -73,7 +73,7 @@ public class CurriculumService {
 		return new TranscriptCheck(report, CoherenceAlerts.of(curriculum, informed));
 	}
 
-	private PlanView plan(Curriculum curriculum, List<String> done, Map<String, Integer> hours, String trackSlug,
+	public PlanView plan(Curriculum curriculum, List<String> done, Map<String, Integer> hours, String trackSlug,
 			PlanOptions requested) {
 		var track = Optional.ofNullable(trackSlug).flatMap(curriculum::findTrack);
 		var limits = curriculum.getLimits();
@@ -138,6 +138,7 @@ public class CurriculumService {
 				.filter(item -> item.prerequisite().isSatisfiedBy(before))
 				.map(CurriculumComponent::getComponent)
 				.filter(c -> !upToHere.contains(c.getCode()))
+				.filter(c -> !options.isDropped(c.getCode()))
 				.filter(c -> !options.isDeferred(c.getCode(), term.number()))
 				.filter(c -> term.hours() + c.getWorkloadHours() <= options.maxHoursWithAdded())
 				.map(c -> c.getCode())

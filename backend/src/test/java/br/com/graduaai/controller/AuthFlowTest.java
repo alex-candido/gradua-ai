@@ -125,7 +125,7 @@ class AuthFlowTest {
 
 	private ResultActions register(String email, String password) throws Exception {
 		return mvc.perform(post("/api/v1/public/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password)));
+				.content("{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\",\"acceptedTerms\":true}".formatted(email, password)));
 	}
 
 	private ResultActions login(String email, String password) throws Exception {

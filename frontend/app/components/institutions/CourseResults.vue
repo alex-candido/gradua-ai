@@ -40,13 +40,13 @@ const found = computed(() => props.campuses.reduce((n, c) => n + c.courses.lengt
 <style>
 .gradua-institutions-course-results {
   @apply mt-8 space-y-8;
-  .course-results-count { @apply text-sm text-muted; }
+  .course-results-count { @apply text-sm text-muted-foreground; }
   .course-results-empty { @apply flex flex-col items-center gap-1 py-10 text-center; }
-  .course-results-empty-icon { @apply mb-2 size-8 text-muted; }
+  .course-results-empty-icon { @apply mb-2 size-8 text-muted-foreground; }
   .course-results-empty-title { @apply font-semibold; }
   .campus-group-head { @apply mb-4 flex flex-wrap items-center justify-between gap-2; }
   .campus-group-title { @apply flex flex-wrap items-baseline gap-x-3 font-display text-lg font-bold; }
-  .campus-group-meta { @apply font-sans text-sm font-normal text-muted; }
+  .campus-group-meta { @apply font-sans text-sm font-normal text-muted-foreground; }
   .campus-group-more { @apply inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline; }
   .campus-group-grid { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
 }

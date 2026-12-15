@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026. Status: aprovado (blocos 1 a 4).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -19,6 +19,7 @@ Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrati
 erDiagram
   users ||--o{ user_identities : "entra com"
   users ||--o{ user_tokens : "recebe"
+  users ||--o{ user_consents : "aceita"
   users ||--o{ users_roles : ""
   roles ||--o{ users_roles : ""
   roles ||--o{ roles_privileges : ""
@@ -41,9 +42,10 @@ erDiagram
 | `enabled` | BOOLEAN | NOT NULL, padrão `true`; `false` bloqueia o login |
 | `email_verified_at` | TIMESTAMPTZ | nulo até confirmar o e-mail |
 | `last_login_at` | TIMESTAMPTZ | |
+| `archived_at` | TIMESTAMPTZ | nulo; preenchido quando a pessoa exclui a conta, que fica 30 dias para resgatar |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-Excluir a conta (LGPD) apaga a linha e tudo o que depende dela em cascata. Não há exclusão lógica.
+Excluir a conta (LGPD) primeiro a arquiva: `archived_at` preenchido, sessões encerradas, nada apagado. Entrar de novo nos 30 dias permite resgatar (limpa `archived_at`). Depois dos 30 dias, a tarefa manual do admin apaga a linha e tudo o que depende dela em cascata. Esse arquivamento de 30 dias é a única exclusão lógica do banco.
 
 ### `user_identities`: login com Google
 
@@ -69,6 +71,19 @@ Excluir a conta (LGPD) apaga a linha e tudo o que depende dela em cascata. Não 
 | `used_at` | TIMESTAMPTZ | nulo até ser usado; uso único |
 | `created_at` | TIMESTAMPTZ | NOT NULL |
 
+### `user_consents`: aceite dos termos e da política de privacidade
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | BIGINT | PK |
+| `user_id` | BIGINT | FK `users`, NOT NULL, ON DELETE CASCADE |
+| `document` | SMALLINT | NOT NULL; `1` = termos de uso, `2` = política de privacidade |
+| `version` | VARCHAR(10) | NOT NULL; data do texto aceito (`AAAA-MM-DD`) |
+| `ip_address` | INET | IP de quem aceitou; nulo se não vier |
+| `accepted_at` | TIMESTAMPTZ | NOT NULL |
+
+Único: (`user_id`, `document`, `version`). Só inserção: um texto novo gera um aceite novo, e o antigo fica como histórico. Sai junto com a conta (LGPD).
+
 ### `roles`, `privileges` e as junções
 
 | Tabela | Colunas | Regra |
@@ -83,7 +98,7 @@ Seed (migration):
 | Papel | Privilégios |
 |---|---|
 | `ROLE_STUDENT` | nenhum |
-| `ROLE_ADMIN` | `catalog:import`, `calendar:manage`, `users:read` |
+| `ROLE_ADMIN` | `catalog:import`, `calendar:manage`, `users:read`, `tasks:run` |
 | `ROLE_SUPERUSER` | os do admin + `users:manage`, `audit:read` |
 
 O superuser é criado na subida da aplicação a partir de variáveis de ambiente, se ainda não existir. Nunca pelo site.
@@ -101,6 +116,8 @@ O superuser é criado na subida da aplicação a partir de variáveis de ambient
 | `created_at` | TIMESTAMPTZ | NOT NULL |
 
 Só inserção: nenhuma linha é alterada ou apagada pela aplicação. Índice em `created_at`.
+
+As tarefas manuais do admin também ficam aqui. Ex.: `action` `tasks:purge-drafts`, `details` `{"deleted": 142, "olderThanDays": 30}`.
 
 ### `students`: o aluno
 
@@ -353,7 +370,7 @@ O que aconteceu de fato. Vale para todos os planos do aluno. Tudo é apagado em 
 
 ```mermaid
 erDiagram
-  students ||--o{ enrollments : "vínculos (1 ativo)"
+  students ||--o{ enrollments : "vínculos (N ativos)"
   curricula ||--o{ enrollments : "na estrutura"
   enrollments |o--o| enrollments : "veio de"
   enrollments ||--o{ student_terms : "semestres"
@@ -369,15 +386,20 @@ erDiagram
 |---|---|---|
 | `id` | BIGINT | PK |
 | `public_id` | UUID | NOT NULL, único |
-| `student_id` | BIGINT | FK `students`, NOT NULL, ON DELETE CASCADE |
+| `student_id` | BIGINT | FK `students`, ON DELETE CASCADE; nulo só em rascunho sem conta |
 | `curriculum_id` | BIGINT | FK `curricula`, NOT NULL (o catálogo nunca apaga) |
 | `entry_term` | VARCHAR(6) | NOT NULL; semestre de ingresso `AAAA.P` |
-| `status` | SMALLINT | NOT NULL; `0` ativo, `1` formado, `2` encerrado (mudou de curso ou estrutura, ou saiu) |
-| `closed_at` | TIMESTAMPTZ | nulo enquanto ativo; CHECK: preenchido se e só se `status <> 0` |
+| `status` | SMALLINT | NOT NULL; `0` ativo, `1` formado, `2` encerrado (mudou de curso ou estrutura, ou saiu), `3` rascunho (passo a passo ainda não salvo) |
+| `closed_at` | TIMESTAMPTZ | CHECK: preenchido se e só se `status` em (1, 2) |
+| `draft_token_hash` | VARCHAR(64) | SHA-256 do token do cookie do navegador que criou o rascunho; CHECK: só com `status = 3`, e obrigatório se `student_id` for nulo |
 | `previous_enrollment_id` | BIGINT | FK `enrollments`, ON DELETE SET NULL; o vínculo de onde veio (fluxo 5), para aproveitar o que foi cursado |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-Índice único parcial: (`student_id`) WHERE `status = 0`, ou seja, um vínculo ativo por aluno.
+CHECK: `student_id` preenchido se `status <> 3`. Índices: (`draft_token_hash`) WHERE `status = 3`; (`updated_at`) WHERE `status = 3`, para a limpeza.
+
+Rascunho: nasce quando o passo a passo escolhe o curso, já com o plano principal; cada passo atualiza `updated_at`. Com a pessoa logada, já nasce com `student_id`. Em "Salvar meu plano": `student_id` preenchido, `status = 0`, `draft_token_hash` nulo. A tarefa "Apagar rascunhos abandonados" apaga os de `status = 3` com `updated_at` há mais de 30 dias (cascata leva semestres, tentativas e plano). O cookie `gradua_draft` (HttpOnly, Secure, SameSite=Lax) guarda um token aleatório por navegador; vários rascunhos podem ter o mesmo hash.
+
+Índice único parcial: (`student_id`, `curriculum_id`) WHERE `status = 0`, ou seja, o aluno pode ter vários vínculos ativos (segunda graduação, dupla diplomação), mas só um por estrutura. Encerrar um vínculo é escolha do aluno ("Encerrar este curso") ou consequência de aceitar um cenário de mudança (fluxo 5).
 
 ### `student_terms`: um semestre do aluno
 
@@ -421,11 +443,11 @@ Semestres planejados não ficam aqui: são calculados pelo plano (bloco 4). Um s
 | `verified_at` | TIMESTAMPTZ | quando a conferência deu certo |
 | `imported_at` | TIMESTAMPTZ | NOT NULL |
 
-Único: (`enrollment_id`, `auth_code`). O PDF não é guardado: só os dados lidos dele viram `student_terms` e `attempts`. O selo "conferido" do perfil = existe um histórico com `verification = 1` no vínculo ativo.
+Único: (`enrollment_id`, `auth_code`). O PDF não é guardado: só os dados lidos dele viram `student_terms` e `attempts`. O selo "conferido" do perfil = existe um histórico com `verification = 1` no vínculo do curso mostrado.
 
 ## Bloco 4: planejamento
 
-O que o aluno pretende. Cada plano guarda só as escolhas; os semestres futuros são calculados a partir da trajetória (bloco 3), do catálogo (bloco 2) e destas tabelas. O plano sem conta (`/planner`) fica no navegador e só entra aqui quando o aluno cria a conta.
+O que o aluno pretende. Cada plano guarda só as escolhas; os semestres futuros são calculados a partir da trajetória (bloco 3), do catálogo (bloco 2) e destas tabelas. O plano de quem não tem conta também fica aqui, num vínculo em rascunho (bloco 3); o navegador não guarda plano.
 
 ```mermaid
 erDiagram

@@ -34,9 +34,12 @@ import br.com.graduaai.dto.AuditEntryResponse;
 import br.com.graduaai.dto.DataImportRequest;
 import br.com.graduaai.dto.DataImportResponse;
 import br.com.graduaai.dto.PageResponse;
+import br.com.graduaai.dto.TaskResponse;
+import br.com.graduaai.dto.TaskRunResponse;
 import br.com.graduaai.service.AdminService;
 import br.com.graduaai.service.AuditService;
 import br.com.graduaai.service.CalendarService;
+import br.com.graduaai.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -50,6 +53,7 @@ public class AdminController {
 	private final AdminService admin;
 	private final CalendarService calendar;
 	private final AuditService audit;
+	private final TaskService tasks;
 
 	// GET /api/v1/admin/dashboard
 	@Operation(summary = "Contagens e versão do catálogo")
@@ -83,6 +87,30 @@ public class AdminController {
 	public AdminUserResponse update(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@Valid @RequestBody AdminUserUpdateRequest body) {
 		return admin.setEnabled(me.getUserId(), publicId, body.enabled());
+	}
+
+	// GET /api/v1/admin/tasks
+	@Operation(summary = "Tarefas manuais, com quantos itens cada uma afetaria agora")
+	@GetMapping("/tasks")
+	@PreAuthorize("hasAuthority('tasks:run')")
+	public List<TaskResponse> tasks() {
+		return tasks.list();
+	}
+
+	// POST /api/v1/admin/tasks/purge-drafts
+	@Operation(summary = "Apaga os rascunhos de plano parados há mais de 30 dias")
+	@PostMapping("/tasks/purge-drafts")
+	@PreAuthorize("hasAuthority('tasks:run')")
+	public TaskRunResponse purgeDrafts(@AuthenticationPrincipal AuthenticatedUser me) {
+		return tasks.purgeDrafts(me.getUserId());
+	}
+
+	// POST /api/v1/admin/tasks/purge-accounts
+	@Operation(summary = "Apaga de vez as contas arquivadas há mais de 30 dias, com tudo delas")
+	@PostMapping("/tasks/purge-accounts")
+	@PreAuthorize("hasAuthority('tasks:run')")
+	public TaskRunResponse purgeAccounts(@AuthenticationPrincipal AuthenticatedUser me) {
+		return tasks.purgeAccounts(me.getUserId());
 	}
 
 	// GET /api/v1/admin/imports

@@ -29,6 +29,6 @@ form.gradua-curricula-term-shortcut(@submit.prevent="apply")
   .term-shortcut-label { @apply text-sm font-semibold; }
   .term-shortcut-select { @apply field h-9; }
   .term-shortcut-apply { @apply btn-primary h-9 px-4 text-sm; }
-  .term-shortcut-hint { @apply text-xs text-muted; }
+  .term-shortcut-hint { @apply text-xs text-muted-foreground; }
 }
 </style>

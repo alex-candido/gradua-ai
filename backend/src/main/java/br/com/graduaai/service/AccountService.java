@@ -26,6 +26,7 @@ public class AccountService {
 	private final UserRepository users;
 	private final UserIdentityRepository identities;
 	private final PasswordEncoder passwordEncoder;
+	private final ConsentService consentService;
 
 	@Transactional(readOnly = true)
 	public MeResponse getMe(Long userId) {
@@ -58,6 +59,13 @@ public class AccountService {
 		user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
 	}
 
+	@Transactional
+	public MeResponse acceptConsents(Long userId, String remoteAddress) {
+		var user = find(userId);
+		consentService.acceptCurrent(user, remoteAddress);
+		return toMe(user);
+	}
+
 	private User find(Long userId) {
 		return users.findById(userId).orElseThrow(() -> new NotFoundException("user.not-found"));
 	}
@@ -71,7 +79,8 @@ public class AccountService {
 		var authorities = AppUserDetailsService.authoritiesOf(user).stream()
 				.map(GrantedAuthority::getAuthority).sorted().toList();
 		return new MeResponse(user.getPublicId(), user.getName(), user.getEmail(), user.isEmailVerified(),
-				user.hasPassword(), loginMethods, roleNames(user), authorities);
+				user.hasPassword(), loginMethods, roleNames(user), authorities,
+				consentService.isRequired(user), user.deletesAt());
 	}
 
 	private static List<String> roleNames(User user) {

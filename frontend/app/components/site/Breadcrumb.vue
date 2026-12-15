@@ -15,7 +15,7 @@ nav.gradua-site-breadcrumb(aria-label="Trilha")
 <style>
 .gradua-site-breadcrumb {
   @apply text-sm;
-  .breadcrumb-list { @apply flex flex-wrap items-center gap-1.5 text-muted; }
+  .breadcrumb-list { @apply flex flex-wrap items-center gap-1.5 text-muted-foreground; }
   .breadcrumb-item + .breadcrumb-item::before { content: "›"; @apply mr-1.5 text-line; }
   .breadcrumb-link { @apply hover:text-brand hover:underline; }
   .breadcrumb-current { @apply font-medium text-ink; }

@@ -19,7 +19,7 @@ async function send() {
 
 <style>
 .gradua-auth-email-banner {
-  @apply border-b border-accent/30 bg-accent-soft text-sm text-ink;
+  @apply border-b border-highlight/30 bg-highlight-soft text-sm text-ink;
   .email-banner-text { @apply py-2; }
   .email-banner-button { @apply ml-2 font-semibold text-brand hover:underline; }
 }

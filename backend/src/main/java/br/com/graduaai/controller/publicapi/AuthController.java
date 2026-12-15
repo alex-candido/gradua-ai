@@ -63,7 +63,7 @@ public class AuthController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public MeResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
 			HttpServletResponse response) {
-		var user = authService.register(body);
+		var user = authService.register(body, request.getRemoteAddr());
 		accountEmailService.sendConfirmation(user.getId());
 		authenticate(user.getEmail(), body.password(), request, response);
 		return accountService.getMe(user.getId());

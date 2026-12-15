@@ -1,6 +1,6 @@
 # Spec A2: conta e acesso
 
-Data: 09/12/2026. Status: aprovada (09/12/2026).
+Data: 09/12/2026, revista em 13/12/2026. Status: aprovada (13/12/2026).
 Base: [01-produto.md](../../01-produto.md) (seções 6.3 e 10), [03-modelo-logico.md](../../03-modelo-logico.md) (bloco 1). Backend de login portado do BRZN.
 
 ## 1. Objetivo
@@ -10,8 +10,9 @@ Permitir criar conta, entrar (e-mail e senha ou Google), recuperar a senha e adm
 ## 2. Escopo
 
 **Entra**
-- Tabelas do bloco 1: `users`, `user_identities`, `user_tokens`, `roles`, `privileges`, `users_roles`, `roles_privileges`, `audit_entries`, `students`. Sessões do Spring Session JDBC.
+- Tabelas do bloco 1: `users`, `user_identities`, `user_tokens`, `user_consents`, `roles`, `privileges`, `users_roles`, `roles_privileges`, `audit_entries`, `students`. Sessões do Spring Session JDBC.
 - Cadastro, login, logout, confirmação de e-mail, esqueci a senha, trocar a senha, login com Google.
+- Aceite dos termos de uso e da política de privacidade, com data, versão e IP.
 - Superuser criado na subida a partir de variáveis de ambiente.
 - Modal de login (`?auth=`) e modal de configurações (abas Conta e Segurança).
 - `/admin`, `/admin/users`, `/admin/imports`, `/admin/catalog`, `/admin/calendar`, `/admin/audit`.
@@ -37,10 +38,12 @@ Portado do BRZN (`SecurityConfig`, `AppUserDetailsService`, `AppOidcUser`, `Goog
 - Senha com BCrypt, mínimo de 8 caracteres. Mensagem de login errado genérica (não revela se o e-mail existe).
 - Conta com `enabled = false` não entra.
 - Toda ação de admin e superuser grava uma linha em `audit_entries`.
+- IP real atrás do proxy com `server.forward-headers-strategy=framework` (o `ForwardedHeaderFilter` lê o `X-Forwarded-For` e corrige o `getRemoteAddr()`). O cabeçalho só vale vindo do proxy: a API não pode ser acessada direto, sem passar por ele.
 
 ## 5. Fluxos
 
-- **Cadastro:** nome, e-mail, senha → cria `users` + `students` + `ROLE_STUDENT`, entra logado e envia o e-mail de confirmação. Sem e-mail confirmado o aluno usa tudo, com um aviso no topo.
+- **Aceite:** a versão atual dos termos e da política é uma constante no código, trocada junto com o texto publicado. O cadastro exige `acceptedTerms = true` e grava os dois aceites com o IP. O `/me` diz se falta o aceite da versão atual (`consentRequired`); com ele, o site abre `?auth=consent`, que não fecha sem aceitar. Vale para quem entra pelo Google pela primeira vez e para todos quando o texto mudar.
+- **Cadastro:** nome, e-mail, senha e aceite → cria `users` + `students` + `ROLE_STUDENT`, entra logado e envia o e-mail de confirmação. Sem e-mail confirmado o aluno usa tudo, com um aviso no topo.
 - **Google:** primeiro login cria a conta (e-mail já confirmado); se já existe conta com o mesmo e-mail confirmado, liga o Google a ela.
 - **Esqueci a senha:** pede o e-mail → sempre responde "se existir, enviamos" → link com token de uso único (1 hora) → nova senha → encerra as outras sessões da pessoa.
 - **Confirmar e-mail:** link com token (24 horas); reenviar pelo aviso do topo.
@@ -74,7 +77,8 @@ Todas validadas em `GraduaProperties` e documentadas no `.env.example`.
 | `POST /api/v1/public/auth/password/reset` | público | troca a senha pelo token |
 | `POST /api/v1/public/auth/email/confirm` | público | confirma o e-mail pelo token |
 | `POST /api/v1/me/email/resend` | logado | reenvia a confirmação |
-| `GET /api/v1/me` | logado | conta, papéis, privilégios, formas de login |
+| `GET /api/v1/me` | logado | conta, papéis, privilégios, formas de login, se falta o aceite |
+| `POST /api/v1/me/consents` | logado | aceita a versão atual dos termos e da política |
 | `PATCH /api/v1/me` | logado | muda o nome |
 | `PUT /api/v1/me/password` | logado | troca a senha |
 | `GET /api/v1/public/auth/providers` | público | se o Google está ligado |
@@ -94,7 +98,7 @@ Login com Google pelas rotas do Spring (`/oauth2/authorization/google`), como no
 ## 9. Telas
 
 - **Cabeçalho:** "Entrar" sem login; com login, o nome e um menu (Configurações, Admin se for admin, Sair).
-- **Modal de login** (`?auth=login|signup|forgot|reset&token=`, também `?auth=confirm&token=`): troca entre as telas sem sair da página; depois de entrar, volta para onde estava.
+- **Modal de login** (`?auth=login|signup|forgot|reset&token=`, também `?auth=confirm&token=` e `?auth=consent`): troca entre as telas sem sair da página; depois de entrar, volta para onde estava.
 - **Modal de configurações:** Conta (nome, e-mail, situação da confirmação) e Segurança (trocar senha, Google ligado ou não).
 - **Aviso de e-mail não confirmado** no topo, com "reenviar".
 - **`/admin`:** menu lateral com Painel, Usuários, Importações, Catálogo, Calendário e Auditoria (este só para superuser).
@@ -104,6 +108,9 @@ Login com Google pelas rotas do Spring (`/oauth2/authorization/google`), como no
 
 - Cadastro cria conta, aluno e `ROLE_STUDENT`, e a pessoa sai logada.
 - E-mail repetido (sem diferenciar maiúsculas) é recusado com 409.
+- Cadastro sem `acceptedTerms` é recusado com 400; com ele, grava os dois aceites com versão e IP.
+- Conta do Google sem aceite tem `consentRequired = true` até `POST /me/consents`.
+- Com `X-Forwarded-For` vindo do proxy, o aceite grava o IP do aluno, e não o do proxy.
 - Login errado responde 401 com mensagem genérica; conta bloqueada não entra.
 - Sem login, `/api/v1/me` responde 401; aluno em `/api/v1/admin/**` responde 403; admin em `/api/v1/admin/audit` responde 403.
 - Token de nova senha usado ou vencido é recusado; usar o token encerra as outras sessões.
@@ -126,3 +133,5 @@ Testcontainers para repositories e fluxos de login (como o `AuthFlowIntegrationT
 4. Hierarquia de papéis: superuser também é admin e aluno nas regras (mas só tem `students` quem se cadastrou pelo site).
 5. Local sem Resend: e-mails no log.
 6. Sem limite de tentativas de login nesta parte (entra antes do lançamento, junto com o deploy).
+7. Aceite numa tabela própria (`user_consents`), com histórico por versão, em vez de colunas em `users`.
+8. A política de privacidade em `/transparency/privacy` precisa ser reescrita (conta, nome, e-mail, Google, sessão, IP do aceite, exclusão) antes de o cadastro ir ao ar.

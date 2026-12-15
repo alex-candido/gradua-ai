@@ -48,10 +48,10 @@ const parts = computed(() => {
     @apply max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-4xl;
     em { @apply not-italic text-brand; }
   }
-  .section-lead { @apply max-w-2xl pt-1 text-muted; }
+  .section-lead { @apply max-w-2xl pt-1 text-muted-foreground; }
   .section-tabs { @apply -mb-px flex gap-6 overflow-x-auto; }
   .section-tab {
-    @apply shrink-0 border-b-2 border-transparent pb-3 text-sm font-medium text-muted hover:text-ink;
+    @apply shrink-0 border-b-2 border-transparent pb-3 text-sm font-medium text-muted-foreground hover:text-ink;
     &.is-active { @apply border-brand font-semibold text-ink; }
   }
 
@@ -72,7 +72,7 @@ const parts = computed(() => {
     @apply max-w-3xl font-display text-2xl font-bold tracking-tight;
     em { @apply not-italic text-brand; }
   }
-  .section-text { @apply max-w-2xl space-y-3 leading-relaxed text-muted; }
+  .section-text { @apply max-w-2xl space-y-3 leading-relaxed text-muted-foreground; }
   .section-text a, .section-link { @apply font-semibold text-brand hover:underline; }
 
   .section-cards { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
@@ -81,14 +81,14 @@ const parts = computed(() => {
     @apply card flex flex-col gap-2 p-5;
     svg { @apply size-9 rounded-lg bg-brand-soft p-2 text-brand; }
     h3 { @apply pt-1 font-semibold; }
-    p { @apply text-sm leading-relaxed text-muted; }
-    &.is-accent svg { @apply bg-accent-soft text-accent; }
+    p { @apply text-sm leading-relaxed text-muted-foreground; }
+    &.is-accent svg { @apply bg-highlight-soft text-highlight; }
     &.is-success svg { @apply bg-success-soft text-success; }
   }
   .section-audience {
     @apply card flex flex-col justify-between gap-5 p-5 transition hover:border-brand/40 hover:shadow-sm;
     h3 { @apply font-display text-lg font-bold; }
-    p { @apply mt-1 text-sm text-muted; }
+    p { @apply mt-1 text-sm text-muted-foreground; }
     span { @apply flex items-center gap-1 text-sm font-semibold text-brand; }
   }
 
@@ -96,7 +96,7 @@ const parts = computed(() => {
   .section-stat {
     @apply card p-5;
     strong { @apply block font-display text-3xl font-bold text-brand; }
-    span { @apply text-sm text-muted; }
+    span { @apply text-sm text-muted-foreground; }
   }
 
   .section-steps { @apply grid gap-4 lg:grid-cols-3; }
@@ -107,25 +107,25 @@ const parts = computed(() => {
       @apply mb-3 flex size-8 items-center justify-center rounded-full bg-brand-soft font-display text-sm font-bold text-brand;
     }
     h3 { @apply font-semibold; }
-    p { @apply mt-1 text-sm leading-relaxed text-muted; }
+    p { @apply mt-1 text-sm leading-relaxed text-muted-foreground; }
   }
 
   .section-callout {
-    @apply flex gap-3 rounded-xl border border-accent/40 bg-accent-soft p-4 text-sm leading-relaxed;
-    svg { @apply size-5 shrink-0 text-accent; }
+    @apply flex gap-3 rounded-xl border border-highlight/40 bg-highlight-soft p-4 text-sm leading-relaxed;
+    svg { @apply size-5 shrink-0 text-highlight; }
   }
   .section-summary {
     @apply card divide-y divide-line;
     li { @apply flex items-start gap-3 p-4 text-sm; }
     svg { @apply mt-0.5 size-5 shrink-0 text-success; }
     strong { @apply block text-ink; }
-    span { @apply text-muted; }
+    span { @apply text-muted-foreground; }
   }
 
   .section-cta { @apply border-t border-line bg-white; }
   .section-cta-inner { @apply flex flex-col items-start justify-between gap-4 py-10 sm:flex-row sm:items-center; }
   .section-cta-title { @apply font-display text-xl font-bold; }
-  .section-cta-text { @apply text-sm text-muted; }
+  .section-cta-text { @apply text-sm text-muted-foreground; }
   .section-cta-button { @apply btn-primary h-11 px-6; }
 }
 </style>

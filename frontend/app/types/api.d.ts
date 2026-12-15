@@ -4,13 +4,447 @@
  */
 
 export interface paths {
-    "/api/institutions": {
+    "/api/{version}/me/plans/{publicId}/history": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        /** Troca o histórico do curso (cadeiras feitas e horas de atividades) e devolve o plano recalculado */
+        put: operations["history"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/plans/{publicId}/adjustments/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Fixa, adia ou tira uma cadeira do plano (substitui o ajuste anterior dela) */
+        put: operations["adjust"];
+        post?: never;
+        /** Desfaz o ajuste da cadeira */
+        delete: operations["undo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Troca a senha (exige a senha atual) */
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/users/{publicId}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Dá ou tira o papel de admin (derruba as sessões da pessoa) */
+        put: operations["roles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/calendar/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Muda as datas de um período letivo */
+        put: operations["updateTerm"];
+        post?: never;
+        /** Apaga um período letivo */
+        delete: operations["deleteTerm"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Começa um rascunho no curso escolhido; sem login, entrega o cookie do navegador dono */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria uma conta com e-mail e senha e já entra (cria a sessão) */
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria a nova senha com o token do e-mail e encerra as sessões abertas */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia o link para criar uma nova senha (responde igual se o e-mail não existir) */
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entra com e-mail e senha (cria a sessão em cookie) */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/auth/email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma o e-mail com o token do e-mail */
+        post: operations["confirmEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/plans/{publicId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Encerra o curso deste plano */
+        post: operations["close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reenvia o e-mail de confirmação */
+        post: operations["resendConfirmation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/drafts/{publicId}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** O rascunho vira curso da conta; replace=true encerra o curso ativo da mesma estrutura */
+        post: operations["save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aceita a versão atual dos termos de uso e da política de privacidade (guarda data, versão e IP) */
+        post: operations["acceptConsents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Importações do catálogo, da mais recente */
+        get: operations["imports"];
+        put?: never;
+        /** Importa uma versão do dados-curriculares (tag ou commit) */
+        post: operations["importVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Períodos letivos de uma instituição */
+        get: operations["calendar"];
+        put?: never;
+        /** Cadastra um período letivo */
+        post: operations["createTerm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/drafts/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As respostas do rascunho e o plano calculado */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Grava as respostas de um passo; cada grupo enviado substitui o anterior */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/api/{version}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usuário logado, com roles, authorities e formas de login */
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        /** Exclui a conta e tudo dela; pede a senha, ou "EXCLUIR" para quem só entra pelo Google */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        /** Atualiza o nome */
+        patch: operations["updateProfile"];
+        trace?: never;
+    };
+    "/api/{version}/me/plans/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um plano: as escolhas do aluno e o plano calculado */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Troca as preferências (trilha, carga, limite de cadeiras) e devolve o plano recalculado */
+        patch: operations["choose"];
+        trace?: never;
+    };
+    "/api/{version}/admin/users/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ativa ou bloqueia a conta */
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/{version}/public/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versão e data da última importação do catálogo */
+        get: operations["version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/public/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Formas de login ligadas neste ambiente */
+        get: operations["providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cursos ativos do aluno, com % feito e formatura prevista */
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixa os dados da conta em JSON (conta, aceites, cursos, semestres, cadeiras e planos) */
+        get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/institutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Busca instituições */
         get: operations["index"];
         put?: never;
         post?: never;
@@ -20,13 +454,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/institutions/{slug}": {
+    "/api/{version}/institutions/{slug}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /** A instituição com campi e cursos */
         get: operations["show"];
         put?: never;
         post?: never;
@@ -36,13 +471,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/curricula/{slug}": {
+    "/api/{version}/courses": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /** Busca cursos por nome, instituição ou campus */
+        get: operations["index_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/courses/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O curso com a estrutura escolhida (a vigente se omitida) */
         get: operations["show_1"];
         put?: never;
         post?: never;
@@ -52,13 +505,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/curricula/{slug}/plan": {
+    "/api/{version}/courses/{slug}/plan": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /** Progresso e plano calculados */
         get: operations["plan"];
         put?: never;
         post?: never;
@@ -68,14 +522,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/curricula/{slug}/check": {
+    "/api/{version}/courses/{slug}/check": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /** Confere o que o aluno marcou */
         get: operations["check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contas, com busca por nome ou e-mail */
+        get: operations["users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contagens e versão do catálogo */
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cursos e estruturas, com o que saiu do catálogo */
+        get: operations["catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Auditoria, da mais recente */
+        get: operations["audit"];
         put?: never;
         post?: never;
         delete?: never;
@@ -88,6 +611,281 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        HistoryRequest: {
+            done: string[];
+            activityHours: {
+                [key: string]: number;
+            };
+        };
+        Adjustment: {
+            kind: string;
+            code: string;
+            /** Format: int32 */
+            term: number;
+            label: string;
+            applied: boolean;
+            moved: string[];
+            graduationWithout: string | null;
+        };
+        AdjustmentResponse: {
+            code: string;
+            kind: string;
+            term: string | null;
+            expired: boolean;
+        };
+        Completed: {
+            code: string;
+            name: string;
+            /** Format: int32 */
+            workloadHours: number;
+            /** Format: int32 */
+            completedHours: number;
+            kind: string;
+            nature: string;
+            mandatory: boolean;
+            /** Format: int32 */
+            suggestedTerm: number | null;
+            byEquivalence: boolean;
+        };
+        ComponentView: {
+            code: string;
+            name: string;
+            /** Format: int32 */
+            workloadHours: number;
+            kind: string;
+            nature: string;
+            mandatory: boolean;
+            /** Format: int32 */
+            suggestedTerm: number | null;
+            inTrack: boolean;
+            missing: string[];
+        };
+        PlanDetailResponse: {
+            /** Format: uuid */
+            id: string;
+            institution: string;
+            institutionSlug: string;
+            course: string;
+            courseName: string;
+            curriculum: string;
+            entry: string;
+            done: string[];
+            activityHours: {
+                [key: string]: number;
+            };
+            track: string | null;
+            /** Format: int32 */
+            maxHours: number | null;
+            /** Format: int32 */
+            maxCourses: number | null;
+            adjustments: components["schemas"]["AdjustmentResponse"][];
+            plan: components["schemas"]["PlanView"];
+        };
+        PlanTerm: {
+            /** Format: int32 */
+            number: number;
+            label: string;
+            /** Format: int32 */
+            hours: number;
+            components: components["schemas"]["ComponentView"][];
+            addable: string[];
+        };
+        PlanView: {
+            progress: components["schemas"]["ProgressReport"];
+            track: string | null;
+            /** Format: int32 */
+            maxHoursPerTerm: number;
+            /** Format: int32 */
+            maxComponentsPerTerm: number | null;
+            deferred: string[];
+            added: string[];
+            /** Format: int32 */
+            minHoursPerTerm: number;
+            /** Format: int32 */
+            maxHoursAllowed: number;
+            terms: components["schemas"]["PlanTerm"][];
+            alongTheWay: components["schemas"]["ComponentView"][];
+            unplanned: components["schemas"]["ComponentView"][];
+            /** Format: int32 */
+            missingElectiveHours: number;
+            available: components["schemas"]["ComponentView"][];
+            blocked: components["schemas"]["ComponentView"][];
+            completed: components["schemas"]["Completed"][];
+            adjustments: components["schemas"]["Adjustment"][];
+            graduation: string | null;
+        };
+        ProgressBar: {
+            label: string;
+            /** Format: int32 */
+            doneHours: number;
+            /** Format: int32 */
+            requiredHours: number;
+        };
+        ProgressReport: {
+            total: components["schemas"]["ProgressBar"];
+            groups: components["schemas"]["ProgressBar"][];
+            track: components["schemas"]["TrackProgress"] | null;
+        };
+        TrackProgress: {
+            slug: string;
+            name: string;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            total: number;
+        };
+        AdjustmentRequest: {
+            kind: string;
+            term: string;
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        AdminRolesRequest: {
+            admin: boolean;
+        };
+        AdminUserResponse: {
+            /** Format: uuid */
+            publicId: string;
+            name: string;
+            email: string;
+            enabled: boolean;
+            emailVerified: boolean;
+            roles: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastLoginAt: string;
+        };
+        AcademicTermDatesRequest: {
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        AcademicTermResponse: {
+            /** Format: int64 */
+            id: number;
+            institution: string;
+            code: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        DraftCreateRequest: {
+            course: string;
+            curriculum: string;
+        };
+        RegisterRequest: {
+            name: string;
+            /** Format: email */
+            email: string;
+            password: string;
+            acceptedTerms: boolean;
+        };
+        MeResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            emailVerified: boolean;
+            hasPassword: boolean;
+            loginMethods: string[];
+            roles: string[];
+            authorities: string[];
+            consentRequired: boolean;
+        };
+        ResetPasswordRequest: {
+            token: string;
+            newPassword: string;
+        };
+        ForgotPasswordRequest: {
+            /** Format: email */
+            email: string;
+        };
+        LoginRequest: {
+            email: string;
+            password: string;
+        };
+        TokenRequest: {
+            token: string;
+        };
+        SavedPlanResponse: {
+            /** Format: uuid */
+            id: string;
+            course: string;
+            curriculum: string;
+            created: boolean;
+        };
+        DataImportRequest: {
+            version: string;
+        };
+        DataImportResponse: {
+            /** Format: int64 */
+            id: number;
+            version: string;
+            /** Format: date-time */
+            importedAt: string;
+            status: string;
+            message: string;
+            /** Format: int32 */
+            courses: number;
+            /** Format: int32 */
+            components: number;
+        };
+        AcademicTermRequest: {
+            institution: string;
+            code: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        DraftUpdateRequest: {
+            course: string;
+            curriculum: string;
+            entry: string;
+            history: components["schemas"]["HistoryRequest"];
+            preferences: components["schemas"]["PlanPreferencesRequest"];
+        };
+        PlanPreferencesRequest: {
+            track: string;
+            /** Format: int32 */
+            maxHours: number;
+            /** Format: int32 */
+            maxCourses: number;
+        };
+        UpdateProfileRequest: {
+            name: string;
+        };
+        AdminUserUpdateRequest: {
+            enabled: boolean;
+        };
+        CatalogVersionResponse: {
+            version: string;
+            /** Format: date-time */
+            importedAt: string;
+            /** Format: int32 */
+            courses: number;
+            /** Format: int32 */
+            components: number;
+        };
+        AuthProvidersResponse: {
+            google: boolean;
+        };
+        PlanSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            institution: string;
+            course: string;
+            courseName: string;
+            curriculum: string;
+            /** Format: int32 */
+            percentDone: number;
+            graduation: string | null;
+        };
         InstitutionSummary: {
             slug: string;
             acronym: string;
@@ -130,6 +928,12 @@ export interface components {
         InstitutionDetail: {
             institution: components["schemas"]["InstitutionSummary"];
             campuses: components["schemas"]["CampusCourses"][];
+        };
+        CourseSummary: {
+            slug: string;
+            name: string;
+            institutionAcronym: string;
+            campusName: string;
         };
         CourseInfo: {
             slug: string;
@@ -193,96 +997,6 @@ export interface components {
             description: string | null;
             components: string[];
         };
-        Adjustment: {
-            kind: string;
-            code: string;
-            /** Format: int32 */
-            term: number;
-            label: string;
-            applied: boolean;
-            moved: string[];
-            graduationWithout: string | null;
-        };
-        Completed: {
-            code: string;
-            name: string;
-            /** Format: int32 */
-            workloadHours: number;
-            /** Format: int32 */
-            completedHours: number;
-            kind: string;
-            nature: string;
-            mandatory: boolean;
-            /** Format: int32 */
-            suggestedTerm: number | null;
-            byEquivalence: boolean;
-        };
-        ComponentView: {
-            code: string;
-            name: string;
-            /** Format: int32 */
-            workloadHours: number;
-            kind: string;
-            nature: string;
-            mandatory: boolean;
-            /** Format: int32 */
-            suggestedTerm: number | null;
-            inTrack: boolean;
-            missing: string[];
-        };
-        PlanTerm: {
-            /** Format: int32 */
-            number: number;
-            label: string;
-            /** Format: int32 */
-            hours: number;
-            components: components["schemas"]["ComponentView"][];
-            addable: string[];
-        };
-        PlanView: {
-            progress: components["schemas"]["ProgressReport"];
-            track: string | null;
-            /** Format: int32 */
-            maxHoursPerTerm: number;
-            /** Format: int32 */
-            maxComponentsPerTerm: number | null;
-            deferred: string[];
-            added: string[];
-            /** Format: int32 */
-            minHoursPerTerm: number;
-            /** Format: int32 */
-            maxHoursAllowed: number;
-            terms: components["schemas"]["PlanTerm"][];
-            alongTheWay: components["schemas"]["ComponentView"][];
-            unplanned: components["schemas"]["ComponentView"][];
-            /** Format: int32 */
-            missingElectiveHours: number;
-            available: components["schemas"]["ComponentView"][];
-            blocked: components["schemas"]["ComponentView"][];
-            completed: components["schemas"]["Completed"][];
-            adjustments: components["schemas"]["Adjustment"][];
-            graduation: string | null;
-        };
-        ProgressBar: {
-            label: string;
-            /** Format: int32 */
-            doneHours: number;
-            /** Format: int32 */
-            requiredHours: number;
-        };
-        ProgressReport: {
-            total: components["schemas"]["ProgressBar"];
-            groups: components["schemas"]["ProgressBar"][];
-            track: components["schemas"]["TrackProgress"] | null;
-        };
-        TrackProgress: {
-            slug: string;
-            name: string;
-            /** Format: int32 */
-            completed: number;
-            /** Format: int32 */
-            total: number;
-        };
         CoherenceAlert: {
             kind: string;
             target: string;
@@ -291,6 +1005,76 @@ export interface components {
         TranscriptCheck: {
             progress: components["schemas"]["ProgressReport"];
             alerts: components["schemas"]["CoherenceAlert"][];
+        };
+        PageResponseAdminUserResponse: {
+            content: components["schemas"]["AdminUserResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        AdminDashboardResponse: {
+            /** Format: int64 */
+            users: number;
+            /** Format: int64 */
+            students: number;
+            /** Format: int64 */
+            admins: number;
+            /** Format: int64 */
+            courses: number;
+            catalog: components["schemas"]["CatalogVersionResponse"];
+        };
+        AdminCatalogResponse: {
+            version: components["schemas"]["CatalogVersionResponse"];
+            /** Format: int64 */
+            removedComponents: number;
+            courses: components["schemas"]["AdminCourseResponse"][];
+        };
+        AdminCourseResponse: {
+            slug: string;
+            name: string;
+            institution: string;
+            campus: string;
+            /** Format: date-time */
+            removedAt: string;
+            curricula: components["schemas"]["Curriculum"][];
+        };
+        Curriculum: {
+            code: string;
+            current: boolean;
+            /** Format: date-time */
+            removedAt: string;
+        };
+        AuditEntryResponse: {
+            /** Format: int64 */
+            id: number;
+            userEmail: string;
+            action: string;
+            target: string;
+            details: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PageResponseAuditEntryResponse: {
+            content: components["schemas"]["AuditEntryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        DeleteAccountRequest: {
+            password: string;
+            confirmation: string;
         };
     };
     responses: never;
@@ -301,6 +1085,756 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HistoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    adjust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRolesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserResponse"];
+                };
+            };
+        };
+    };
+    updateTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcademicTermDatesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AcademicTermResponse"];
+                };
+            };
+        };
+    };
+    deleteTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    confirmEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resendConfirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: {
+                replace?: boolean;
+            };
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedPlanResponse"];
+                };
+            };
+        };
+    };
+    acceptConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    imports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataImportResponse"][];
+                };
+            };
+        };
+    };
+    importVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataImportResponse"];
+                };
+            };
+        };
+    };
+    calendar: {
+        parameters: {
+            query: {
+                institution: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AcademicTermResponse"][];
+                };
+            };
+        };
+    };
+    createTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcademicTermRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AcademicTermResponse"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    choose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPreferencesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUserUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserResponse"];
+                };
+            };
+        };
+    };
+    version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CatalogVersionResponse"];
+                };
+            };
+        };
+    };
+    providers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuthProvidersResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanSummaryResponse"][];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     index: {
         parameters: {
             query?: {
@@ -347,9 +1881,33 @@ export interface operations {
             };
         };
     };
+    index_1: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CourseSummary"][];
+                };
+            };
+        };
+    };
     show_1: {
         parameters: {
-            query?: never;
+            query?: {
+                curriculum?: string;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -372,6 +1930,7 @@ export interface operations {
     plan: {
         parameters: {
             query: {
+                curriculum?: string;
                 done?: string[];
                 track?: string;
                 hours?: number;
@@ -404,6 +1963,7 @@ export interface operations {
     check: {
         parameters: {
             query: {
+                curriculum?: string;
                 done?: string[];
                 params: {
                     [key: string]: string;
@@ -424,6 +1984,91 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TranscriptCheck"];
+                };
+            };
+        };
+    };
+    users: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseAdminUserResponse"];
+                };
+            };
+        };
+    };
+    dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminDashboardResponse"];
+                };
+            };
+        };
+    };
+    catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCatalogResponse"];
+                };
+            };
+        };
+    };
+    audit: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseAuditEntryResponse"];
                 };
             };
         };

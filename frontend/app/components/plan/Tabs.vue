@@ -53,22 +53,22 @@ const tab = ref('plan')
 <style>
 .gradua-plan-tabs {
   .tabs-bar { @apply mb-5 flex gap-1 overflow-x-auto border-b border-line; }
-  .tabs-button { @apply shrink-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-muted hover:text-ink; }
+  .tabs-button { @apply shrink-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-ink; }
   .tabs-button.is-active { @apply border-brand text-ink; }
   .tabs-terms { @apply grid gap-4 md:grid-cols-2; }
   .tabs-ongoing { @apply card mt-4; }
   .tabs-ongoing-title { @apply font-semibold; }
   .tabs-ongoing-list { @apply mt-2 divide-y divide-line text-sm; }
   .tabs-ongoing-item { @apply flex justify-between gap-3 py-2; }
-  .tabs-ongoing-code { @apply ml-1 text-xs text-muted; }
-  .tabs-ongoing-hours { @apply text-muted; }
+  .tabs-ongoing-code { @apply ml-1 text-xs text-muted-foreground; }
+  .tabs-ongoing-hours { @apply text-muted-foreground; }
   .tabs-list { @apply divide-y divide-line rounded-xl border border-line bg-white; }
   .tabs-list-item { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm; }
   .tabs-list-name { @apply font-medium; }
-  .tabs-list-meta { @apply text-xs text-muted; }
-  .tabs-list-item.is-blocked .tabs-list-name { @apply text-muted; }
-  .tabs-list-code { @apply ml-1 text-xs font-normal text-muted; }
-  .tabs-list-missing { @apply badge bg-blocked-soft text-muted; }
-  .plan-star { @apply mr-1 text-accent; }
+  .tabs-list-meta { @apply text-xs text-muted-foreground; }
+  .tabs-list-item.is-blocked .tabs-list-name { @apply text-muted-foreground; }
+  .tabs-list-code { @apply ml-1 text-xs font-normal text-muted-foreground; }
+  .tabs-list-missing { @apply badge bg-blocked-soft text-muted-foreground; }
+  .plan-star { @apply mr-1 text-highlight; }
 }
 </style>

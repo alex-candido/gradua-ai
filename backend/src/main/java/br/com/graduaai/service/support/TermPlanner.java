@@ -44,7 +44,8 @@ public class TermPlanner {
 			var item = it.next();
 			boolean fitsTotal = total + hours(item) <= options.maxHoursWithAdded();
 
-			if (addedHere(item) && fitsTotal && item.prerequisite().isSatisfiedBy(planned)) {
+			// Fixada pelo aluno: entra mesmo sem os pré-requisitos (spec A3, decisão 4).
+			if (addedHere(item) && fitsTotal) {
 				total += take(item, chosen, it);
 			}
 		}

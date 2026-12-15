@@ -20,7 +20,7 @@ ol.gradua-common-steps
 
 <style>
 .gradua-common-steps {
-  @apply flex flex-wrap items-center gap-2 text-sm text-muted;
+  @apply flex flex-wrap items-center gap-2 text-sm text-muted-foreground;
   .steps-item { @apply flex items-center gap-2; }
   .steps-item + .steps-item::before { content: ""; @apply h-px w-6 bg-line; }
   .steps-link { @apply flex items-center gap-2; }

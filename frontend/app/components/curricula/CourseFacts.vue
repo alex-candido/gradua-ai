@@ -21,7 +21,7 @@ header.gradua-curricula-course-facts
       span.course-facts-curricula-hint (trocar)
     ul.course-facts-curricula-list
       li(v-for="c in others" :key="c.slug")
-        NuxtLink.course-facts-curricula-link(:to="{ path: `/courses/${detail.course.slug}`, query: { curriculum: c.code } }") Estrutura {{ c.code }}
+        NuxtLink.course-facts-curricula-link(:to="{ path: `/old/courses/${detail.course.slug}`, query: { curriculum: c.code } }") Estrutura {{ c.code }}
   span.course-facts-curricula-only(v-else) Estrutura {{ detail.code }}
 </template>
 
@@ -29,12 +29,12 @@ header.gradua-curricula-course-facts
 .gradua-curricula-course-facts {
   @apply mt-4 flex flex-wrap items-end justify-between gap-3;
   .course-facts-name { @apply font-display text-3xl font-bold tracking-tight; }
-  .course-facts-line { @apply mt-1 text-sm text-muted; }
+  .course-facts-line { @apply mt-1 text-sm text-muted-foreground; }
   .course-facts-curricula { @apply relative text-sm; }
   .course-facts-curricula-toggle { @apply btn-secondary cursor-pointer list-none gap-1.5; }
-  .course-facts-curricula-hint { @apply font-normal text-muted; }
+  .course-facts-curricula-hint { @apply font-normal text-muted-foreground; }
   .course-facts-curricula-list { @apply absolute right-0 z-10 mt-1 min-w-40 rounded-lg border border-line bg-white p-1 shadow-md; }
   .course-facts-curricula-link { @apply block rounded-md px-3 py-2 hover:bg-canvas; }
-  .course-facts-curricula-only { @apply text-sm text-muted; }
+  .course-facts-curricula-only { @apply text-sm text-muted-foreground; }
 }
 </style>

@@ -45,7 +45,7 @@ details.gradua-curricula-term-section(
 .gradua-curricula-term-section {
   @apply overflow-hidden rounded-xl border border-line bg-white;
   .term-section-head { @apply flex cursor-pointer list-none items-center justify-between px-5 py-3.5 font-semibold hover:bg-canvas/60; }
-  .term-section-count { @apply text-sm font-medium text-muted; }
+  .term-section-count { @apply text-sm font-medium text-muted-foreground; }
   &.is-complete .term-section-count { @apply font-semibold text-success; }
   .term-section-body { @apply border-t border-line px-5 py-3; }
   .term-section-all { @apply mb-2 text-sm font-semibold text-brand hover:underline; }
@@ -55,9 +55,9 @@ details.gradua-curricula-term-section(
   .term-section-check { @apply flex cursor-pointer items-center gap-3 py-2.5; }
   .term-section-box { @apply size-4 shrink-0 accent-success; }
   .term-section-name { @apply flex-1 text-sm; }
-  .term-section-meta { @apply shrink-0 text-xs text-muted; }
-  .term-section-req { @apply block text-xs text-muted; }
-  .term-section-req.is-suggested { @apply italic text-accent; }
-  .term-section-check:has(:checked) .term-section-name { @apply text-muted line-through decoration-success/60; }
+  .term-section-meta { @apply shrink-0 text-xs text-muted-foreground; }
+  .term-section-req { @apply block text-xs text-muted-foreground; }
+  .term-section-req.is-suggested { @apply italic text-highlight; }
+  .term-section-check:has(:checked) .term-section-name { @apply text-muted-foreground line-through decoration-success/60; }
 }
 </style>

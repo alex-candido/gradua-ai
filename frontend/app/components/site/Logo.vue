@@ -17,6 +17,6 @@ span.gradua-site-logo
   @apply inline-flex items-center gap-2;
   .site-logo-mark { @apply block h-7 w-7; }
   .site-logo-name { @apply font-display text-xl font-bold tracking-tight text-brand; }
-  .site-logo-suffix { @apply ml-1.5 font-medium text-muted; }
+  .site-logo-suffix { @apply ml-1.5 font-medium text-muted-foreground; }
 }
 </style>

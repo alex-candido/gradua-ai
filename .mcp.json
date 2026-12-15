@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "shadcnVue": {
+      "command": "sh",
+      "args": ["-c", "cd frontend && exec ./node_modules/.bin/shadcn-vue mcp"]
+    }
+  }
+}

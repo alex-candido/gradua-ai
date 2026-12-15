@@ -2,6 +2,8 @@ package br.com.graduaai.dto;
 
 import java.util.List;
 
+import org.hibernate.Hibernate;
+
 import br.com.graduaai.model.Activity;
 import br.com.graduaai.model.CurriculumComponent;
 import br.com.graduaai.model.support.Transcript;
@@ -57,7 +59,7 @@ public record PlanView(
 
 		public static Completed of(CurriculumComponent item, Transcript transcript, List<String> informed) {
 			var component = item.getComponent();
-			boolean byEquivalence = !(component instanceof Activity) && !informed.contains(component.getCode());
+			boolean byEquivalence = !(Hibernate.unproxy(component) instanceof Activity) && !informed.contains(component.getCode());
 
 			return new Completed(
 					component.getCode(),

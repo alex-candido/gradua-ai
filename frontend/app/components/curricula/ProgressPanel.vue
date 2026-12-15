@@ -32,13 +32,13 @@ aside.gradua-curricula-progress-panel#progress-panel
   @apply card space-y-5;
   .progress-panel-total { @apply flex items-baseline justify-between; }
   .progress-panel-percent { @apply font-display text-4xl font-bold text-brand; }
-  .progress-panel-hours { @apply text-sm text-muted; }
+  .progress-panel-hours { @apply text-sm text-muted-foreground; }
   .progress-panel-groups { @apply space-y-3; }
-  .progress-panel-alerts { @apply rounded-lg bg-accent-soft p-3 text-sm; }
+  .progress-panel-alerts { @apply rounded-lg bg-highlight-soft p-3 text-sm; }
   .progress-panel-alerts-title { @apply font-semibold text-ink; }
   .progress-panel-alerts-list { @apply mt-2 space-y-1.5; }
   .progress-panel-alert { @apply block hover:underline; }
-  .progress-panel-alerts-note { @apply mt-2 text-xs text-muted; }
+  .progress-panel-alerts-note { @apply mt-2 text-xs text-muted-foreground; }
   .progress-panel-action { @apply w-full gap-2 py-3; }
 }
 </style>

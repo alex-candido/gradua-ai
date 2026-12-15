@@ -37,16 +37,16 @@ const groups = computed(() => {
 <style>
 .gradua-plan-completed {
   @apply space-y-4;
-  .completed-empty { @apply py-2 text-sm text-muted; }
+  .completed-empty { @apply py-2 text-sm text-muted-foreground; }
   .completed-group { @apply rounded-xl border border-line bg-white; }
   .completed-title { @apply flex items-center gap-2 border-b border-line px-5 py-3 font-semibold; }
   .completed-count { @apply badge bg-success-soft text-success; }
   .completed-list { @apply divide-y divide-line/70 px-5; }
   .completed-item { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm; }
   .completed-name { @apply font-medium; }
-  .completed-code { @apply ml-1 text-xs font-normal text-muted; }
-  .completed-meta { @apply flex items-center gap-2 text-xs text-muted; }
-  .completed-equivalence { @apply badge bg-accent/10 text-accent; }
+  .completed-code { @apply ml-1 text-xs font-normal text-muted-foreground; }
+  .completed-meta { @apply flex items-center gap-2 text-xs text-muted-foreground; }
+  .completed-equivalence { @apply badge bg-highlight/10 text-highlight; }
   .completed-edit { @apply inline-block text-sm font-medium text-brand hover:underline; }
 }
 </style>

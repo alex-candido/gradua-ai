@@ -87,12 +87,12 @@ SiteSectionPage(section="institutional" title="Sobre o Gradua Aí" highlight="Gr
 .gradua-site-section-page {
   .about-preview { @apply card grid grid-cols-3 gap-3 p-4; }
   .about-preview-col { @apply space-y-2; }
-  .about-preview-term { @apply text-[11px] font-semibold uppercase tracking-wide text-muted; }
+  .about-preview-term { @apply text-[11px] font-semibold uppercase tracking-wide text-muted-foreground; }
   .about-preview-card {
     @apply rounded-lg border-2 px-3 py-2.5 text-xs font-medium sm:text-sm;
     &.is-done { @apply border-success/50 bg-success-soft; }
     &.is-open { @apply border-brand/50 bg-white; }
-    &.is-blocked { @apply border-line text-muted; }
+    &.is-blocked { @apply border-line text-muted-foreground; }
   }
   .about-audiences { @apply mt-6; }
 }

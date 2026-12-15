@@ -25,7 +25,9 @@ public class StudyPlanService {
 	public PlanResult plan(Curriculum curriculum, Transcript transcript, Optional<Track> track, PlanOptions options) {
 		var priority = new StudyPriority(track);
 		var planner = new TermPlanner(
-				scheduledInTerms(curriculum, transcript, priority),
+				scheduledInTerms(curriculum, transcript, priority).stream()
+						.filter(item -> !options.isDropped(item.getComponent().getCode()))
+						.toList(),
 				transcript,
 				options,
 				missingElectiveHours(curriculum, transcript));

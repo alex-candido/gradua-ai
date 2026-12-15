@@ -13,16 +13,29 @@ const tailwindReference: Plugin = {
 }
 
 export default defineNuxtConfig({
+  modules: ['shadcn-nuxt', '@pinia/nuxt'],
+  shadcn: { prefix: '', componentDir: '@/components/ui' },
+  runtimeConfig: {
+    public: {
+      uiCatalog: process.env.GRADUA_UI_CATALOG === 'true' || process.env.NUXT_PUBLIC_UI_CATALOG === 'true',
+      mock: process.env.GRADUA_MOCK === 'true' || process.env.NUXT_PUBLIC_MOCK === 'true',
+    },
+  },
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
   imports: { dirs: ['composables/api'] },
+  components: [
+    { path: '~/components/domain', pathPrefix: false },
+    { path: '~/components', ignore: ['ui/**', 'domain/**'] },
+  ],
   build: { transpile: ['@lucide/vue'] },
   typescript: { tsConfig: { vueCompilerOptions: { plugins: ['@vue/language-plugin-pug'] } } },
   vite: { plugins: [tailwindReference, tailwindcss()] },
   routeRules: {
     '/institutional': { redirect: '/institutional/about' },
     '/transparency': { redirect: '/transparency/data' },
+    '/app/**': { ssr: false },
   },
   app: {
     head: {

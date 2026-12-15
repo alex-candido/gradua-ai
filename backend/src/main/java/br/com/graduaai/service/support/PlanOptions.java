@@ -10,16 +10,23 @@ public record PlanOptions(
 		Integer maxComponentsPerTerm,
 		Set<String> deferred,
 		Set<String> added,
-		int maxHoursWithAdded) {
+		int maxHoursWithAdded,
+		Set<String> dropped) {
 
 	public PlanOptions {
 		deferred = deferred == null ? Set.of() : Set.copyOf(deferred);
 		added = added == null ? Set.of() : Set.copyOf(added);
+		dropped = dropped == null ? Set.of() : Set.copyOf(dropped);
 		maxHoursWithAdded = Math.max(maxHoursWithAdded, maxHoursPerTerm);
 	}
 
 	public PlanOptions(int maxHoursPerTerm, Integer maxComponentsPerTerm, Set<String> deferred, Set<String> added) {
-		this(maxHoursPerTerm, maxComponentsPerTerm, deferred, added, maxHoursPerTerm);
+		this(maxHoursPerTerm, maxComponentsPerTerm, deferred, added, maxHoursPerTerm, Set.of());
+	}
+
+	public PlanOptions(int maxHoursPerTerm, Integer maxComponentsPerTerm, Set<String> deferred, Set<String> added,
+			Set<String> dropped) {
+		this(maxHoursPerTerm, maxComponentsPerTerm, deferred, added, maxHoursPerTerm, dropped);
 	}
 
 	public PlanOptions within(HourLimits limits) {
@@ -31,7 +38,11 @@ public record PlanOptions(
 				? null
 				: maxComponentsPerTerm;
 
-		return new PlanOptions(hours, components, deferred, added, limits.maxHoursPerTerm());
+		return new PlanOptions(hours, components, deferred, added, limits.maxHoursPerTerm(), dropped);
+	}
+
+	public boolean isDropped(String code) {
+		return dropped.contains(code);
 	}
 
 	public boolean isDeferred(String code, int term) {
@@ -53,7 +64,8 @@ public record PlanOptions(
 				maxComponentsPerTerm,
 				minus(deferred, adjustment),
 				minus(added, adjustment),
-				maxHoursWithAdded);
+				maxHoursWithAdded,
+				dropped);
 	}
 
 	private static Set<String> minus(Set<String> set, String value) {

@@ -15,6 +15,6 @@
   .team-avatar { @apply flex size-12 shrink-0 items-center justify-center rounded-full bg-brand font-display font-bold text-white; }
   .team-name { @apply font-semibold; }
   .team-course { @apply text-xs font-semibold uppercase tracking-wide text-brand; }
-  .team-role { @apply mt-1 text-sm text-muted; }
+  .team-role { @apply mt-1 text-sm text-muted-foreground; }
 }
 </style>

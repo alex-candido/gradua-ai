@@ -17,6 +17,9 @@ export type PlanView = Schemas['PlanView']
 export type PlanTerm = Schemas['PlanTerm']
 export type Completed = Schemas['Completed']
 export type Adjustment = Schemas['Adjustment']
+export type PlanSummary = Schemas['PlanSummaryResponse']
+export type PlanDetail = Schemas['PlanDetailResponse']
+export type PlanAdjustment = Schemas['AdjustmentResponse']
 
 export interface CatalogItem { code: string, name: string, hours: number, label: string, inTrack: boolean }
 
@@ -39,6 +42,9 @@ export interface Me {
   loginMethods: string[]
   roles: string[]
   authorities: string[]
+  consentRequired: boolean
+  // Conta arquivada: quando será apagada de vez; nulo em conta ativa.
+  deletesAt: string | null
 }
 
 export interface CatalogVersion { version: string, importedAt: string, courses: number, components: number }

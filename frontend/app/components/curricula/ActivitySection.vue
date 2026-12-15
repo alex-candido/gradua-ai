@@ -33,12 +33,12 @@ details.gradua-curricula-activity-section#activities(:open="open")
 .gradua-curricula-activity-section {
   @apply overflow-hidden rounded-xl border border-line bg-white;
   .activity-section-head { @apply flex cursor-pointer list-none items-center justify-between px-5 py-3.5 font-semibold hover:bg-canvas/60; }
-  .activity-section-count { @apply text-sm font-medium text-muted; }
+  .activity-section-count { @apply text-sm font-medium text-muted-foreground; }
   .activity-section-list { @apply divide-y divide-line/70 border-t border-line px-5 py-3; }
   .activity-section-item { @apply flex flex-wrap items-center justify-between gap-3 py-2.5; }
   .activity-section-name { @apply text-sm; }
   .activity-section-field { @apply flex items-center gap-2; }
   .activity-section-hours { @apply field h-9 w-24 text-right; }
-  .activity-section-required { @apply w-16 text-xs text-muted; }
+  .activity-section-required { @apply w-16 text-xs text-muted-foreground; }
 }
 </style>
