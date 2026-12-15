@@ -4,6 +4,16 @@ import { ArrowLeft, ArrowRight, ChevronDown, Download, ChevronLeft, ChevronRight
 definePageMeta({ layout: false, middleware: 'ui-catalog' })
 useHead({ title: 'Catálogo de componentes · Gradua Aí', meta: [{ name: 'robots', content: 'noindex' }] })
 const sheetOpen = ref(false)
+const scenarioBars = [
+  { label: 'Formatura mais tarde', name: 'E se eu trancar 2027.1', graduation: '2031.1', main: '2030.2' },
+  { label: 'Formatura mais cedo', name: 'Mais carga', graduation: '2030.1', main: '2030.2' },
+  { label: 'Mesma formatura', name: 'Cenário 2', graduation: '2030.2', main: '2030.2' },
+]
+const scenarioList = [
+  { id: 's1', name: 'E se eu trancar 2027.1', graduation: '2031.1', createdAt: '2026-12-15T12:00:00Z' },
+  { id: 's2', name: 'Mais carga', graduation: '2030.1', createdAt: '2026-12-15T12:00:00Z' },
+]
+const scenarioFull = Array.from({ length: 5 }, (_, i) => ({ id: `f${i}`, name: `Cenário ${i + 1}`, graduation: '2030.2', createdAt: '2026-12-15T12:00:00Z' }))
 const deletePasswordOpen = ref(false)
 const deleteWordOpen = ref(false)
 const adjustSheetOpen = ref(false)
@@ -100,6 +110,19 @@ const uiFilter = ref('all')
         v-model:open="adjustSheetOpen" :item="{ code: 'CK0245', name: 'Computação Gráfica', hours: 64, badge: 'Optativa' }"
         :requires="[{ code: 'CK0211', name: 'Fundamentos de Programação' }]" :suggested="[]" :unlocks="[]")
         AdjustmentForm(:terms="adjustTerms" planned="2027.2" can-drop)
+      h3.ui-catalog-sub E se? · faixa do modo cenário
+      .ui-catalog-scenario
+        .ui-catalog-scenario-item(v-for="b in scenarioBars" :key="b.label")
+          p.ui-catalog-adjust-label {{ b.label }}
+          AppScenarioBar(:name="b.name" :graduation="b.graduation" :main-graduation="b.main")
+      h3.ui-catalog-sub E se? · menu dos cenários (aberto no principal; cheio com 5)
+      .ui-catalog-row
+        AppScenarioMenu(:scenarios="scenarioList" current-id="main" main-id="main" main-graduation="2030.2")
+        AppScenarioMenu(:scenarios="scenarioFull" current-id="f1" main-id="main" main-graduation="2030.2")
+      h3.ui-catalog-sub E se? · cadeira que mudou de semestre no cenário
+      .ui-catalog-row
+        ComponentChip.max-w-64(name="Sistemas Operacionais" code="CRT0008" :hours="64" status="planned" moved="2027.1")
+        ComponentChip.max-w-64(name="Computação Gráfica" code="CK0245" :hours="64" status="planned" moved="fora do plano")
       h3.ui-catalog-sub Folha da cadeira (toque na última cadeira acima, ou aqui)
       Button(variant="outline" @click="sheetOpen = true") Abrir a folha da cadeira
       ComponentSheet(
@@ -585,6 +608,8 @@ const uiFilter = ref('all')
   .ui-catalog-chips { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
   .ui-catalog-settings-data { @apply max-w-md space-y-4 rounded-xl bg-white p-6; }
   .ui-catalog-adjust { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .ui-catalog-scenario { @apply space-y-3; }
+  .ui-catalog-scenario-item { @apply overflow-hidden rounded-xl; }
   .ui-catalog-adjust-item { @apply rounded-2xl border bg-card p-4; }
   .ui-catalog-adjust-label { @apply mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase; }
   .ui-catalog-domain-row { @apply flex flex-wrap items-center gap-6; }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, Check, Clock, Lock, Minus, Pin, X } from '@lucide/vue'
+import { ArrowLeftRight, Ban, Check, Clock, Lock, Minus, Pin, X } from '@lucide/vue'
 
 export type ChipStatus = 'done' | 'current' | 'planned' | 'available' | 'blocked' | 'failed' | 'withdrawn' | 'catalog'
 
@@ -11,7 +11,9 @@ const props = withDefaults(defineProps<{
   detail?: string
   pinned?: boolean
   adjustment?: 'pin' | 'defer' | 'drop' | ''
-}>(), { code: '', hours: 0, detail: '', adjustment: '' })
+  /** No cenário: onde a cadeira está no plano principal ("2027.1", ou "fora do plano"). */
+  moved?: string
+}>(), { code: '', hours: 0, detail: '', adjustment: '', moved: '' })
 
 const labels: Record<ChipStatus, string> = {
   done: 'Feita', current: 'Cursando', planned: 'Planejada', available: 'A fazer', blocked: 'Falta pré-requisito', failed: 'Reprovada', withdrawn: 'Trancada', catalog: '',
@@ -33,6 +35,9 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
       span(v-if="hours") {{ hours }} h
       span.chip-status(v-if="statusLabel") {{ statusLabel }}
     span.chip-detail(v-if="detail") {{ detail }}
+    span.chip-moved(v-if="moved")
+      ArrowLeftRight(aria-hidden="true")
+      | Mudou · no principal: {{ moved }}
   Pin.chip-pin.is-pin(v-if="pinned || adjustment === 'pin'" aria-label="Fixada")
   Clock.chip-pin(v-else-if="adjustment === 'defer'" aria-label="Adiada")
   Ban.chip-pin(v-else-if="adjustment === 'drop'" aria-label="Fora do plano")
@@ -65,6 +70,7 @@ button.gradua-component-chip(type="button" :class="`is-${status}`" :aria-label="
   .chip-meta { @apply mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground; }
   .chip-status { @apply font-medium text-(--chip); .is-blocked & { @apply text-muted-foreground; } }
   .chip-detail { @apply mt-1 text-xs text-muted-foreground; }
+  .chip-moved { @apply mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-highlight-soft px-1.5 py-0.5 text-[11px] font-medium text-highlight [&_svg]:size-3; }
   .chip-pin { @apply size-3.5 shrink-0 text-primary; &.is-pin { @apply rotate-45; } }
 }
 </style>

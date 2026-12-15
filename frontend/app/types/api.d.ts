@@ -279,6 +279,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/{version}/me/plans/{publicId}/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os cenários do curso do plano, com a formatura de cada um */
+        get: operations["scenarios"];
+        put?: never;
+        /** E se?: cria um cenário copiando o plano (preferências e ajustes), até 5 por curso */
+        post: operations["createScenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/{version}/me/plans/{publicId}/close": {
         parameters: {
             query?: never;
@@ -290,6 +308,23 @@ export interface paths {
         put?: never;
         /** Encerra o curso deste plano */
         post: operations["close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{version}/me/plans/{publicId}/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** O cenário vira o plano principal; o principal de antes vira o cenário "Plano anterior (dd/mm)" */
+        post: operations["adopt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -465,7 +500,8 @@ export interface paths {
         get: operations["get_1"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Descarta um cenário com os ajustes dele (o plano principal não sai por aqui) */
+        delete: operations["discard"];
         options?: never;
         head?: never;
         /** Troca as preferências (trilha, carga, limite de cadeiras) e devolve o plano recalculado */
@@ -900,6 +936,14 @@ export interface components {
         PlanDetailResponse: {
             /** Format: uuid */
             id: string;
+            /** @enum {string} */
+            kind: "main" | "scenario";
+            name: string;
+            /**
+             * Format: uuid
+             * @description O plano principal do curso; igual a id quando este é o principal
+             */
+            mainId: string;
             institution: string;
             institutionSlug: string;
             course: string;
@@ -1067,6 +1111,10 @@ export interface components {
         TokenRequest: {
             token: string;
         };
+        ScenarioRequest: {
+            /** @example E se eu trancar 2027.1 */
+            name: string | null;
+        };
         SavedPlanResponse: {
             /** Format: uuid */
             id: string;
@@ -1116,6 +1164,7 @@ export interface components {
             maxHours: number;
             /** Format: int32 */
             maxCourses: number;
+            name: string | null;
         };
         UpdateProfileRequest: {
             name: string;
@@ -1145,6 +1194,14 @@ export interface components {
             /** Format: int32 */
             percentDone: number;
             graduation: string | null;
+        };
+        ScenarioSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            graduation: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         InstitutionSummary: {
             slug: string;
@@ -1813,6 +1870,54 @@ export interface operations {
             };
         };
     };
+    scenarios: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScenarioSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ScenarioRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
+            };
+        };
+    };
     close: {
         parameters: {
             query?: never;
@@ -1830,6 +1935,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adopt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanDetailResponse"];
+                };
             };
         };
     };
@@ -2158,6 +2285,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PlanDetailResponse"];
                 };
+            };
+        };
+    };
+    discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

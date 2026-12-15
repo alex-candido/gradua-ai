@@ -10,6 +10,12 @@ const {
   selected: adjusting, open: adjustOpen, sheet, terms: adjustTerms, done: adjustDone, current: adjustCurrent, planned: adjustPlanned,
   canDrop, dropped, saving: adjustSaving, error: adjustError, adjustmentOf, save: saveAdjustment, undo: undoAdjustment,
 } = useComponentAdjust()
+const {
+  isScenario, scenarios, graduation: scenarioGraduation, mainGraduation, movedOf, busy: scenarioBusy, error: scenarioError,
+  confirm: scenarioConfirm, name: scenarioName, ask: askScenario, select: selectScenario, create: createScenario,
+  rename: renameScenario, discard: discardScenario, adopt: adoptScenario,
+} = useScenario()
+const scenarioDialog = computed({ get: () => !!scenarioConfirm.value, set: (v) => { if (!v) scenarioConfirm.value = null } })
 const { resend } = useAuth()
 const planStore = usePlanStore()
 const sent = ref(false)
@@ -55,12 +61,16 @@ async function closeCourse() {
 </script>
 
 <template lang="pug">
-.gradua-page-app
+.gradua-page-app(:class="{ 'is-scenario': isScenario }")
   AppTopBar(:course="course?.name" :institution="course?.institutionAcronym")
     template(#course v-if="detail")
       CourseSwitcher(:courses="switcherCourses" :current-id="detail.id" @select="openCourse" @add="navigateTo('/app/new')" @close="closeOpen = true")
         span.app-top-course-name {{ course?.name ?? detail.courseName }}
         span.app-top-institution {{ detail.institution }}
+        span.app-top-scenario(v-if="isScenario") › {{ detail.name }}
+  AppScenarioBar(
+    v-if="isScenario && detail" :name="detail.name" :graduation="scenarioGraduation" :main-graduation="mainGraduation"
+    :busy="scenarioBusy" @rename="askScenario('rename')" @discard="askScenario('discard')" @adopt="askScenario('adopt')")
 
   main.app-main
     template(v-if="status === 'error'")
@@ -78,7 +88,10 @@ async function closeCourse() {
           p.app-kicker {{ course?.institutionAcronym }} · {{ course?.campusName }}
           h1.app-title {{ course?.name ?? 'Meu curso' }}
         .app-head-actions
-          Button(variant="outline" size="sm" @click="historyOpen = true")
+          AppScenarioMenu(
+            v-if="detail" :scenarios="scenarios" :current-id="detail.id" :main-id="detail.mainId" :main-graduation="mainGraduation"
+            :busy="scenarioBusy" @select="selectScenario" @create="createScenario")
+          Button(v-if="!isScenario" variant="outline" size="sm" @click="historyOpen = true")
             History(data-icon="inline-start")
             | Seu histórico
           Button(variant="outline" size="sm" @click="preferencesOpen = true")
@@ -108,8 +121,8 @@ async function closeCourse() {
             TermColumn(:name="term.name" :when="term.when" :hours="term.hours" :count="term.count" :progress="term.cycle?.status")
               ComponentChip(
                 v-for="c in term.chips" :key="c.code" :name="c.name" :code="c.code" :hours="c.hours" :status="c.status"
-                :adjustment="adjustmentOf(c.code)" @click="adjusting = c.code")
-              template(v-if="term.cycle?.action")
+                :adjustment="adjustmentOf(c.code)" :moved="movedOf(c.code)" @click="adjusting = c.code")
+              template(v-if="term.cycle?.action && !isScenario")
                 Button.app-term-action(v-if="term.cycle.action === 'enroll'" size="sm" variant="outline" @click="enrollOpen = true") Corrigir matrícula
                 Button.app-term-action(v-else-if="term.cycle.action === 'results'" size="sm" @click="openResults(term.name)") Contar como foi
                 Button.app-term-action(v-else size="sm" variant="outline" @click="openResults(term.name)") Corrigir resultados
@@ -136,6 +149,36 @@ async function closeCourse() {
   AppHistorySheet(v-model:open="historyOpen")
   AppEnrollmentSheet(v-model:open="enrollOpen")
   AppResultsSheet(v-model:open="resultsOpen" :term="resultsTerm")
+  Dialog(v-model:open="scenarioDialog")
+    DialogContent
+      template(v-if="scenarioConfirm === 'rename'")
+        DialogHeader
+          DialogTitle Renomear o cenário
+          DialogDescription Um nome que lembre o que você está testando, como "E se eu trancar 2027.1".
+        form.app-scenario-form(@submit.prevent="renameScenario")
+          Input#scenario-name(v-model="scenarioName" maxlength="100" aria-label="Nome do cenário")
+          p.app-scenario-error(v-if="scenarioError" role="alert") {{ scenarioError }}
+          DialogFooter
+            Button(type="button" variant="outline" :disabled="scenarioBusy" @click="scenarioConfirm = null") Cancelar
+            Button(type="submit" :disabled="scenarioBusy") {{ scenarioBusy ? 'Salvando…' : 'Salvar' }}
+      template(v-else-if="scenarioConfirm === 'discard'")
+        DialogHeader
+          DialogTitle Descartar "{{ detail?.name }}"?
+          DialogDescription O cenário e os ajustes dele somem. O seu plano principal fica como está.
+        p.app-scenario-error(v-if="scenarioError" role="alert") {{ scenarioError }}
+        DialogFooter
+          Button(variant="outline" :disabled="scenarioBusy" @click="scenarioConfirm = null") Cancelar
+          Button(variant="destructive" :disabled="scenarioBusy" @click="discardScenario") {{ scenarioBusy ? 'Descartando…' : 'Descartar cenário' }}
+      template(v-else-if="scenarioConfirm === 'adopt'")
+        DialogHeader
+          DialogTitle Adotar "{{ detail?.name }}" como o seu plano?
+          DialogDescription
+            | O cenário vira o seu plano principal, com formatura em {{ scenarioGraduation }}.
+            | O plano de agora não se perde: vira o cenário "Plano anterior", e dá para voltar a ele.
+        p.app-scenario-error(v-if="scenarioError" role="alert") {{ scenarioError }}
+        DialogFooter
+          Button(variant="outline" :disabled="scenarioBusy" @click="scenarioConfirm = null") Cancelar
+          Button(:disabled="scenarioBusy" @click="adoptScenario") {{ scenarioBusy ? 'Adotando…' : 'Adotar como principal' }}
   Dialog(v-model:open="closeOpen")
     DialogContent
       DialogHeader
@@ -151,6 +194,10 @@ async function closeCourse() {
 <style>
 .gradua-page-app {
   @apply min-h-dvh bg-background pb-20 sm:pb-10;
+  &.is-scenario { @apply bg-secondary/70; }
+  .app-top-scenario { @apply truncate text-sm font-semibold text-primary; }
+  .app-scenario-form { @apply space-y-3; }
+  .app-scenario-error { @apply text-sm text-destructive; }
   .app-head-actions { @apply flex flex-wrap gap-2; }
   .app-main { @apply mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 sm:px-6; }
   .app-head { @apply flex flex-wrap items-end justify-between gap-3; }
