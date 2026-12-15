@@ -161,7 +161,7 @@ public class PlanSaveService {
 	}
 
 	public void replaceHistory(Long userId, UUID id, HistoryRequest request) {
-		var plan = ownPlan(userId, id);
+		var plan = ownMainPlan(userId, id);
 		var enrollment = plan.getEnrollment();
 		var curriculum = enrollment.getCurriculum();
 		var history = history(curriculum, request.doneOrEmpty(), request.activityHoursOrEmpty());
@@ -172,6 +172,15 @@ public class PlanSaveService {
 	public void close(Long userId, UUID id) {
 		var plan = ownPlan(userId, id);
 		plan.getEnrollment().close(clock.instant());
+	}
+
+	// Ciclo do semestre, histórico e semana são do curso e se mexem pelo plano principal (spec C1, seção 4).
+	Plan ownMainPlan(Long userId, UUID id) {
+		var plan = ownPlan(userId, id);
+		if (!plan.isMain()) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.scenario.cycle");
+		}
+		return plan;
 	}
 
 	Plan ownPlan(Long userId, UUID id) {

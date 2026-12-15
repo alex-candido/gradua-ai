@@ -50,7 +50,7 @@ public class WeekService {
 
 	@Transactional(readOnly = true)
 	public WeekResponse week(Long userId, UUID id) {
-		var plan = planSave.ownPlan(userId, id);
+		var plan = planSave.ownMainPlan(userId, id);
 		var enrollment = plan.getEnrollment();
 		var institution = enrollment.getCurriculum().getCourse().getInstitution();
 		var running = runningTerm(enrollment, institution);
@@ -145,7 +145,7 @@ public class WeekService {
 	}
 
 	private Running running(Long userId, UUID id) {
-		var enrollment = planSave.ownPlan(userId, id).getEnrollment();
+		var enrollment = planSave.ownMainPlan(userId, id).getEnrollment();
 		var institution = enrollment.getCurriculum().getCourse().getInstitution();
 		var term = runningTerm(enrollment, institution)
 				.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "week.not-running"));
@@ -194,7 +194,7 @@ public class WeekService {
 
 	@Transactional(readOnly = true)
 	public Calendar calendar(Long userId, UUID id) {
-		var enrollment = planSave.ownPlan(userId, id).getEnrollment();
+		var enrollment = planSave.ownMainPlan(userId, id).getEnrollment();
 		var institution = enrollment.getCurriculum().getCourse().getInstitution();
 		var term = runningTerm(enrollment, institution)
 				.orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "week.calendar.empty"));

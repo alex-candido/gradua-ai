@@ -291,7 +291,8 @@ public class PlanService {
 				course.getCampus().getInstitution().getAcronym(),
 				course.getCampus().getInstitution().getSlug(),
 				course.getSlug(), course.getName(), curriculum.getCode(), enrollment.getEntryTerm(), history.done(),
-				history.hours(), track, maxHours, maxCourses, listed, view, cycle(enrollment));
+				history.hours(), track, maxHours, maxCourses, listed, view,
+				plan.isMain() ? cycle(enrollment) : withoutPending(cycle(enrollment)));
 	}
 
 	// Passo pendente: "Como foi?" do semestre em curso a 14 dias do fim (mesmo depois dele); senão, a matrícula do atual a 14 dias do início.
@@ -331,6 +332,11 @@ public class PlanService {
 		}
 		return new CycleResponse(new CycleResponse.Period(current.term().code(), current.startsOn(), current.endsOn(),
 				current.approximate()), pending, pendingTerm, terms);
+	}
+
+	// No cenário o ciclo aparece, mas a pendência é do principal.
+	private static CycleResponse withoutPending(CycleResponse cycle) {
+		return new CycleResponse(cycle.current(), null, null, cycle.terms());
 	}
 
 	private static int distance(Semester from, Semester to) {

@@ -44,7 +44,7 @@ public class CycleService {
 			"failed", AttemptResult.FAILED, "withdrawn", AttemptResult.WITHDRAWN);
 
 	public PlanDetailResponse enroll(Long userId, UUID id, String term, TermEnrollmentRequest request) {
-		var plan = planSave.ownPlan(userId, id);
+		var plan = planSave.ownMainPlan(userId, id);
 		var enrollment = plan.getEnrollment();
 		var curriculum = enrollment.getCurriculum();
 		var current = calendar.current(curriculum.getCourse().getInstitution()).term().code();
@@ -87,7 +87,7 @@ public class CycleService {
 	}
 
 	public TermResultsResponse results(Long userId, UUID id, String term, TermResultsRequest request) {
-		var plan = planSave.ownPlan(userId, id);
+		var plan = planSave.ownMainPlan(userId, id);
 		var enrollment = plan.getEnrollment();
 		var studentTerm = studentTerms.findByEnrollmentOrderByTerm(enrollment).stream()
 				.filter(t -> t.getTerm().equals(term) && t.getStatus() != StudentTermStatus.LOCKED && calendar.isCycle(t))
