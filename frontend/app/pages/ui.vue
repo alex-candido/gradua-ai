@@ -158,7 +158,7 @@ const uiFilter = ref('all')
         GraduationChange(before="2031.1" after="2031.2")
         GraduationChange(before="2031.1" after="2031.1")
       h3.ui-catalog-sub Minha semana · grade (computador: régua de horas; celular: dia a dia) e cadeiras sem horário
-      WeekGrid(:courses="demoWeek" :clashes="demoClashes" :today="2")
+      WeekGrid(:courses="demoWeek" :clashes="demoClashes" :now="{ weekday: 2, time: '10:40' }" monday="2026-12-14")
       PendingSchedules(:courses="[{ code: 'CK0326', name: 'Álgebra Linear' }]")
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")

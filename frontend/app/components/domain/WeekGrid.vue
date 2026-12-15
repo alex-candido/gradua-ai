@@ -3,12 +3,20 @@ import { TriangleAlert } from '@lucide/vue'
 import type { Clash, Meeting } from '~/utils/schedule'
 
 export interface WeekGridCourse { code: string, name: string, teacher?: string | null, meetings: Meeting[] }
+export interface WeekGridNow { weekday: number, time: string }
 
-const props = withDefaults(defineProps<{ courses: WeekGridCourse[], clashes?: Clash[], today?: number }>(), { clashes: () => [], today: 0 })
+const props = withDefaults(defineProps<{
+  courses: WeekGridCourse[]
+  clashes?: Clash[]
+  now?: WeekGridNow | null
+  // Segunda-feira da semana mostrada (aaaa-mm-dd), para o número do dia no cabeçalho.
+  monday?: string | null
+}>(), { clashes: () => [], now: null, monday: null })
 const emit = defineEmits<{ select: [code: string] }>()
 
-const PX_PER_HOUR = 56
-const COLORS = ['sky', 'violet', 'amber', 'emerald', 'rose', 'teal', 'indigo', 'lime']
+const PX_PER_HOUR = 64
+const COLORS = ['teal', 'orange', 'sky', 'violet', 'emerald', 'rose', 'amber', 'indigo']
+const SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
 const colorOf = computed(() => new Map(props.courses.map((c, i) => [c.code, COLORS[i % COLORS.length]])))
 const blocks = computed(() => props.courses.flatMap(c => c.meetings.map(m => ({ ...m, code: c.code, name: c.name, teacher: c.teacher }))))
@@ -16,9 +24,18 @@ const days = computed(() => blocks.value.some(b => b.weekday === 6) ? [1, 2, 3, 
 const clashing = computed(() => new Set(props.clashes.flatMap(c => c.codes.map(code => `${c.weekday}:${code}`))))
 
 const minutes = (t: string) => { const [h = '0', m = '0'] = t.split(':'); return Number(h) * 60 + Number(m) }
-const firstHour = computed(() => Math.min(8, ...blocks.value.map(b => Math.floor(minutes(b.startsAt) / 60))))
-const lastHour = computed(() => Math.max(18, ...blocks.value.map(b => Math.ceil(minutes(b.endsAt) / 60))))
+// A régua começa uma hora antes da primeira aula e termina uma depois da última.
+const firstHour = computed(() => blocks.value.length ? Math.max(0, Math.floor(Math.min(...blocks.value.map(b => minutes(b.startsAt))) / 60) - 1) : 8)
+const lastHour = computed(() => blocks.value.length ? Math.min(24, Math.ceil(Math.max(...blocks.value.map(b => minutes(b.endsAt))) / 60) + 1) : 18)
 const hours = computed(() => Array.from({ length: lastHour.value - firstHour.value }, (_, i) => firstHour.value + i))
+const top = (time: string) => (minutes(time) - firstHour.value * 60) / 60 * PX_PER_HOUR
+
+const isNow = (b: Meeting) => !!props.now && props.now.weekday === b.weekday && b.startsAt <= props.now.time && props.now.time < b.endsAt
+const nowLine = computed(() => {
+  const n = props.now
+  if (!n || minutes(n.time) < firstHour.value * 60 || minutes(n.time) > lastHour.value * 60) return null
+  return { weekday: n.weekday, top: `${top(n.time)}px` }
+})
 
 // Aulas que se cruzam no mesmo dia dividem a largura da coluna.
 function placed(day: number) {
@@ -26,111 +43,168 @@ function placed(day: number) {
   return list.map((b) => {
     const overlapping = list.filter(o => o.startsAt < b.endsAt && b.startsAt < o.endsAt)
     const lane = overlapping.indexOf(b)
+    const height = (minutes(b.endsAt) - minutes(b.startsAt)) / 60 * PX_PER_HOUR
     return {
       ...b,
       clash: clashing.value.has(`${day}:${b.code}`),
+      now: isNow(b),
+      tall: height >= PX_PER_HOUR * 1.5,
       style: {
-        top: `${(minutes(b.startsAt) - firstHour.value * 60) / 60 * PX_PER_HOUR}px`,
-        height: `${(minutes(b.endsAt) - minutes(b.startsAt)) / 60 * PX_PER_HOUR}px`,
-        left: `${lane / overlapping.length * 100}%`,
-        width: `${100 / overlapping.length}%`,
+        top: `${top(b.startsAt) + 1}px`,
+        height: `${height - 2}px`,
+        left: `calc(${lane / overlapping.length * 100}% + 3px)`,
+        width: `calc(${100 / overlapping.length}% - 6px)`,
       },
     }
   })
 }
 
-const chosen = ref(props.today >= 1 && props.today <= 6 ? props.today : 1)
+function dayNumber(day: number) {
+  if (!props.monday) return null
+  const date = new Date(`${props.monday}T12:00:00`)
+  date.setDate(date.getDate() + day - 1)
+  return date.getDate()
+}
+
+const chosen = ref(props.now && props.now.weekday >= 1 && props.now.weekday <= 6 ? props.now.weekday : 1)
 const dayList = computed(() => placed(chosen.value))
-const countOn = (day: number) => blocks.value.filter(b => b.weekday === day).length
-const SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const dotsOn = (day: number) => blocks.value.filter(b => b.weekday === day).slice(0, 4).map(b => colorOf.value.get(b.code))
 </script>
 
 <template lang="pug">
 .gradua-week-grid
   //- Computador: a semana inteira com a régua de horas.
   .week-desktop(:style="{ '--days': days.length }")
-    .week-corner
-    .week-day-head(v-for="d in days" :key="d" :class="{ 'is-today': d === today }") {{ WEEKDAYS[d - 1] }}
-    .week-hours
-      .week-hour(v-for="h in hours" :key="h" :style="{ height: `${PX_PER_HOUR}px` }") {{ h }}h
-    .week-column(v-for="d in days" :key="d" :style="{ height: `${hours.length * PX_PER_HOUR}px` }")
-      .week-line(v-for="h in hours" :key="h" :style="{ height: `${PX_PER_HOUR}px` }")
-      button.week-block(
-        v-for="b in placed(d)" :key="`${b.code}-${b.startsAt}`" type="button" :style="b.style"
-        :class="[`is-${colorOf.get(b.code)}`, { 'is-clash': b.clash }]" @click="emit('select', b.code)")
-        span.block-name {{ b.name }}
-        span.block-meta {{ hourLabel(b.startsAt) }}–{{ hourLabel(b.endsAt) }}
-        span.block-meta(v-if="b.room") {{ b.room }}
+    .week-head
+      .week-gutter
+      .week-day-head(v-for="d in days" :key="d" :class="{ 'is-today': d === now?.weekday }")
+        span.head-name {{ SHORT[d - 1] }}
+        span.head-date(v-if="dayNumber(d)") {{ dayNumber(d) }}
+    .week-body
+      .week-hours
+        .week-hour(v-for="h in hours" :key="h" :style="{ height: `${PX_PER_HOUR}px` }")
+          span(v-if="h !== firstHour") {{ h }}h
+      .week-column(
+        v-for="d in days" :key="d" :class="{ 'is-today': d === now?.weekday }"
+        :style="{ height: `${hours.length * PX_PER_HOUR}px` }")
+        .week-line(v-for="h in hours" :key="h" :style="{ height: `${PX_PER_HOUR}px` }")
+        button.week-block(
+          v-for="b in placed(d)" :key="`${b.code}-${b.startsAt}`" type="button" :style="b.style"
+          :class="[`is-${colorOf.get(b.code)}`, { 'is-clash': b.clash }]"
+          :aria-label="`${b.name}, ${WEEKDAYS[d - 1]}, ${hourLabel(b.startsAt)} às ${hourLabel(b.endsAt)}${b.clash ? ', choque de horário' : ''}`"
+          @click="emit('select', b.code)")
+          span.block-top
+            span.block-name {{ b.name }}
+            TriangleAlert.block-alert(v-if="b.clash" aria-hidden="true")
+            span.block-now(v-else-if="b.now") Agora
+          span.block-time {{ hourLabel(b.startsAt) }}–{{ hourLabel(b.endsAt) }}
+          span.block-meta(v-if="b.tall && (b.room || b.teacher)") {{ [b.room, b.teacher].filter(Boolean).join(' · ') }}
+        .week-now(v-if="nowLine && nowLine.weekday === d" :style="{ top: nowLine.top }" aria-hidden="true")
 
   //- Celular: um dia por vez.
   .week-mobile
     .week-strip(role="tablist" aria-label="Dias da semana")
       button.strip-day(
         v-for="d in days" :key="d" type="button" role="tab" :aria-selected="d === chosen"
-        :class="{ 'is-today': d === today }" @click="chosen = d")
+        :class="{ 'is-today': d === now?.weekday }" @click="chosen = d")
         span.strip-name {{ SHORT[d - 1] }}
+        span.strip-date {{ dayNumber(d) ?? '' }}
         span.strip-dots
-          span.strip-dot(v-for="n in Math.min(countOn(d), 4)" :key="n")
+          span.strip-dot(v-for="(c, i) in dotsOn(d)" :key="i" :class="`is-${c}`")
     ul.week-day-list(v-if="dayList.length")
       li(v-for="b in dayList" :key="`${b.code}-${b.startsAt}`")
         button.day-card(type="button" :class="[`is-${colorOf.get(b.code)}`, { 'is-clash': b.clash }]" @click="emit('select', b.code)")
-          span.day-time {{ hourLabel(b.startsAt) }}–{{ hourLabel(b.endsAt) }}
+          span.day-time
+            span.day-start {{ hourLabel(b.startsAt) }}
+            span.day-end {{ hourLabel(b.endsAt) }}
+          span.day-bar
           span.day-body
             span.block-name {{ b.name }}
             span.block-meta {{ [b.room, b.teacher].filter(Boolean).join(' · ') || b.code }}
-          TriangleAlert.day-alert(v-if="b.clash" aria-label="Choque de horário")
+          TriangleAlert.block-alert(v-if="b.clash" aria-label="Choque de horário")
+          span.block-now(v-else-if="b.now") Agora
     p.week-free(v-else) Sem aulas na {{ WEEKDAYS[chosen - 1] }}.
 </template>
 
 <style>
 .gradua-week-grid {
-  .week-desktop {
-    @apply hidden md:grid;
-    grid-template-columns: 3rem repeat(var(--days), minmax(0, 1fr));
+  .week-desktop { @apply hidden overflow-hidden rounded-2xl border bg-card md:block; }
+  .week-head, .week-body {
+    @apply grid;
+    grid-template-columns: 3.5rem repeat(var(--days), minmax(0, 1fr));
   }
-  .week-corner { @apply border-b; }
+  .week-head { @apply border-b; }
+  .week-gutter { @apply border-r; }
   .week-day-head {
-    @apply border-b px-2 pb-2 text-center text-sm font-medium capitalize text-muted-foreground;
-    &.is-today { @apply text-primary; }
+    @apply flex items-center justify-center gap-1.5 border-r py-3 text-sm text-muted-foreground last:border-r-0;
+    &.is-today { @apply text-foreground; }
+    &.is-today .head-date { @apply bg-primary text-primary-foreground; }
   }
-  .week-hours { @apply col-start-1 row-start-2; }
-  .week-hour { @apply pr-2 text-right text-xs leading-none text-muted-foreground; }
-  .week-column { @apply relative row-start-2 border-l; }
-  .week-line { @apply border-b border-dashed border-border/60; }
+  .head-name { @apply font-medium; }
+  .head-date { @apply grid size-7 place-items-center rounded-full font-heading text-sm font-semibold tabular-nums; }
+
+  .week-hours { @apply border-r; }
+  .week-hour {
+    @apply relative;
+    span { @apply absolute right-2 -top-2 text-[11px] tabular-nums text-muted-foreground; }
+  }
+  .week-column {
+    @apply relative border-r last:border-r-0;
+    &.is-today { @apply bg-primary/[0.03]; }
+  }
+  .week-line { @apply border-b border-border/70 last:border-b-0; }
+
   .week-block {
-    @apply absolute flex flex-col overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left transition-shadow hover:shadow-md;
-    @apply bg-(--block-soft) border-(--block);
-    &.is-clash { @apply ring-2 ring-destructive ring-offset-1; }
+    @apply absolute flex flex-col items-start gap-0.5 overflow-hidden rounded-md border px-2 py-1.5 text-left;
+    @apply transition-shadow hover:z-10 hover:shadow-md focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring;
+    background: color-mix(in oklab, var(--block) 10%, var(--color-card));
+    border-color: color-mix(in oklab, var(--block) 30%, transparent);
+    color: color-mix(in oklab, var(--block) 70%, black);
+    &.is-clash { @apply border-dashed border-destructive; }
   }
-  .block-name { @apply truncate text-xs font-semibold leading-tight; }
-  .block-meta { @apply truncate text-[11px] text-muted-foreground; }
+  .block-top { @apply flex w-full items-start justify-between gap-1; }
+  .block-name { @apply line-clamp-3 hyphens-auto text-xs font-semibold leading-tight; }
+  .block-time { @apply text-[11px] tabular-nums opacity-80; }
+  .block-meta { @apply max-w-full truncate text-[11px] text-muted-foreground; }
+  .block-alert { @apply size-3.5 shrink-0 text-destructive; }
+  .block-now { @apply shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground; }
+  .week-now {
+    @apply pointer-events-none absolute inset-x-0 z-20 h-px bg-destructive;
+    &::before { @apply absolute -left-1 -top-1 size-2 rounded-full bg-destructive; content: ''; }
+  }
 
   .week-mobile { @apply flex flex-col gap-3 md:hidden; }
-  .week-strip { @apply grid grid-flow-col gap-1 rounded-2xl bg-muted p-1; }
+  .week-strip { @apply grid grid-flow-col gap-1 rounded-2xl border bg-card p-1.5; }
   .strip-day {
-    @apply flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-medium text-muted-foreground;
-    &[aria-selected="true"] { @apply bg-background text-foreground shadow-sm; }
-    &.is-today .strip-name { @apply text-primary; }
+    @apply flex flex-col items-center gap-0.5 rounded-xl py-2 text-muted-foreground;
+    &[aria-selected="true"] { @apply bg-primary text-primary-foreground; }
+    &[aria-selected="true"] .strip-dot { @apply bg-primary-foreground; }
+    &.is-today:not([aria-selected="true"]) .strip-date { @apply text-primary; }
   }
+  .strip-name { @apply text-[11px] font-medium; }
+  .strip-date { @apply h-5 font-heading text-base font-semibold tabular-nums; }
   .strip-dots { @apply flex h-1.5 gap-0.5; }
-  .strip-dot { @apply size-1.5 rounded-full bg-primary/60; }
+  .strip-dot { @apply size-1.5 rounded-full bg-(--block); }
   .week-day-list { @apply flex flex-col gap-2; }
   .day-card {
-    @apply flex w-full items-center gap-3 rounded-xl border-l-4 bg-(--block-soft) border-(--block) p-3 text-left;
-    &.is-clash { @apply ring-2 ring-destructive; }
+    @apply flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left;
+    &.is-clash { @apply border-dashed border-destructive; }
   }
-  .day-time { @apply w-20 shrink-0 text-sm font-semibold tabular-nums; }
-  .day-body { @apply flex min-w-0 flex-1 flex-col; }
-  .day-alert { @apply size-4 shrink-0 text-destructive; }
-  .week-free { @apply py-6 text-center text-sm text-muted-foreground; }
+  .day-time { @apply flex w-12 shrink-0 flex-col tabular-nums; }
+  .day-start { @apply text-sm font-semibold; }
+  .day-end { @apply text-xs text-muted-foreground; }
+  .day-bar { @apply w-1 self-stretch rounded-full bg-(--block); }
+  .day-body { @apply flex min-w-0 flex-1 flex-col gap-0.5; }
+  .day-body .block-name { @apply text-sm; }
+  .week-free { @apply rounded-xl border border-dashed py-8 text-center text-sm text-muted-foreground; }
 
-  .is-sky { --block: var(--color-sky-500); --block-soft: var(--color-sky-50); }
-  .is-violet { --block: var(--color-violet-500); --block-soft: var(--color-violet-50); }
-  .is-amber { --block: var(--color-amber-500); --block-soft: var(--color-amber-50); }
-  .is-emerald { --block: var(--color-emerald-500); --block-soft: var(--color-emerald-50); }
-  .is-rose { --block: var(--color-rose-500); --block-soft: var(--color-rose-50); }
-  .is-teal { --block: var(--color-teal-500); --block-soft: var(--color-teal-50); }
-  .is-indigo { --block: var(--color-indigo-500); --block-soft: var(--color-indigo-50); }
-  .is-lime { --block: var(--color-lime-500); --block-soft: var(--color-lime-50); }
+  .is-teal { --block: var(--color-teal-600); }
+  .is-orange { --block: var(--color-orange-500); }
+  .is-sky { --block: var(--color-sky-600); }
+  .is-violet { --block: var(--color-violet-600); }
+  .is-emerald { --block: var(--color-emerald-600); }
+  .is-rose { --block: var(--color-rose-600); }
+  .is-amber { --block: var(--color-amber-600); }
+  .is-indigo { --block: var(--color-indigo-600); }
 }
 </style>

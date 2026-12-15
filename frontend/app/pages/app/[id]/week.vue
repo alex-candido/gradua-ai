@@ -4,7 +4,7 @@ import { CalendarDays, RefreshCw, TriangleAlert } from '@lucide/vue'
 definePageMeta({ layout: false, middleware: 'account' })
 useSeoMeta({ title: 'Minha semana · Gradua Aí', robots: 'noindex' })
 
-const { id, week, status, pending, hasMeetings, today, clashText, reload } = useWeek()
+const { id, week, status, pending, hasMeetings, now, monday, clashText, reload } = useWeek()
 const { switcherCourses, course, detail } = useCourseHome()
 const enrollOpen = ref(false)
 const openCourse = (next: string) => navigateTo(`/app/${next}/week`)
@@ -69,7 +69,7 @@ function addSchedule(_code: string) {}
           CalendarDays.week-empty-icon(aria-hidden="true")
           p.week-empty-title Sua semana ainda está vazia
           p.week-empty-text Ponha o horário de cada cadeira, à mão ou colando o código do SIGAA (como 24M12).
-        WeekGrid(v-else :courses="week.courses" :clashes="week.clashes" :today="today" @select="addSchedule")
+        WeekGrid(v-else :courses="week.courses" :clashes="week.clashes" :now="now" :monday="monday" @select="addSchedule")
         PendingSchedules(v-if="pending.length" :courses="pending" @add="addSchedule")
 
   AppTabBar
@@ -87,6 +87,5 @@ function addSchedule(_code: string) {}
   .week-empty-icon { @apply size-10 text-muted-foreground; }
   .week-empty-title { @apply font-semibold; }
   .week-empty-text { @apply max-w-sm text-sm text-muted-foreground; }
-  .gradua-week-grid { @apply rounded-2xl border bg-card p-3 md:p-4; }
 }
 </style>
