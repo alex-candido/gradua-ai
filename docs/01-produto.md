@@ -74,7 +74,7 @@ O modelo segue o que os planejadores acadêmicos americanos já validaram (Stell
 - Grade da semana (decisão do usuário, 09/12): depois de confirmar a matrícula, o aluno põe os horários de cada cadeira (clicando na grade ou colando o código de horário do SIGAA, ex.: `24M12`), com sala e professor opcionais. O app avisa choque de horário e exporta as aulas para a agenda (`.ics`) até o fim do semestre.
 - O Gradua Aí conhece as datas do calendário da instituição e lembra o aluno no início e no fim do semestre (no site primeiro; e-mail depois).
 
-**3. Ajustar a qualquer momento.** Fixar uma cadeira num semestre, adiar ou tirar do plano (optativa que não quer), trocar a trilha, mudar a carga ou o limite de cadeiras por semestre. Tudo fica salvo.
+**3. Ajustar a qualquer momento.** Fixar uma cadeira num semestre (arrastando o cartão para a coluna do semestre, desde a C1), adiar ou tirar do plano (optativa que não quer), trocar a trilha, mudar a carga ou o limite de cadeiras por semestre. Tudo fica salvo.
 
 **4. E se?** Cria um cenário a partir do plano principal → altera → compara a formatura com a do principal → descarta, ou torna o cenário o novo principal.
 
@@ -152,7 +152,8 @@ Escolhido pelo usuário: **caminho 1**, porque tudo depende da conta e o ciclo d
 | A2. Conta e acesso | cadastro, login (senha e Google), e-mails, papéis, admin, auditoria | A1 |
 | A3. Plano salvo | primeiro acesso, plano principal guardado e ajustes, fluxos 0, 1, 3 e 6 | A2 |
 | B. Ciclo do semestre | fluxo 2, estados do semestre, grade da semana, lembretes no site | A3 |
-| C. E se? | fluxos 4 e 5, cenários salvos | A |
+| C1. E se? e arrastar | fluxo 4, cenários salvos; arrastar a cadeira entre semestres no plano e no cenário (decisão do usuário, 15/12) | A |
+| C2. Mudança de estrutura ou de curso | fluxo 5 | C1 |
 | D. Compartilhar e perfil | fluxos 7 e 8 | A (melhor com B) |
 | E. Importar o histórico | fluxo 9, selo "conferido" | A |
 
