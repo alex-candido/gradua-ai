@@ -1,7 +1,5 @@
 package br.com.graduaai.service;
 
-import java.time.Clock;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -18,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.graduaai.dto.AdjustmentRequest;
 import br.com.graduaai.dto.AdjustmentResponse;
+import br.com.graduaai.dto.CycleResponse;
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
@@ -32,12 +31,14 @@ import br.com.graduaai.model.EnrollmentStatus;
 import br.com.graduaai.model.Plan;
 import br.com.graduaai.model.PlanAdjustment;
 import br.com.graduaai.model.PlanKind;
+import br.com.graduaai.model.StudentTermStatus;
 import br.com.graduaai.model.Track;
 import br.com.graduaai.repository.AttemptRepository;
 import br.com.graduaai.repository.EnrollmentRepository;
 import br.com.graduaai.repository.PlanAdjustmentRepository;
 import br.com.graduaai.repository.PlanRepository;
 import br.com.graduaai.repository.StudentRepository;
+import br.com.graduaai.repository.StudentTermRepository;
 import br.com.graduaai.repository.UserRepository;
 import br.com.graduaai.service.support.DraftOwner;
 import br.com.graduaai.service.support.PlanOptions;
@@ -51,6 +52,11 @@ public class PlanService {
 	private static final Set<AttemptResult> COMPLETED = Set.of(AttemptResult.PASSED, AttemptResult.CREDITED);
 	private static final Map<String, AdjustmentKind> KINDS = Map.of(
 			"pin", AdjustmentKind.PIN, "defer", AdjustmentKind.DEFER, "drop", AdjustmentKind.DROP);
+	static final int REMINDER_DAYS = 14;
+	private static final Map<AttemptResult, String> RESULT_NAMES = Map.of(AttemptResult.PASSED, "passed",
+			AttemptResult.FAILED, "failed", AttemptResult.WITHDRAWN, "withdrawn", AttemptResult.CREDITED, "credited");
+	private static final Map<StudentTermStatus, String> STATUS_NAMES = Map.of(StudentTermStatus.IN_PROGRESS, "in_progress",
+			StudentTermStatus.COMPLETED, "completed", StudentTermStatus.LOCKED, "locked");
 	private static final Map<AdjustmentKind, String> KIND_NAMES = Map.of(
 			AdjustmentKind.PIN, "pin", AdjustmentKind.DEFER, "defer", AdjustmentKind.DROP, "drop");
 
@@ -62,7 +68,8 @@ public class PlanService {
 	private final PlanSaveService planSave;
 	private final CurriculumService curricula;
 	private final PlanAdjustmentRepository adjustments;
-	private final Clock clock;
+	private final TermCalendar calendar;
+	private final StudentTermRepository studentTerms;
 
 	@Transactional(readOnly = true)
 	public List<PlanSummaryResponse> list(Long userId) {
@@ -119,7 +126,7 @@ public class PlanService {
 			if (request.term() == null) {
 				throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.adjustment.term-required");
 			}
-			var start = start();
+			var start = calendar.planStart(plan.getEnrollment());
 			if (start.isAfter(Semester.parse(request.term()))) {
 				throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.adjustment.past", start.code());
 			}
@@ -139,14 +146,19 @@ public class PlanService {
 		return detail(plan);
 	}
 
-	private record History(List<String> done, Map<String, Integer> hours) {
+	private record History(List<String> done, Map<String, Integer> hours, List<String> ongoing) {
 	}
 
 	private History history(Enrollment enrollment) {
 		var done = new ArrayList<String>();
+		var ongoing = new ArrayList<String>();
 		Map<String, Integer> hours = new HashMap<>();
 		for (var attempt : attempts.findByStudentTermEnrollment(enrollment)) {
-			if (!COMPLETED.contains(attempt.getResult())) {
+			if (attempt.getResult() == null && attempt.getStudentTerm().getStatus() == StudentTermStatus.IN_PROGRESS
+					&& !(Hibernate.unproxy(attempt.getComponent()) instanceof Activity)) {
+				ongoing.add(attempt.getComponent().getCode());
+			}
+			if (attempt.getResult() == null || !COMPLETED.contains(attempt.getResult())) {
 				continue;
 			}
 			var component = Hibernate.unproxy(attempt.getComponent());
@@ -158,11 +170,8 @@ public class PlanService {
 			}
 		}
 		done.sort(null);
-		return new History(done, hours);
-	}
-
-	private Semester start() {
-		return Semester.after(LocalDate.now(clock));
+		ongoing.sort(null);
+		return new History(done, hours, ongoing);
 	}
 
 	// O planejador conta semestres a partir do próximo (1, 2, ...); o ajuste guarda o semestre absoluto.
@@ -171,7 +180,7 @@ public class PlanService {
 		var curriculum = enrollment.getCurriculum();
 		var course = curriculum.getCourse();
 		var history = history(enrollment);
-		var start = start();
+		var start = calendar.planStart(enrollment);
 		var added = new HashSet<String>();
 		var deferred = new HashSet<String>();
 		var dropped = new HashSet<String>();
@@ -199,13 +208,52 @@ public class PlanService {
 		var track = plan.getTrack() == null ? null : plan.getTrack().getSlug();
 		Integer maxHours = plan.getMaxHoursPerTerm();
 		Integer maxCourses = plan.getMaxComponentsPerTerm() == null ? null : plan.getMaxComponentsPerTerm().intValue();
-		PlanView view = curricula.plan(curriculum, history.done(), history.hours(), track,
-				new PlanOptions(maxHours == null ? 0 : maxHours, maxCourses, deferred, added, dropped));
+		PlanView view = curricula.plan(curriculum, history.done(), history.hours(), history.ongoing(), track,
+				new PlanOptions(maxHours == null ? 0 : maxHours, maxCourses, deferred, added, dropped), start);
 
 		return new PlanDetailResponse(plan.getPublicId(), course.getCampus().getInstitution().getAcronym(),
 				course.getCampus().getInstitution().getSlug(),
 				course.getSlug(), course.getName(), curriculum.getCode(), enrollment.getEntryTerm(), history.done(),
-				history.hours(), track, maxHours, maxCourses, listed, view);
+				history.hours(), track, maxHours, maxCourses, listed, view, cycle(enrollment));
+	}
+
+	// Passo pendente: "Como foi?" do semestre em curso a 14 dias do fim (mesmo depois dele); senão, a matrícula do atual a 14 dias do início.
+	CycleResponse cycle(Enrollment enrollment) {
+		var institution = enrollment.getCurriculum().getCourse().getInstitution();
+		var today = calendar.today();
+		var current = calendar.current(institution);
+		var byTerm = new HashMap<String, List<CycleResponse.Course>>();
+		for (var attempt : attempts.findByStudentTermEnrollment(enrollment)) {
+			var component = attempt.getComponent();
+			byTerm.computeIfAbsent(attempt.getStudentTerm().getTerm(), t -> new ArrayList<>()).add(new CycleResponse.Course(
+					component.getCode(), component.getName(),
+					attempt.getResult() == null ? null : RESULT_NAMES.get(attempt.getResult()), attempt.getHours()));
+		}
+		var terms = new ArrayList<CycleResponse.Term>();
+		String pending = null;
+		String pendingTerm = null;
+		for (var term : studentTerms.findByEnrollmentOrderByTerm(enrollment)) {
+			if (!calendar.isCycle(term)) {
+				continue;
+			}
+			var period = calendar.period(institution, Semester.parse(term.getTerm()));
+			var components = byTerm.getOrDefault(term.getTerm(), List.of()).stream()
+					.sorted(Comparator.comparing(CycleResponse.Course::name)).toList();
+			terms.add(new CycleResponse.Term(term.getTerm(), STATUS_NAMES.get(term.getStatus()), period.startsOn(),
+					period.endsOn(), period.approximate(), components));
+			if (pending == null && term.getStatus() == StudentTermStatus.IN_PROGRESS
+					&& !today.isBefore(period.endsOn().minusDays(REMINDER_DAYS))) {
+				pending = "results";
+				pendingTerm = term.getTerm();
+			}
+		}
+		boolean started = terms.stream().anyMatch(t -> t.term().equals(current.term().code()));
+		if (pending == null && !started && !today.isBefore(current.startsOn().minusDays(REMINDER_DAYS))) {
+			pending = "enroll";
+			pendingTerm = current.term().code();
+		}
+		return new CycleResponse(new CycleResponse.Period(current.term().code(), current.startsOn(), current.endsOn(),
+				current.approximate()), pending, pendingTerm, terms);
 	}
 
 	private static int distance(Semester from, Semester to) {

@@ -20,9 +20,10 @@ import lombok.Getter;
  *   component_id     bigint                    not null
  *   result           smallint                  null (Vazio = cursando; 0 aprovado, 1 reprovado, 2 trancado, 3 aproveitado)
  *   hours            integer                   null (Só atividade: horas cumpridas; vazio = a carga da cadeira)
- *   source           smallint                  not null (0 informado pelo aluno, 1 atalho "estou no Nº semestre", 2 histórico importado)
+ *   source           smallint                  not null (0 informado pelo aluno, 1 atalho "estou no Nº semestre", 2 histórico importado, 3 registrado no ciclo do semestre)
  *   created_at       timestamp with time zone  not null
  *   updated_at       timestamp with time zone  not null
+ *   teacher          character varying(120)    null
  *
  * Unique:
  *   uq_attempts_component: UNIQUE (student_term_id, component_id)
@@ -30,7 +31,7 @@ import lombok.Getter;
  * Checks:
  *   ck_attempts_hours: CHECK ((hours > 0))
  *   ck_attempts_result: CHECK ((result = ANY (ARRAY[0, 1, 2, 3])))
- *   ck_attempts_source: CHECK ((source = ANY (ARRAY[0, 1, 2])))
+ *   ck_attempts_source: CHECK ((source = ANY (ARRAY[0, 1, 2, 3])))
  *
  * Foreign keys:
  *   attempts_component_id_fkey: FOREIGN KEY (component_id) REFERENCES curricular_components(id)
@@ -60,6 +61,8 @@ public class Attempt extends TimestampedEntity {
 	@Column(nullable = false, updatable = false)
 	private AttemptSource source;
 
+	private String teacher;
+
 	protected Attempt() {
 	}
 
@@ -70,5 +73,14 @@ public class Attempt extends TimestampedEntity {
 		this.result = result;
 		this.hours = hours;
 		this.source = source;
+	}
+
+	public void record(AttemptResult result, Integer hours) {
+		this.result = result;
+		this.hours = hours;
+	}
+
+	public void assignTeacher(String teacher) {
+		this.teacher = teacher;
 	}
 }

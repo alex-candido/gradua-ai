@@ -5,7 +5,10 @@ import type { FirstStep } from '~/components/domain/FirstSteps.vue'
 import type { SwitcherCourse } from '~/components/domain/CourseSwitcher.vue'
 
 export interface HomeChip { code: string, name: string, hours: number, status: ChipStatus }
-export interface HomeTerm { key: string, name: string, hours: number, count: number, when: 'past' | 'current' | 'future', chips: HomeChip[] }
+export interface HomeTerm {
+  key: string, name: string, hours: number, count: number, when: 'past' | 'current' | 'future', chips: HomeChip[]
+  cycle?: { status: string, action: 'results' | 'enroll' | 'correct' | null }
+}
 
 export function useCourseHome() {
   const store = usePlanStore()
@@ -41,7 +44,9 @@ export function useCourseHome() {
 
   const terms = computed<HomeTerm[]>(() => {
     if (!plan.value) return []
-    const completed = plan.value.completed
+    const cycle = detail.value?.cycle
+    const passedInCycle = new Set((cycle?.terms ?? []).flatMap(t => t.components.filter(c => c.result === 'passed').map(c => c.code)))
+    const completed = plan.value.completed.filter(c => !passedInCycle.has(c.code))
     const past: HomeTerm[] = completed.length
       ? [{
           key: 'done', name: 'Já feitas', when: 'past', count: completed.length,
@@ -49,7 +54,19 @@ export function useCourseHome() {
           chips: (showAllDone.value ? completed : completed.slice(0, DONE_PREVIEW)).map(c => ({ code: c.code, name: c.name, hours: c.completedHours, status: 'done' as const })),
         }]
       : []
-    return [...past, ...plan.value.terms.map(t => ({
+    const hoursOf = (code: string, given: number | null) => given ?? curriculum.value?.components.find(c => c.code === code)?.hours ?? 0
+    const cycleTerms: HomeTerm[] = (cycle?.terms ?? []).map(t => ({
+      key: `cycle-${t.term}`, name: t.term, when: t.status === 'in_progress' ? 'current' as const : 'past' as const,
+      count: t.components.length, hours: t.components.reduce((n, c) => n + hoursOf(c.code, c.hours), 0),
+      chips: t.components.map(c => ({ code: c.code, name: c.name, hours: hoursOf(c.code, c.hours), status: CHIP_OF_RESULT[c.result ?? ''] ?? 'current' })),
+      cycle: {
+        status: CYCLE_STATUS[t.status] ?? '',
+        action: t.status === 'completed' ? 'correct' as const
+          : t.status === 'in_progress' ? (cycle?.pending === 'results' && cycle.pendingTerm === t.term ? 'results' as const : 'enroll' as const)
+            : null,
+      },
+    }))
+    return [...past, ...cycleTerms, ...plan.value.terms.map(t => ({
       key: t.label, name: t.label, when: 'future' as const, count: t.components.length, hours: t.hours,
       chips: t.components.map(c => ({ code: c.code, name: c.name, hours: c.workloadHours, status: 'planned' as const })),
     }))]
@@ -81,9 +98,40 @@ export function useCourseHome() {
   })))
 
   const dismissed = useSessionStorage<string[]>('gradua.dismissed-tasks', [])
-  const dismissTask = (kind: string) => { dismissed.value = [...dismissed.value, kind] }
+  // O lembrete do ciclo volta 3 dias depois de "Agora não", até a aluna responder.
+  const snoozed = useLocalStorage<Record<string, number>>('gradua.cycle-snooze', {})
+  const cycleKey = computed(() => {
+    const c = detail.value?.cycle
+    return c?.pending ? `${detail.value?.id}:${c.pending}:${c.pendingTerm}` : ''
+  })
+  const dismissTask = (kind: string) => {
+    if (kind === 'enroll' || kind === 'results') snoozed.value = { ...snoozed.value, [cycleKey.value]: Date.now() + SNOOZE_MS }
+    else dismissed.value = [...dismissed.value, kind]
+  }
 
   const task = computed(() => {
+    const cycle = detail.value?.cycle
+    if (cycle?.pending === 'results' && cycle.pendingTerm && (snoozed.value[cycleKey.value] ?? 0) < Date.now()) {
+      const term = cycle.terms.find(t => t.term === cycle.pendingTerm)
+      const endsOn = term?.endsOn ?? cycle.current.endsOn
+      const ended = endsOn < today()
+      const when = `${dayMonth(endsOn)}${term?.approximate ?? cycle.current.approximate ? ' (data aproximada)' : ''}`
+      return {
+        title: `Como foi ${cycle.pendingTerm}?`,
+        text: `O semestre ${ended ? 'terminou' : 'termina'} em ${when}. Conte como foi cada cadeira para o plano seguir dali.`,
+        action: 'Contar como foi', kind: 'results' as const,
+      }
+    }
+    if (cycle?.pending === 'enroll' && cycle.pendingTerm && (snoozed.value[cycleKey.value] ?? 0) < Date.now()) {
+      const startsOn = cycle.current.startsOn
+      const started = startsOn <= today()
+      const when = `${dayMonth(startsOn)}${cycle.current.approximate ? ' (data aproximada)' : ''}`
+      return {
+        title: `Confirme sua matrícula de ${cycle.pendingTerm}`,
+        text: `As aulas ${started ? 'começaram' : 'começam'} em ${when}. Diga em que você se matriculou para o plano seguir dali.`,
+        action: 'Confirmar matrícula', kind: 'enroll' as const,
+      }
+    }
     if (me.value && !me.value.emailVerified && !showFirstSteps.value && !dismissed.value.includes('email')) {
       return { title: 'Confirme o seu e-mail', text: `Mandamos um link para ${me.value.email}. Sem confirmar, não dá para recuperar a conta.`, action: 'Reenviar e-mail', kind: 'email' as const }
     }
@@ -96,3 +144,18 @@ export function useCourseHome() {
 
   return { id, status, detail, firstSteps, showFirstSteps, markSeen: mark, switcherCourses, plan, course, stats, terms, task, percentDone, showAllDone, hiddenDone, dismissTask, reload: () => store.open(id.value) }
 }
+
+const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000
+
+function today() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function dayMonth(iso: string) {
+  const [, month, day] = iso.split('-')
+  return `${day}/${month}`
+}
+
+const CHIP_OF_RESULT: Record<string, ChipStatus> = { passed: 'done', failed: 'failed', withdrawn: 'withdrawn' }
+const CYCLE_STATUS: Record<string, string> = { in_progress: 'em curso', completed: 'concluído', locked: 'trancado' }

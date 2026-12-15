@@ -16,6 +16,36 @@ const adjustStates = [
 ]
 const panelOpen = ref(false)
 const panelWideOpen = ref(false)
+const enrollOpen = ref(false)
+const demoWeek = [
+  { code: 'CK0211', name: 'Fundamentos de Programação', teacher: 'Prof. Ana Lima', meetings: [
+    { weekday: 1, startsAt: '08:00', endsAt: '10:00', room: 'Bloco 910, sala 3' }, { weekday: 3, startsAt: '08:00', endsAt: '10:00', room: 'Lab 2' }] },
+  { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', teacher: null, meetings: [
+    { weekday: 2, startsAt: '10:00', endsAt: '12:00', room: null }, { weekday: 4, startsAt: '10:00', endsAt: '12:00', room: null }] },
+  { code: 'CK0117', name: 'Matemática Discreta', teacher: null, meetings: [
+    { weekday: 1, startsAt: '09:00', endsAt: '11:00', room: 'Bloco 914' }, { weekday: 5, startsAt: '15:30', endsAt: '17:30', room: null }] },
+]
+const demoRows = ref([{ weekday: 1, startsAt: '08:00', endsAt: '10:00', room: 'Bloco 910' }])
+const demoSlots = [1, 2, 3, 4, 5].map(n => ({ shift: 'M', slot: n, startsAt: `${String(7 + n).padStart(2, '0')}:00`, endsAt: `${String(8 + n).padStart(2, '0')}:00` }))
+const demoClashes = [{ weekday: 1, startsAt: '09:00', endsAt: '10:00', codes: ['CK0211', 'CK0117'] }]
+const demoResultCourses = [
+  { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64, activity: false },
+  { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', hours: 96, activity: false },
+  { code: 'AT0001', name: 'Atividades Complementares', hours: 192, activity: true },
+]
+const demoResults = ref<Record<string, 'passed' | 'failed' | 'withdrawn' | undefined>>({ CK0211: 'passed', AT0001: 'passed' })
+const demoHours = ref<Record<string, number | undefined>>({})
+const enrollCourses = [
+  { code: 'CK0211', name: 'Fundamentos de Programação', hours: 64 },
+  { code: 'CK0154', name: 'Cálculo Diferencial e Integral I', hours: 96 },
+  { code: 'CK0117', name: 'Matemática Discreta', hours: 64 },
+]
+const enrollAvailable = [
+  { code: 'CK0222', name: 'Laboratório de Programação', hours: 32 },
+  { code: 'CK0245', name: 'Introdução à Computação', hours: 32 },
+  { code: 'CK0326', name: 'Álgebra Linear', hours: 64 },
+]
+const enrollSelected = ref(enrollCourses.map(c => c.code))
 const panelHours = ref(384)
 const firstSteps = [
   { key: 'next', title: 'Confira o próximo semestre', text: 'Veja se as cadeiras de 2027.1 fazem sentido para você.', done: true },
@@ -116,6 +146,25 @@ const uiFilter = ref('all')
         p.text-sm.text-muted-foreground A lista do passo “O que já cursou” entra aqui.
         template(#footer)
           Button.w-full Salvar e refazer o plano
+      h3.ui-catalog-sub Ciclo do semestre · lembrete e folha da matrícula
+      TaskCard(title="Confirme sua matrícula de 2027.1" text="As aulas começam em 01/03 (data aproximada). Diga em que você se matriculou para o plano seguir dali." action="Confirmar matrícula" dismissible @act="enrollOpen = true")
+      PanelSheet(v-model:open="enrollOpen" title="Matrícula de 2027.1" description="Desmarque o que você não pegou e adicione o que faltar.")
+        EnrollmentList(v-model="enrollSelected" :courses="enrollCourses" :available="enrollAvailable")
+        template(#footer)
+          .flex.w-full.flex-col.gap-2
+            Button.w-full(:disabled="!enrollSelected.length") Confirmar matrícula
+            Button.w-full(variant="ghost") Não vou cursar este semestre
+      h3.ui-catalog-sub Ciclo do semestre · "Como foi?" e formatura antes e depois
+      ResultList(v-model:results="demoResults" v-model:hours="demoHours" :courses="demoResultCourses")
+      .grid.gap-3(class="sm:grid-cols-2")
+        GraduationChange(before="2031.1" after="2031.2")
+        GraduationChange(before="2031.1" after="2031.1")
+      h3.ui-catalog-sub Minha semana · grade (computador: régua de horas; celular: dia a dia) e cadeiras sem horário
+      WeekGrid(:courses="demoWeek" :clashes="demoClashes" :now="{ weekday: 2, time: '10:40' }" monday="2026-12-14")
+      PendingSchedules(:courses="[{ code: 'CK0326', name: 'Álgebra Linear' }]")
+      h3.ui-catalog-sub Minha semana · horário de uma cadeira (código do SIGAA preenche as aulas; tente 24M12)
+      .max-w-md
+        ScheduleInput(v-model="demoRows" :slots="demoSlots" id-prefix="ui-schedule")
       h3.ui-catalog-sub Curso · cartão e grupo de campus (aberto, fechado, carregando)
       CourseGroup(title="Pici" :count="3")
         CourseCard(name="Ciência da Computação" degree="bachelor" degree-label="Bacharelado" shift-label="Integral" :semesters="8" :total-hours="3200" to="/ui")

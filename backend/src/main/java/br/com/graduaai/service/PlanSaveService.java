@@ -3,13 +3,13 @@ package br.com.graduaai.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
@@ -65,6 +65,7 @@ public class PlanSaveService {
 	private final PlanRepository plans;
 	private final PlanAdjustmentRepository adjustments;
 	private final Clock clock;
+	private final TermCalendar calendar;
 
 	public UUID createDraft(DraftOwner owner, DraftCreateRequest request) {
 		var student = owner.userId() == null ? null : student(owner.userId());
@@ -75,10 +76,10 @@ public class PlanSaveService {
 		if (recent >= MAX_DRAFTS_PER_HOUR) {
 			throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "draft.too-many");
 		}
-		// O ingresso ainda não foi perguntado: começa como calouro do próximo semestre.
-		var entry = Semester.after(LocalDate.now(clock)).code();
-		var enrollment = enrollments.save(Enrollment.draft(student, owner.tokenHash(),
-				curriculum(request.course(), request.curriculum()), entry));
+		// O ingresso ainda não foi perguntado: começa como calouro do semestre atual.
+		var curriculum = curriculum(request.course(), request.curriculum());
+		var entry = calendar.current(curriculum.getCourse().getInstitution()).term().code();
+		var enrollment = enrollments.save(Enrollment.draft(student, owner.tokenHash(), curriculum, entry));
 		return plans.save(Plan.main(enrollment)).getPublicId();
 	}
 
@@ -95,7 +96,7 @@ public class PlanSaveService {
 			}
 		}
 		var curriculum = enrollment.getCurriculum();
-		var next = Semester.after(LocalDate.now(clock));
+		var next = calendar.planStart(enrollment);
 		Map<String, Done> history = null;
 		if (request.entry() != null && !request.entry().equals(enrollment.getEntryTerm())) {
 			var entry = Semester.parse(request.entry());
@@ -164,7 +165,7 @@ public class PlanSaveService {
 		var enrollment = plan.getEnrollment();
 		var curriculum = enrollment.getCurriculum();
 		var history = history(curriculum, request.doneOrEmpty(), request.activityHoursOrEmpty());
-		rebuildHistory(enrollment, Semester.parse(enrollment.getEntryTerm()), Semester.after(LocalDate.now(clock)), history);
+		rebuildHistory(enrollment, Semester.parse(enrollment.getEntryTerm()), calendar.planStart(enrollment), history);
 		keepPendingAdjustments(plan, curriculum, history);
 	}
 
@@ -248,10 +249,30 @@ public class PlanSaveService {
 
 	// O passo a passo não diz quando cada cadeira foi feita: a obrigatória vai para o semestre sugerido,
 	// contado do ingresso; o resto, para o último semestre terminado (spec A3, seção 4).
-	private void rebuildHistory(Enrollment enrollment, Semester entry, Semester next, Map<String, Done> history) {
-		studentTerms.deleteByEnrollment(enrollment);
+	// Troca só o histórico inicial: os semestres do ciclo ficam, e o histórico termina antes do primeiro deles (spec B1, seção 8).
+	private void rebuildHistory(Enrollment enrollment, Semester entry, Semester next, Map<String, Done> requested) {
+		var cycle = studentTerms.findByEnrollmentOrderByTerm(enrollment).stream().filter(calendar::isCycle).toList();
+		if (cycle.isEmpty()) {
+			studentTerms.deleteByEnrollment(enrollment);
+		} else {
+			studentTerms.deleteByEnrollmentExcept(enrollment, cycle.stream().map(StudentTerm::getId).toList());
+		}
+		var passedInCycle = cycle.stream().flatMap(t -> attempts.findByStudentTerm(t).stream())
+				.filter(a -> a.getResult() == AttemptResult.PASSED || a.getResult() == AttemptResult.CREDITED)
+				.map(a -> a.getComponent().getCode()).collect(Collectors.toSet());
+		var history = new LinkedHashMap<>(requested);
+		history.keySet().removeAll(passedInCycle);
 		if (history.isEmpty()) {
 			return;
+		}
+		if (!cycle.isEmpty()) {
+			var firstCycle = Semester.parse(cycle.getFirst().getTerm());
+			if (!firstCycle.isAfter(entry)) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "cycle.history.overlap", firstCycle.code());
+			}
+			if (next.isAfter(firstCycle)) {
+				next = firstCycle;
+			}
 		}
 		var lastFinished = next.plus(-1);
 		boolean nothingFinished = entry.isAfter(lastFinished);

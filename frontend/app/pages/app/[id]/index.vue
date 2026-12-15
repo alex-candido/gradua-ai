@@ -16,6 +16,9 @@ const sent = ref(false)
 const openCourse = (next: string) => navigateTo(`/app/${next}`)
 const preferencesOpen = ref(false)
 const historyOpen = ref(false)
+const enrollOpen = ref(false)
+const resultsOpen = ref(false)
+const resultsTerm = ref('')
 const closeOpen = ref(false)
 const closing = ref(false)
 const timeline = useTemplateRef<HTMLElement>('timeline')
@@ -23,6 +26,12 @@ const timeline = useTemplateRef<HTMLElement>('timeline')
 async function act(kind: string) {
   if (kind === 'email') { await resend().catch(() => {}); sent.value = true }
   else if (kind === 'pace') preferencesOpen.value = true
+  else if (kind === 'enroll') enrollOpen.value = true
+  else if (kind === 'results') openResults(detail.value?.cycle.pendingTerm ?? '')
+}
+function openResults(term: string) {
+  resultsTerm.value = term
+  resultsOpen.value = true
 }
 async function firstStep(key: string) {
   if (key === 'next') {
@@ -96,10 +105,14 @@ async function closeCourse() {
           p.app-plan-hint Do que você já fez até a formatura.
         TermTimeline(v-if="status === 'ready'" :terms="terms" label="Seu plano, semestre a semestre")
           template(#term="{ term }")
-            TermColumn(:name="term.name" :when="term.when" :hours="term.hours" :count="term.count")
+            TermColumn(:name="term.name" :when="term.when" :hours="term.hours" :count="term.count" :progress="term.cycle?.status")
               ComponentChip(
                 v-for="c in term.chips" :key="c.code" :name="c.name" :code="c.code" :hours="c.hours" :status="c.status"
                 :adjustment="adjustmentOf(c.code)" @click="adjusting = c.code")
+              template(v-if="term.cycle?.action")
+                Button.app-term-action(v-if="term.cycle.action === 'enroll'" size="sm" variant="outline" @click="enrollOpen = true") Corrigir matrícula
+                Button.app-term-action(v-else-if="term.cycle.action === 'results'" size="sm" @click="openResults(term.name)") Contar como foi
+                Button.app-term-action(v-else size="sm" variant="outline" @click="openResults(term.name)") Corrigir resultados
               button.app-more(v-if="term.key === 'done' && (hiddenDone || showAllDone)" type="button" @click="showAllDone = !showAllDone")
                 | {{ showAllDone ? 'Mostrar menos' : `Ver as outras ${hiddenDone}` }}
         .app-dropped(v-if="status === 'ready' && dropped.length")
@@ -121,6 +134,8 @@ async function closeCourse() {
   AppPreferencesSheet(v-model:open="preferencesOpen")
   SettingsModal
   AppHistorySheet(v-model:open="historyOpen")
+  AppEnrollmentSheet(v-model:open="enrollOpen")
+  AppResultsSheet(v-model:open="resultsOpen" :term="resultsTerm")
   Dialog(v-model:open="closeOpen")
     DialogContent
       DialogHeader
@@ -151,6 +166,7 @@ async function closeCourse() {
   .app-plan-title { @apply font-heading text-lg font-bold; }
   .app-plan-hint { @apply text-sm text-muted-foreground; }
   .app-more { @apply rounded-xl border border-dashed border-success/40 py-2 text-sm font-medium text-success hover:bg-success-soft; }
+  .app-term-action { @apply mt-1 w-full; }
   .app-plan-loading { @apply flex gap-3 overflow-hidden; }
 }
 </style>

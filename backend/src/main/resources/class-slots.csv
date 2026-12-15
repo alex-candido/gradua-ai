@@ -1,0 +1,17 @@
+# Quadro de horários do SIGAA por instituição: slug,turno (M, T, N),horário,início,fim.
+# UFC: provisório, a confirmar (spec B2, seção 13, item 1).
+ufc,M,1,08:00,09:00
+ufc,M,2,09:00,10:00
+ufc,M,3,10:00,11:00
+ufc,M,4,11:00,12:00
+ufc,M,5,12:00,13:00
+ufc,T,1,13:30,14:30
+ufc,T,2,14:30,15:30
+ufc,T,3,15:30,16:30
+ufc,T,4,16:30,17:30
+ufc,T,5,17:30,18:30
+ufc,T,6,18:30,19:30
+ufc,N,1,18:00,19:00
+ufc,N,2,19:00,20:00
+ufc,N,3,20:00,21:00
+ufc,N,4,21:00,22:00

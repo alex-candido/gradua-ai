@@ -1,9 +1,13 @@
 package br.com.graduaai.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +27,14 @@ import br.com.graduaai.dto.HistoryRequest;
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
+import br.com.graduaai.dto.TermEnrollmentRequest;
+import br.com.graduaai.dto.TermResultsRequest;
+import br.com.graduaai.dto.TermResultsResponse;
+import br.com.graduaai.dto.WeekCourseRequest;
+import br.com.graduaai.dto.WeekRequest;
+import br.com.graduaai.dto.WeekResponse;
+import br.com.graduaai.service.CycleService;
+import br.com.graduaai.service.WeekService;
 import br.com.graduaai.service.PlanSaveService;
 import br.com.graduaai.service.PlanService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,6 +49,8 @@ import lombok.RequiredArgsConstructor;
 public class PlanController {
 	private final PlanSaveService planSave;
 	private final PlanService plans;
+	private final CycleService cycle;
+	private final WeekService week;
 
 	// GET /api/v1/me/plans
 	@Operation(summary = "Cursos ativos do aluno, com % feito e formatura prevista")
@@ -66,6 +80,56 @@ public class PlanController {
 	public PlanDetailResponse adjust(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@PathVariable String code, @Valid @RequestBody AdjustmentRequest body) {
 		return plans.adjust(me.getUserId(), publicId, code, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/terms/2027.1/enrollment  {"codes":["CK0211"]} ou {"skip":true}
+	@Operation(summary = "Confirma ou corrige a matrícula do semestre atual, ou tranca o semestre")
+	@PutMapping("/{publicId}/terms/{term}/enrollment")
+	public PlanDetailResponse enroll(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String term, @RequestBody TermEnrollmentRequest body) {
+		return cycle.enroll(me.getUserId(), publicId, term, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/terms/2027.1/results  {"results":{"CK0211":"passed"},"activityHours":{"AT0001":40}}
+	@Operation(summary = "Registra ou corrige como foi o semestre e devolve a formatura antes e depois")
+	@PutMapping("/{publicId}/terms/{term}/results")
+	public TermResultsResponse results(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String term, @RequestBody TermResultsRequest body) {
+		return cycle.results(me.getUserId(), publicId, term, body);
+	}
+
+	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week
+	@Operation(summary = "Minha semana: as aulas do semestre em curso, ou o que fazer antes dele")
+	@GetMapping("/{publicId}/week")
+	public WeekResponse week(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		return week.week(me.getUserId(), publicId);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week/CK0211  {"teacher":"Ana","meetings":[{"weekday":1,"startsAt":"08:00","endsAt":"10:00","room":"Bloco 910"}]}
+	@Operation(summary = "Troca as aulas e o professor de uma cadeira do semestre em curso")
+	@PutMapping("/{publicId}/week/{code}")
+	public WeekResponse saveWeekCourse(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String code, @RequestBody WeekCourseRequest body) {
+		return week.save(me.getUserId(), publicId, code, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week  {"courses":[{"code":"CK0211","meetings":[…]}]}
+	@Operation(summary = "Vários horários de uma vez; casa só as cadeiras do semestre em curso")
+	@PutMapping("/{publicId}/week")
+	public WeekResponse saveWeek(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@RequestBody WeekRequest body) {
+		return week.saveAll(me.getUserId(), publicId, body);
+	}
+
+	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week.ics
+	@Operation(summary = "As aulas do semestre em curso para a agenda (.ics), toda semana até o fim do semestre")
+	@GetMapping(value = "/{publicId}/week.ics", produces = "text/calendar")
+	public ResponseEntity<String> weekCalendar(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		var calendar = week.calendar(me.getUserId(), publicId);
+		return ResponseEntity.ok()
+				.contentType(new MediaType("text", "calendar", StandardCharsets.UTF_8))
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"gradua-" + calendar.term() + ".ics\"")
+				.body(calendar.body());
 	}
 
 	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211
