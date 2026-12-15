@@ -26,7 +26,9 @@ import br.com.graduaai.dto.PlanSummaryResponse;
 import br.com.graduaai.dto.TermEnrollmentRequest;
 import br.com.graduaai.dto.TermResultsRequest;
 import br.com.graduaai.dto.TermResultsResponse;
+import br.com.graduaai.dto.WeekResponse;
 import br.com.graduaai.service.CycleService;
+import br.com.graduaai.service.WeekService;
 import br.com.graduaai.service.PlanSaveService;
 import br.com.graduaai.service.PlanService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +44,7 @@ public class PlanController {
 	private final PlanSaveService planSave;
 	private final PlanService plans;
 	private final CycleService cycle;
+	private final WeekService week;
 
 	// GET /api/v1/me/plans
 	@Operation(summary = "Cursos ativos do aluno, com % feito e formatura prevista")
@@ -87,6 +90,13 @@ public class PlanController {
 	public TermResultsResponse results(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@PathVariable String term, @RequestBody TermResultsRequest body) {
 		return cycle.results(me.getUserId(), publicId, term, body);
+	}
+
+	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week
+	@Operation(summary = "Minha semana: as aulas do semestre em curso, ou o que fazer antes dele")
+	@GetMapping("/{publicId}/week")
+	public WeekResponse week(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		return week.week(me.getUserId(), publicId);
 	}
 
 	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211

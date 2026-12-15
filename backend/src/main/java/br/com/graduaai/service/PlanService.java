@@ -218,7 +218,7 @@ public class PlanService {
 	}
 
 	// Passo pendente: "Como foi?" do semestre em curso a 14 dias do fim (mesmo depois dele); senão, a matrícula do atual a 14 dias do início.
-	private CycleResponse cycle(Enrollment enrollment) {
+	CycleResponse cycle(Enrollment enrollment) {
 		var institution = enrollment.getCurriculum().getCourse().getInstitution();
 		var today = calendar.today();
 		var current = calendar.current(institution);
