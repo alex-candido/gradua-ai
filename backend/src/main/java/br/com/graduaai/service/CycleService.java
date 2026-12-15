@@ -5,6 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
@@ -68,13 +69,18 @@ public class CycleService {
 		if (studentTerm.getStatus() == StudentTermStatus.COMPLETED && calendar.isCycle(studentTerm)) {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, "cycle.enroll.closed", term);
 		}
-		attempts.deleteAll(attempts.findByStudentTerm(studentTerm).stream().filter(a -> a.getResult() == null).toList());
+		// Corrigir mantém as tentativas das cadeiras que ficaram (com as aulas e o professor) e apaga só as que saíram.
+		var wanted = components.stream().map(c -> c.getComponent().getCode()).collect(Collectors.toSet());
+		var open = attempts.findByStudentTerm(studentTerm).stream().filter(a -> a.getResult() == null).toList();
+		attempts.deleteAll(open.stream().filter(a -> !wanted.contains(a.getComponent().getCode())).toList());
 		attempts.flush();
+		var kept = open.stream().map(a -> a.getComponent().getCode()).filter(wanted::contains).collect(Collectors.toSet());
 		if (request.skipped()) {
 			studentTerm.lock(clock.instant());
 		} else {
 			studentTerm.start();
-			components.forEach(item -> attempts.save(new Attempt(studentTerm, item.getComponent(), null, null, AttemptSource.CYCLE)));
+			components.stream().filter(item -> !kept.contains(item.getComponent().getCode()))
+					.forEach(item -> attempts.save(new Attempt(studentTerm, item.getComponent(), null, null, AttemptSource.CYCLE)));
 		}
 		attempts.flush();
 		return plans.detail(plan);

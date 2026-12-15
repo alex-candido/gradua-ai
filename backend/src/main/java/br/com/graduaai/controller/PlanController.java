@@ -26,6 +26,8 @@ import br.com.graduaai.dto.PlanSummaryResponse;
 import br.com.graduaai.dto.TermEnrollmentRequest;
 import br.com.graduaai.dto.TermResultsRequest;
 import br.com.graduaai.dto.TermResultsResponse;
+import br.com.graduaai.dto.WeekCourseRequest;
+import br.com.graduaai.dto.WeekRequest;
 import br.com.graduaai.dto.WeekResponse;
 import br.com.graduaai.service.CycleService;
 import br.com.graduaai.service.WeekService;
@@ -97,6 +99,22 @@ public class PlanController {
 	@GetMapping("/{publicId}/week")
 	public WeekResponse week(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
 		return week.week(me.getUserId(), publicId);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week/CK0211  {"teacher":"Ana","meetings":[{"weekday":1,"startsAt":"08:00","endsAt":"10:00","room":"Bloco 910"}]}
+	@Operation(summary = "Troca as aulas e o professor de uma cadeira do semestre em curso")
+	@PutMapping("/{publicId}/week/{code}")
+	public WeekResponse saveWeekCourse(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String code, @RequestBody WeekCourseRequest body) {
+		return week.save(me.getUserId(), publicId, code, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week  {"courses":[{"code":"CK0211","meetings":[…]}]}
+	@Operation(summary = "Vários horários de uma vez; casa só as cadeiras do semestre em curso")
+	@PutMapping("/{publicId}/week")
+	public WeekResponse saveWeek(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@RequestBody WeekRequest body) {
+		return week.saveAll(me.getUserId(), publicId, body);
 	}
 
 	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211

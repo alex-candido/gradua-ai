@@ -1,17 +1,25 @@
 package br.com.graduaai.service;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.graduaai.dto.WeekCourseRequest;
+import br.com.graduaai.dto.WeekRequest;
 import br.com.graduaai.dto.WeekResponse;
+import br.com.graduaai.exception.BusinessException;
 import br.com.graduaai.model.Attempt;
 import br.com.graduaai.model.ClassMeeting;
+import br.com.graduaai.model.Enrollment;
 import br.com.graduaai.model.Institution;
 import br.com.graduaai.model.StudentTerm;
 import br.com.graduaai.model.StudentTermStatus;
@@ -33,15 +41,14 @@ public class WeekService {
 	private final AttemptRepository attempts;
 	private final ClassMeetingRepository meetings;
 
+	private static final int MAX_MEETINGS = 12;
+
 	@Transactional(readOnly = true)
 	public WeekResponse week(Long userId, UUID id) {
 		var plan = planSave.ownPlan(userId, id);
 		var enrollment = plan.getEnrollment();
 		var institution = enrollment.getCurriculum().getCourse().getInstitution();
-		var running = studentTerms.findByEnrollmentOrderByTerm(enrollment).stream()
-				.filter(t -> t.getStatus() == StudentTermStatus.IN_PROGRESS && calendar.isCycle(t))
-				.filter(t -> !calendar.today().isAfter(calendar.period(institution, Semester.parse(t.getTerm())).endsOn()))
-				.findFirst();
+		var running = runningTerm(enrollment, institution);
 		if (running.isPresent()) {
 			return running(running.get(), institution);
 		}
@@ -60,9 +67,17 @@ public class WeekService {
 		return new WeekResponse("preview", term, period.startsOn(), period.endsOn(), period.approximate(), courses, List.of());
 	}
 
+	// O semestre em curso que ainda não terminou.
+	private Optional<StudentTerm> runningTerm(Enrollment enrollment, Institution institution) {
+		return studentTerms.findByEnrollmentOrderByTerm(enrollment).stream()
+				.filter(t -> t.getStatus() == StudentTermStatus.IN_PROGRESS && calendar.isCycle(t))
+				.filter(t -> !calendar.today().isAfter(calendar.period(institution, Semester.parse(t.getTerm())).endsOn()))
+				.findFirst();
+	}
+
 	private WeekResponse running(StudentTerm term, Institution institution) {
 		var period = calendar.period(institution, Semester.parse(term.getTerm()));
-		var taken = attempts.findByStudentTerm(term);
+		var taken = attempts.findByStudentTerm(term).stream().filter(a -> a.getResult() == null).toList();
 		var byAttempt = meetings.findByAttemptInOrderByWeekdayAscStartsAtAsc(taken).stream()
 				.collect(Collectors.groupingBy(m -> m.getAttempt().getId()));
 		var courses = taken.stream()
@@ -98,5 +113,74 @@ public class WeekService {
 			}
 		}
 		return found;
+	}
+
+	public WeekResponse save(Long userId, UUID id, String code, WeekCourseRequest request) {
+		var running = running(userId, id);
+		var attempt = running.taken().stream().filter(a -> a.getComponent().getCode().equals(code)).findFirst()
+				.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "week.course.unknown", code));
+		replace(attempt, request);
+		return running(running.term(), running.institution());
+	}
+
+	// Casa só as cadeiras do semestre em curso; as outras ficam de fora sem erro.
+	public WeekResponse saveAll(Long userId, UUID id, WeekRequest request) {
+		var running = running(userId, id);
+		var byCode = running.taken().stream().collect(Collectors.toMap(a -> a.getComponent().getCode(), a -> a));
+		request.coursesOrEmpty().forEach(course -> {
+			var attempt = byCode.get(course.code());
+			if (attempt != null) {
+				replace(attempt, course);
+			}
+		});
+		return running(running.term(), running.institution());
+	}
+
+	private record Running(StudentTerm term, Institution institution, List<Attempt> taken) {
+	}
+
+	private Running running(Long userId, UUID id) {
+		var enrollment = planSave.ownPlan(userId, id).getEnrollment();
+		var institution = enrollment.getCurriculum().getCourse().getInstitution();
+		var term = runningTerm(enrollment, institution)
+				.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "week.not-running"));
+		return new Running(term, institution, attempts.findByStudentTerm(term).stream().filter(a -> a.getResult() == null).toList());
+	}
+
+	private void replace(Attempt attempt, WeekCourseRequest request) {
+		var given = request.meetingsOrEmpty();
+		if (given.size() > MAX_MEETINGS) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "week.meeting.too-many", MAX_MEETINGS);
+		}
+		var parsed = given.stream().map(m -> parse(attempt, m)).toList();
+		meetings.deleteByAttempt(attempt);
+		meetings.flush();
+		meetings.saveAll(parsed);
+		attempt.assignTeacher(blankToNull(request.teacher(), 120));
+	}
+
+	private static ClassMeeting parse(Attempt attempt, WeekCourseRequest.Meeting m) {
+		try {
+			var startsAt = LocalTime.parse(m.startsAt());
+			var endsAt = LocalTime.parse(m.endsAt());
+			if (m.weekday() == null || m.weekday() < 1 || m.weekday() > 6 || !endsAt.isAfter(startsAt)) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "week.meeting.invalid");
+			}
+			return new ClassMeeting(attempt, m.weekday(), startsAt, endsAt, blankToNull(m.room(), 60));
+		}
+		catch (DateTimeParseException | NullPointerException e) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "week.meeting.invalid");
+		}
+	}
+
+	private static String blankToNull(String text, int max) {
+		if (text == null || text.isBlank()) {
+			return null;
+		}
+		var value = text.strip();
+		if (value.length() > max) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "week.text.too-long", max);
+		}
+		return value;
 	}
 }
