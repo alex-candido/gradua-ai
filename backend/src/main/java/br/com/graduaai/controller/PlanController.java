@@ -23,6 +23,8 @@ import br.com.graduaai.dto.HistoryRequest;
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
+import br.com.graduaai.dto.TermEnrollmentRequest;
+import br.com.graduaai.service.CycleService;
 import br.com.graduaai.service.PlanSaveService;
 import br.com.graduaai.service.PlanService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,6 +39,7 @@ import lombok.RequiredArgsConstructor;
 public class PlanController {
 	private final PlanSaveService planSave;
 	private final PlanService plans;
+	private final CycleService cycle;
 
 	// GET /api/v1/me/plans
 	@Operation(summary = "Cursos ativos do aluno, com % feito e formatura prevista")
@@ -66,6 +69,14 @@ public class PlanController {
 	public PlanDetailResponse adjust(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@PathVariable String code, @Valid @RequestBody AdjustmentRequest body) {
 		return plans.adjust(me.getUserId(), publicId, code, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/terms/2027.1/enrollment  {"codes":["CK0211"]} ou {"skip":true}
+	@Operation(summary = "Confirma ou corrige a matrícula do semestre atual, ou tranca o semestre")
+	@PutMapping("/{publicId}/terms/{term}/enrollment")
+	public PlanDetailResponse enroll(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String term, @RequestBody TermEnrollmentRequest body) {
+		return cycle.enroll(me.getUserId(), publicId, term, body);
 	}
 
 	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211

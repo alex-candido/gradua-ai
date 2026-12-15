@@ -12,5 +12,7 @@ import br.com.graduaai.model.StudentTerm;
 public interface AttemptRepository extends JpaRepository<Attempt, Long> {
 	List<Attempt> findByStudentTermEnrollment(Enrollment enrollment);
 
+	List<Attempt> findByStudentTerm(StudentTerm studentTerm);
+
 	boolean existsByStudentTermAndSource(StudentTerm studentTerm, AttemptSource source);
 }

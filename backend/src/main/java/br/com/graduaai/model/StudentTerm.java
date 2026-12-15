@@ -62,4 +62,14 @@ public class StudentTerm extends TimestampedEntity {
 		this.status = status;
 		this.closedAt = closedAt;
 	}
+
+	public void start() {
+		status = StudentTermStatus.IN_PROGRESS;
+		closedAt = null;
+	}
+
+	public void lock(Instant now) {
+		status = StudentTermStatus.LOCKED;
+		closedAt = now;
+	}
 }

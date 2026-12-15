@@ -237,8 +237,8 @@ public class PlanService {
 				continue;
 			}
 			var period = calendar.period(institution, Semester.parse(term.getTerm()));
-			var components = byTerm.getOrDefault(term.getTerm(), List.of());
-			components.sort(Comparator.comparing(CycleResponse.Course::name));
+			var components = byTerm.getOrDefault(term.getTerm(), List.of()).stream()
+					.sorted(Comparator.comparing(CycleResponse.Course::name)).toList();
 			terms.add(new CycleResponse.Term(term.getTerm(), STATUS_NAMES.get(term.getStatus()), period.startsOn(),
 					period.endsOn(), period.approximate(), components));
 			if (pending == null && term.getStatus() == StudentTermStatus.IN_PROGRESS
