@@ -9,6 +9,7 @@
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare",
+    "test": "bun test tests",
     "api:types": "openapi-typescript ${GRADUA_API_URL:-http://api:8080}/v3/api-docs -o app/types/api.d.ts"
   },
   "dependencies": {
