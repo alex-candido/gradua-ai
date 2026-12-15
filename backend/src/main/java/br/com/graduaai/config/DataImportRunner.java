@@ -2,6 +2,7 @@ package br.com.graduaai.config;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import br.com.graduaai.service.DataImportService;
@@ -10,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
+@Order(10)
 @RequiredArgsConstructor
 public class DataImportRunner implements ApplicationRunner {
 	private final GraduaProperties properties;

@@ -23,6 +23,7 @@ import lombok.Getter;
  *   source           smallint                  not null (0 informado pelo aluno, 1 atalho "estou no Nº semestre", 2 histórico importado, 3 registrado no ciclo do semestre)
  *   created_at       timestamp with time zone  not null
  *   updated_at       timestamp with time zone  not null
+ *   teacher          character varying(120)    null
  *
  * Unique:
  *   uq_attempts_component: UNIQUE (student_term_id, component_id)
@@ -60,6 +61,8 @@ public class Attempt extends TimestampedEntity {
 	@Column(nullable = false, updatable = false)
 	private AttemptSource source;
 
+	private String teacher;
+
 	protected Attempt() {
 	}
 
@@ -75,5 +78,9 @@ public class Attempt extends TimestampedEntity {
 	public void record(AttemptResult result, Integer hours) {
 		this.result = result;
 		this.hours = hours;
+	}
+
+	public void assignTeacher(String teacher) {
+		this.teacher = teacher;
 	}
 }
