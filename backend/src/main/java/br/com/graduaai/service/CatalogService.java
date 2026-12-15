@@ -16,6 +16,7 @@ import br.com.graduaai.dto.InstitutionDetail;
 import br.com.graduaai.dto.InstitutionSummary;
 import br.com.graduaai.model.Course;
 import br.com.graduaai.model.Institution;
+import br.com.graduaai.repository.ClassSlotRepository;
 import br.com.graduaai.repository.CourseRepository;
 import br.com.graduaai.repository.InstitutionRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class CatalogService {
 	private final InstitutionRepository institutions;
 	private final CourseRepository courses;
+	private final ClassSlotRepository classSlots;
 
 	public List<CourseSummary> searchCourses(String q) {
 		var query = blankToNull(q);
@@ -50,6 +52,7 @@ public class CatalogService {
 	}
 
 	public Optional<InstitutionDetail> find(String slug) {
-		return institutions.findBySlug(slug).map(InstitutionDetail::of);
+		return institutions.findBySlug(slug)
+				.map(i -> InstitutionDetail.of(i, classSlots.findByInstitutionOrderByShiftAscSlotAsc(i)));
 	}
 }

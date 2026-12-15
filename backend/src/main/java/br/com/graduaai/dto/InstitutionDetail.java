@@ -4,12 +4,21 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.com.graduaai.model.Campus;
+import br.com.graduaai.model.ClassSlot;
 import br.com.graduaai.model.Course;
 import br.com.graduaai.model.Curriculum;
 import br.com.graduaai.model.Institution;
 import br.com.graduaai.service.support.Text;
 
-public record InstitutionDetail(InstitutionSummary institution, List<CampusCourses> campuses) {
+public record InstitutionDetail(InstitutionSummary institution, List<CampusCourses> campuses, List<ClassSlotView> classSlots) {
+	// Um horário do quadro do SIGAA: turno M, T ou N, número 1–6, início e fim (HH:mm).
+	public record ClassSlotView(String shift, int slot, String startsAt, String endsAt) {
+		public static ClassSlotView of(ClassSlot slot) {
+			return new ClassSlotView(slot.getShift().getLetter(), slot.getSlot(), slot.getStartsAt().toString(),
+					slot.getEndsAt().toString());
+		}
+	}
+
 
 	public record CampusCourses(
 			String slug,
@@ -32,12 +41,12 @@ public record InstitutionDetail(InstitutionSummary institution, List<CampusCours
 			List<CurriculumRef> curricula) {
 	}
 
-	public static InstitutionDetail of(Institution institution) {
+	public static InstitutionDetail of(Institution institution, List<ClassSlot> slots) {
 		var campuses = institution.getCampuses().stream()
 				.map(InstitutionDetail::campus)
 				.toList();
 
-		return new InstitutionDetail(InstitutionSummary.of(institution), campuses);
+		return new InstitutionDetail(InstitutionSummary.of(institution), campuses, slots.stream().map(ClassSlotView::of).toList());
 	}
 
 	private static CampusCourses campus(Campus campus) {
