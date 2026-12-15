@@ -77,6 +77,21 @@ public class PlanController {
 		return plans.createScenario(me.getUserId(), publicId, body);
 	}
 
+	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10
+	@Operation(summary = "Descarta um cenário com os ajustes dele (o plano principal não sai por aqui)")
+	@DeleteMapping("/{publicId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void discard(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		plans.discardScenario(me.getUserId(), publicId);
+	}
+
+	// POST /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adopt
+	@Operation(summary = "O cenário vira o plano principal; o principal de antes vira o cenário \"Plano anterior (dd/mm)\"")
+	@PostMapping("/{publicId}/adopt")
+	public PlanDetailResponse adopt(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		return plans.adopt(me.getUserId(), publicId);
+	}
+
 	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/scenarios
 	@Operation(summary = "Os cenários do curso do plano, com a formatura de cada um")
 	@GetMapping("/{publicId}/scenarios")

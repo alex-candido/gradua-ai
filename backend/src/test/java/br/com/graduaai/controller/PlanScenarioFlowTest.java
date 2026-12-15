@@ -1,9 +1,11 @@
 package br.com.graduaai.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -20,6 +22,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -28,13 +31,15 @@ import br.com.graduaai.TestcontainersConfiguration;
 import jakarta.servlet.http.Cookie;
 
 // E se? (spec C1, seção 4). Curso de teste: CK0001 e CK0002 obrigatórias (CK0002 exige CK0001), CK0003 estágio,
-// CK0004 optativa; hoje = 14/12/2026, o plano começa em 2027.1.
+// CK0004 optativa; hoje = 20/12/2026, o plano começa em 2027.1.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, PlanSaveFlowTest.FixedClock.class })
 class PlanScenarioFlowTest {
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	JdbcTemplate jdbc;
 
 	Cookie session;
 	UUID main;
@@ -120,6 +125,57 @@ class PlanScenarioFlowTest {
 		mvc.perform(get("/api/v1/me/plans").cookie(session)).andExpect(status().isOk())
 				.andExpect(jsonPath("$", hasSize(1)))
 				.andExpect(jsonPath("$[0].id").value(main.toString()));
+	}
+
+	@Test
+	void shouldRenameOnlyAScenario() throws Exception {
+		var scenario = id(create(main, "{}"));
+		send(patch("/api/v1/me/plans/" + scenario), "{\"maxHours\":128}").andExpect(status().isOk());
+
+		send(patch("/api/v1/me/plans/" + scenario), "{\"name\":\"Mais leve\"}").andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("Mais leve"))
+				.andExpect(jsonPath("$.maxHours").value(128));
+		send(patch("/api/v1/me/plans/" + main), "{\"name\":\"Outro nome\"}").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("plan.scenario.main"));
+	}
+
+	@Test
+	void shouldDiscardAScenarioButNeverTheMain() throws Exception {
+		var scenario = id(create(main, "{}"));
+		send(put("/api/v1/me/plans/" + scenario + "/adjustments/CK0002"), "{\"kind\":\"defer\",\"term\":\"2027.2\"}")
+				.andExpect(status().isOk());
+
+		mvc.perform(delete("/api/v1/me/plans/" + scenario).with(csrf()).cookie(session)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/v1/me/plans/" + scenario).cookie(session)).andExpect(status().isNotFound());
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_adjustments a JOIN plans p ON p.id = a.plan_id "
+				+ "WHERE p.public_id = ?", Integer.class, scenario)).isZero();
+
+		mvc.perform(delete("/api/v1/me/plans/" + main).with(csrf()).cookie(session)).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("plan.scenario.main"));
+	}
+
+	@Test
+	void shouldAdoptAScenarioAsTheMain() throws Exception {
+		var scenario = id(create(main, "{\"name\":\"Mais leve\"}"));
+
+		mvc.perform(post("/api/v1/me/plans/" + scenario + "/adopt").with(csrf()).cookie(session)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(scenario.toString()))
+				.andExpect(jsonPath("$.kind").value("main"))
+				.andExpect(jsonPath("$.mainId").value(scenario.toString()));
+
+		mvc.perform(get("/api/v1/me/plans/" + main).cookie(session)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.kind").value("scenario"))
+				.andExpect(jsonPath("$.name").value("Plano anterior (20/12)"))
+				.andExpect(jsonPath("$.mainId").value(scenario.toString()));
+		mvc.perform(get("/api/v1/me/plans").cookie(session)).andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(1)))
+				.andExpect(jsonPath("$[0].id").value(scenario.toString()));
+		assertThat(jdbc.queryForObject("SELECT source_plan_id IS NULL FROM plans WHERE public_id = ?", Boolean.class, scenario))
+				.isTrue();
+
+		mvc.perform(post("/api/v1/me/plans/" + scenario + "/adopt").with(csrf()).cookie(session))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("plan.scenario.main"));
 	}
 
 	@Test

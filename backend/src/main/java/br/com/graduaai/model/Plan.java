@@ -68,14 +68,14 @@ public class Plan extends TimestampedEntity {
 	private Enrollment enrollment;
 
 	@Enumerated(EnumType.ORDINAL)
-	@Column(nullable = false, updatable = false)
+	@Column(nullable = false)
 	private PlanKind kind;
 
 	@Column(nullable = false)
 	private String name;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "source_plan_id", updatable = false)
+	@JoinColumn(name = "source_plan_id")
 	private Plan source;
 
 	@ManyToOne(fetch = FetchType.LAZY)
@@ -118,6 +118,21 @@ public class Plan extends TimestampedEntity {
 		plan.maxComponentsPerTerm = source.maxComponentsPerTerm;
 		plan.graduationGoal = source.graduationGoal;
 		return plan;
+	}
+
+	public void rename(String name) {
+		this.name = name;
+	}
+
+	// Adotar um cenário (spec C1, seção 4): os dois trocam de papel; principal não guarda origem.
+	public void becomeMain() {
+		kind = PlanKind.MAIN;
+		source = null;
+	}
+
+	public void becomeScenario(String name) {
+		kind = PlanKind.SCENARIO;
+		this.name = name;
 	}
 
 	public boolean isMain() {

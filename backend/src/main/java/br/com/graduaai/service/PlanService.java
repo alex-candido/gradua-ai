@@ -1,5 +1,6 @@
 package br.com.graduaai.service;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -53,6 +54,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PlanService {
 	static final int MAX_SCENARIOS = 5;
+	private static final DateTimeFormatter DAY_MONTH = DateTimeFormatter.ofPattern("dd/MM");
 	private static final Set<AttemptResult> COMPLETED = Set.of(AttemptResult.PASSED, AttemptResult.CREDITED);
 	private static final Map<String, AdjustmentKind> KINDS = Map.of(
 			"pin", AdjustmentKind.PIN, "defer", AdjustmentKind.DEFER, "drop", AdjustmentKind.DROP);
@@ -126,6 +128,29 @@ public class PlanService {
 				.toList();
 	}
 
+	public void discardScenario(Long userId, UUID id) {
+		var plan = planSave.ownPlan(userId, id);
+		if (plan.isMain()) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.scenario.main");
+		}
+		plans.delete(plan);
+	}
+
+	// O principal vira "Plano anterior (dd/mm)" e o cenário toma o lugar dele, sem dois principais no meio.
+	public PlanDetailResponse adopt(Long userId, UUID id) {
+		var scenario = planSave.ownPlan(userId, id);
+		if (scenario.isMain()) {
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.scenario.main");
+		}
+		plans.findByEnrollmentAndKind(scenario.getEnrollment(), PlanKind.MAIN).ifPresent(main -> {
+			main.becomeScenario("Plano anterior (" + calendar.today().format(DAY_MONTH) + ")");
+			plans.flush();
+		});
+		scenario.becomeMain();
+		plans.flush();
+		return detail(scenario);
+	}
+
 	// "Cenário N" com o menor N livre.
 	private static String defaultName(List<Plan> existing) {
 		var taken = existing.stream().map(Plan::getName).collect(Collectors.toSet());
@@ -138,6 +163,16 @@ public class PlanService {
 
 	public PlanDetailResponse choose(Long userId, UUID id, PlanPreferencesRequest request) {
 		var plan = planSave.ownPlan(userId, id);
+		if (request.name() != null) {
+			if (plan.isMain()) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.scenario.main");
+			}
+			if (request.name().isBlank()) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "plan.scenario.name");
+			}
+			plan.rename(request.name().strip());
+			return detail(plan);
+		}
 		var curriculum = plan.getEnrollment().getCurriculum();
 		Track track = request.track() == null || request.track().isBlank() ? null
 				: curriculum.findTrack(request.track())
