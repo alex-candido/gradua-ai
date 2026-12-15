@@ -2,8 +2,6 @@ package br.com.graduaai.service;
 
 import static br.com.graduaai.service.support.Text.value;
 
-import java.time.Clock;
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -46,7 +44,7 @@ public class CurriculumService {
 	private final ProgressService progress;
 	private final AvailabilityService availability;
 	private final StudyPlanService studyPlan;
-	private final Clock clock;
+	private final TermCalendar calendar;
 
 	private Optional<Curriculum> find(String course, String curriculum) {
 		return curriculum == null || curriculum.isBlank()
@@ -64,7 +62,8 @@ public class CurriculumService {
 
 	public Optional<PlanView> plan(String course, String curriculum, List<String> done, Map<String, Integer> hours, String track,
 			PlanOptions options) {
-		return find(course, curriculum).map(c -> plan(c, done, hours, track, options));
+		return find(course, curriculum).map(c -> plan(c, done, hours, List.of(), track, options,
+				calendar.current(c.getCourse().getInstitution()).term()));
 	}
 
 	private TranscriptCheck check(Curriculum curriculum, List<String> done, Map<String, Integer> hours) {
@@ -73,13 +72,16 @@ public class CurriculumService {
 		return new TranscriptCheck(report, CoherenceAlerts.of(curriculum, informed));
 	}
 
-	public PlanView plan(Curriculum curriculum, List<String> done, Map<String, Integer> hours, String trackSlug,
-			PlanOptions requested) {
+	// Em curso conta como feita para planejar (supõe aprovação), mas não entra no progresso (spec B1, seção 4).
+	public PlanView plan(Curriculum curriculum, List<String> done, Map<String, Integer> hours, List<String> ongoing,
+			String trackSlug, PlanOptions requested, Semester start) {
 		var track = Optional.ofNullable(trackSlug).flatMap(curriculum::findTrack);
 		var limits = curriculum.getLimits();
 		var options = requested.within(limits);
-		var transcript = curriculum.resolve(Transcript.of(new HashSet<>(done), hours));
-		var start = Semester.after(LocalDate.now(clock));
+		var informed = curriculum.resolve(Transcript.of(new HashSet<>(done), hours));
+		var planned = new HashSet<>(done);
+		planned.addAll(ongoing);
+		var transcript = ongoing.isEmpty() ? informed : curriculum.resolve(Transcript.of(planned, hours));
 
 		var plan = studyPlan.plan(curriculum, transcript, track, options);
 		var report = availability.check(curriculum, transcript, track);
@@ -105,12 +107,12 @@ public class CurriculumService {
 				.toList();
 
 		var completed = curriculum.getComponents().stream()
-				.filter(item -> item.getComponent().completedHours(transcript) > 0)
-				.map(item -> Completed.of(item, transcript, done))
+				.filter(item -> item.getComponent().completedHours(informed) > 0)
+				.map(item -> Completed.of(item, informed, done))
 				.toList();
 
 		return new PlanView(
-				progress.calculate(curriculum, transcript, track),
+				progress.calculate(curriculum, informed, track),
 				track.map(Track::getSlug).orElse(null),
 				options.maxHoursPerTerm(),
 				options.maxComponentsPerTerm(),

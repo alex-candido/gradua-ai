@@ -94,7 +94,7 @@ class AccountDataFlowTest {
 				.andExpect(status().isOk()).andReturn().getResponse().getCookie("SESSION");
 
 		mvc.perform(get("/api/v1/me").cookie(again)).andExpect(status().isOk())
-				.andExpect(jsonPath("$.deletesAt").value("2027-01-13T12:00:00Z"));
+				.andExpect(jsonPath("$.deletesAt").value("2027-01-19T12:00:00Z"));
 		mvc.perform(get("/api/v1/me/plans").cookie(again)).andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("account.archived"));
 

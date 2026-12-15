@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import br.com.graduaai.TestcontainersConfiguration;
 import jakarta.servlet.http.Cookie;
 
-// Hoje = 14/12/2026 (relógio fixo): o plano começa em 2027.1. Sem nada feito: CK0001 em 2027.1, CK0002 em 2027.2.
+// Hoje = 20/12/2026 (relógio fixo): o plano começa em 2027.1. Sem nada feito: CK0001 em 2027.1, CK0002 em 2027.2.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, PlanSaveFlowTest.FixedClock.class })

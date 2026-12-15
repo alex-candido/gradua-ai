@@ -40,11 +40,11 @@ import jakarta.servlet.http.Cookie;
 class DraftFlowTest {
 	@TestConfiguration(proxyBeanMethods = false)
 	static class FixedClock {
-		// Hoje = 14/12/2026: o plano começa em 2027.1 e o último semestre terminado é 2026.2.
+		// Hoje = 20/12/2026: o plano começa em 2027.1 e o último semestre terminado é 2026.2.
 		@Bean
 		@Primary
 		Clock fixedClock() {
-			return Clock.fixed(Instant.parse("2026-12-14T12:00:00Z"), ZoneId.of("America/Fortaleza"));
+			return Clock.fixed(Instant.parse("2026-12-20T12:00:00Z"), ZoneId.of("America/Fortaleza"));
 		}
 	}
 

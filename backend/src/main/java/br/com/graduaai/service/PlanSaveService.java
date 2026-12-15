@@ -3,7 +3,6 @@ package br.com.graduaai.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,6 +64,7 @@ public class PlanSaveService {
 	private final PlanRepository plans;
 	private final PlanAdjustmentRepository adjustments;
 	private final Clock clock;
+	private final TermCalendar calendar;
 
 	public UUID createDraft(DraftOwner owner, DraftCreateRequest request) {
 		var student = owner.userId() == null ? null : student(owner.userId());
@@ -75,10 +75,10 @@ public class PlanSaveService {
 		if (recent >= MAX_DRAFTS_PER_HOUR) {
 			throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "draft.too-many");
 		}
-		// O ingresso ainda não foi perguntado: começa como calouro do próximo semestre.
-		var entry = Semester.after(LocalDate.now(clock)).code();
-		var enrollment = enrollments.save(Enrollment.draft(student, owner.tokenHash(),
-				curriculum(request.course(), request.curriculum()), entry));
+		// O ingresso ainda não foi perguntado: começa como calouro do semestre atual.
+		var curriculum = curriculum(request.course(), request.curriculum());
+		var entry = calendar.current(curriculum.getCourse().getInstitution()).term().code();
+		var enrollment = enrollments.save(Enrollment.draft(student, owner.tokenHash(), curriculum, entry));
 		return plans.save(Plan.main(enrollment)).getPublicId();
 	}
 
@@ -95,7 +95,7 @@ public class PlanSaveService {
 			}
 		}
 		var curriculum = enrollment.getCurriculum();
-		var next = Semester.after(LocalDate.now(clock));
+		var next = calendar.planStart(enrollment);
 		Map<String, Done> history = null;
 		if (request.entry() != null && !request.entry().equals(enrollment.getEntryTerm())) {
 			var entry = Semester.parse(request.entry());
@@ -164,7 +164,7 @@ public class PlanSaveService {
 		var enrollment = plan.getEnrollment();
 		var curriculum = enrollment.getCurriculum();
 		var history = history(curriculum, request.doneOrEmpty(), request.activityHoursOrEmpty());
-		rebuildHistory(enrollment, Semester.parse(enrollment.getEntryTerm()), Semester.after(LocalDate.now(clock)), history);
+		rebuildHistory(enrollment, Semester.parse(enrollment.getEntryTerm()), calendar.planStart(enrollment), history);
 		keepPendingAdjustments(plan, curriculum, history);
 	}
 
