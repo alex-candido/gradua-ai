@@ -1,9 +1,13 @@
 package br.com.graduaai.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -115,6 +119,17 @@ public class PlanController {
 	public WeekResponse saveWeek(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@RequestBody WeekRequest body) {
 		return week.saveAll(me.getUserId(), publicId, body);
+	}
+
+	// GET /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/week.ics
+	@Operation(summary = "As aulas do semestre em curso para a agenda (.ics), toda semana até o fim do semestre")
+	@GetMapping(value = "/{publicId}/week.ics", produces = "text/calendar")
+	public ResponseEntity<String> weekCalendar(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId) {
+		var calendar = week.calendar(me.getUserId(), publicId);
+		return ResponseEntity.ok()
+				.contentType(new MediaType("text", "calendar", StandardCharsets.UTF_8))
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"gradua-" + calendar.term() + ".ics\"")
+				.body(calendar.body());
 	}
 
 	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211

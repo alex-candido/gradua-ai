@@ -1,6 +1,9 @@
 package br.com.graduaai.service;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -26,6 +29,7 @@ import br.com.graduaai.model.StudentTermStatus;
 import br.com.graduaai.repository.AttemptRepository;
 import br.com.graduaai.repository.ClassMeetingRepository;
 import br.com.graduaai.repository.StudentTermRepository;
+import br.com.graduaai.service.support.IcsWriter;
 import br.com.graduaai.service.support.Semester;
 import lombok.RequiredArgsConstructor;
 
@@ -40,6 +44,7 @@ public class WeekService {
 	private final StudentTermRepository studentTerms;
 	private final AttemptRepository attempts;
 	private final ClassMeetingRepository meetings;
+	private final Clock clock;
 
 	private static final int MAX_MEETINGS = 12;
 
@@ -182,5 +187,31 @@ public class WeekService {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, "week.text.too-long", max);
 		}
 		return value;
+	}
+
+	public record Calendar(String term, String body) {
+	}
+
+	@Transactional(readOnly = true)
+	public Calendar calendar(Long userId, UUID id) {
+		var enrollment = planSave.ownPlan(userId, id).getEnrollment();
+		var institution = enrollment.getCurriculum().getCourse().getInstitution();
+		var term = runningTerm(enrollment, institution)
+				.orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "week.calendar.empty"));
+		var period = calendar.period(institution, Semester.parse(term.getTerm()));
+		var taken = attempts.findByStudentTerm(term).stream().filter(a -> a.getResult() == null).toList();
+		var events = meetings.findByAttemptInOrderByWeekdayAscStartsAtAsc(taken).stream().map(m -> {
+			var component = m.getAttempt().getComponent();
+			var teacher = m.getAttempt().getTeacher();
+			return new IcsWriter.Event("meeting-" + m.getId() + "@gradua.ai", m.getWeekday(), m.getStartsAt(), m.getEndsAt(),
+					component.getName(), m.getRoom(), component.getCode() + (teacher == null ? "" : " · " + teacher));
+		}).toList();
+		if (events.isEmpty()) {
+			throw new BusinessException(HttpStatus.NOT_FOUND, "week.calendar.empty");
+		}
+		var today = calendar.today();
+		var from = today.isAfter(period.startsOn()) ? today : period.startsOn();
+		var stamp = LocalDateTime.now(clock.withZone(ZoneOffset.UTC));
+		return new Calendar(term.getTerm(), IcsWriter.write(events, from, period.endsOn(), clock.getZone(), stamp));
 	}
 }
