@@ -71,4 +71,9 @@ public class Attempt extends TimestampedEntity {
 		this.hours = hours;
 		this.source = source;
 	}
+
+	public void record(AttemptResult result, Integer hours) {
+		this.result = result;
+		this.hours = hours;
+	}
 }

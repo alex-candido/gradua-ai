@@ -3,15 +3,20 @@ package br.com.graduaai.service;
 import java.time.Clock;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.TermEnrollmentRequest;
+import br.com.graduaai.dto.TermResultsRequest;
+import br.com.graduaai.dto.TermResultsResponse;
 import br.com.graduaai.exception.BusinessException;
+import br.com.graduaai.model.Activity;
 import br.com.graduaai.model.Attempt;
 import br.com.graduaai.model.AttemptResult;
 import br.com.graduaai.model.AttemptSource;
@@ -33,6 +38,9 @@ public class CycleService {
 	private final StudentTermRepository studentTerms;
 	private final AttemptRepository attempts;
 	private final Clock clock;
+
+	private static final Map<String, AttemptResult> RESULTS = Map.of("passed", AttemptResult.PASSED,
+			"failed", AttemptResult.FAILED, "withdrawn", AttemptResult.WITHDRAWN);
 
 	public PlanDetailResponse enroll(Long userId, UUID id, String term, TermEnrollmentRequest request) {
 		var plan = planSave.ownPlan(userId, id);
@@ -70,5 +78,37 @@ public class CycleService {
 		}
 		attempts.flush();
 		return plans.detail(plan);
+	}
+
+	public TermResultsResponse results(Long userId, UUID id, String term, TermResultsRequest request) {
+		var plan = planSave.ownPlan(userId, id);
+		var enrollment = plan.getEnrollment();
+		var studentTerm = studentTerms.findByEnrollmentOrderByTerm(enrollment).stream()
+				.filter(t -> t.getTerm().equals(term) && t.getStatus() != StudentTermStatus.LOCKED && calendar.isCycle(t))
+				.findFirst()
+				.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "cycle.results.not-started", term));
+		var taken = attempts.findByStudentTerm(studentTerm).stream().filter(a -> a.getSource() == AttemptSource.CYCLE).toList();
+		var given = request.resultsOrEmpty();
+		for (var code : given.keySet()) {
+			if (taken.stream().noneMatch(a -> a.getComponent().getCode().equals(code))) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "cycle.results.unknown", code);
+			}
+		}
+		var before = plans.detail(plan).plan().graduation();
+		for (var attempt : taken) {
+			var code = attempt.getComponent().getCode();
+			var answer = given.get(code);
+			var result = answer == null ? null : RESULTS.get(answer);
+			if (result == null) {
+				throw new BusinessException(HttpStatus.BAD_REQUEST, "cycle.results.missing", code);
+			}
+			Integer hours = request.activityHoursOrEmpty().get(code);
+			boolean activity = Hibernate.unproxy(attempt.getComponent()) instanceof Activity;
+			attempt.record(result, activity && hours != null && hours > 0 ? hours : null);
+		}
+		studentTerm.complete(clock.instant());
+		attempts.flush();
+		var after = plans.detail(plan);
+		return new TermResultsResponse(before, after.plan().graduation(), after);
 	}
 }

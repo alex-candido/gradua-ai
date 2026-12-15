@@ -24,6 +24,8 @@ import br.com.graduaai.dto.PlanDetailResponse;
 import br.com.graduaai.dto.PlanPreferencesRequest;
 import br.com.graduaai.dto.PlanSummaryResponse;
 import br.com.graduaai.dto.TermEnrollmentRequest;
+import br.com.graduaai.dto.TermResultsRequest;
+import br.com.graduaai.dto.TermResultsResponse;
 import br.com.graduaai.service.CycleService;
 import br.com.graduaai.service.PlanSaveService;
 import br.com.graduaai.service.PlanService;
@@ -77,6 +79,14 @@ public class PlanController {
 	public PlanDetailResponse enroll(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
 			@PathVariable String term, @RequestBody TermEnrollmentRequest body) {
 		return cycle.enroll(me.getUserId(), publicId, term, body);
+	}
+
+	// PUT /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/terms/2027.1/results  {"results":{"CK0211":"passed"},"activityHours":{"AT0001":40}}
+	@Operation(summary = "Registra ou corrige como foi o semestre e devolve a formatura antes e depois")
+	@PutMapping("/{publicId}/terms/{term}/results")
+	public TermResultsResponse results(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID publicId,
+			@PathVariable String term, @RequestBody TermResultsRequest body) {
+		return cycle.results(me.getUserId(), publicId, term, body);
 	}
 
 	// DELETE /api/v1/me/plans/0193c8f0-7c1e-7a3b-9f00-2b6c1d4e5a10/adjustments/CK0211
