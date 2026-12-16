@@ -15,6 +15,7 @@ const {
   confirm: scenarioConfirm, name: scenarioName, ask: askScenario, select: selectScenario, create: createScenario,
   rename: renameScenario, discard: discardScenario, adopt: adoptScenario,
 } = useScenario()
+const { dragging, busy: moving, draggable, optionsOf, start: startDrag, end: endDrag, enter: dragOver, drop: dropOn, move: moveTo, dropState, dropNote, draggedHours } = usePlanDrag()
 const scenarioDialog = computed({ get: () => !!scenarioConfirm.value, set: (v) => { if (!v) scenarioConfirm.value = null } })
 const { resend } = useAuth()
 const planStore = usePlanStore()
@@ -118,10 +119,21 @@ async function closeCourse() {
           p.app-plan-hint Do que você já fez até a formatura.
         TermTimeline(v-if="status === 'ready'" :terms="terms" label="Seu plano, semestre a semestre")
           template(#term="{ term }")
-            TermColumn(:name="term.name" :when="term.when" :hours="term.hours" :count="term.count" :progress="term.cycle?.status")
-              ComponentChip(
-                v-for="c in term.chips" :key="c.code" :name="c.name" :code="c.code" :hours="c.hours" :status="c.status"
-                :adjustment="adjustmentOf(c.code)" :moved="movedOf(c.code)" @click="adjusting = c.code")
+            TermColumn(
+              :name="term.name" :when="term.when" :hours="term.hours" :count="term.count" :progress="term.cycle?.status"
+              :drop="dropState(term)" :drop-hours="term.hours + draggedHours" :drop-note="dropNote(term.name)"
+              @dragover="dragOver(term.name, $event)" @drop.prevent="dropOn(term.name)")
+              template(v-for="c in term.chips" :key="c.code")
+                MovableChip(
+                  v-if="term.when === 'future' && draggable(c.code, c.status)" :name="c.name" :targets="optionsOf(c.code, term.name)"
+                  :dragging="dragging?.code === c.code" :busy="moving"
+                  @dragstart="startDrag(c.code, term.name, $event)" @dragend="endDrag" @move="to => moveTo(c.code, to)")
+                  ComponentChip(
+                    :name="c.name" :code="c.code" :hours="c.hours" :status="c.status"
+                    :adjustment="adjustmentOf(c.code)" :moved="movedOf(c.code)" @click="adjusting = c.code")
+                ComponentChip(
+                  v-else :name="c.name" :code="c.code" :hours="c.hours" :status="c.status"
+                  :adjustment="adjustmentOf(c.code)" :moved="movedOf(c.code)" @click="adjusting = c.code")
               template(v-if="term.cycle?.action && !isScenario")
                 Button.app-term-action(v-if="term.cycle.action === 'enroll'" size="sm" variant="outline" @click="enrollOpen = true") Corrigir matrícula
                 Button.app-term-action(v-else-if="term.cycle.action === 'results'" size="sm" @click="openResults(term.name)") Contar como foi

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { canDrag, dropTargets, movedComponents } from '../app/utils/scenario'
+import { canDrag, dropTargets, missingPrerequisite, movedComponents } from '../app/utils/scenario'
 
 const term = (label: string, ...codes: string[]) => ({ label, components: codes.map(code => ({ code })) })
 
@@ -47,5 +47,23 @@ describe('dropTargets', () => {
 
   test('nem o semestre em curso nem os anteriores a ele', () => {
     expect(dropTargets(['2027.1', ...terms.slice(1)], '2028.1', '2027.1')).toEqual(['2027.2', '2028.2'])
+  })
+})
+
+describe('missingPrerequisite', () => {
+  const planned = new Map([['CK0002', '2027.1'], ['CK0003', '2027.2']])
+  const before = new Set(['CK0001'])
+
+  test('pré-requisito feito, em curso ou planejado antes do destino: nada falta', () => {
+    expect(missingPrerequisite(['CK0001', 'CK0002'], '2027.2', planned, before)).toBeNull()
+  })
+
+  test('pré-requisito no mesmo semestre do destino ou depois dele', () => {
+    expect(missingPrerequisite(['CK0002'], '2027.1', planned, before)).toBe('CK0002')
+    expect(missingPrerequisite(['CK0001', 'CK0003'], '2027.2', planned, before)).toBe('CK0003')
+  })
+
+  test('pré-requisito fora do plano', () => {
+    expect(missingPrerequisite(['CK0009'], '2028.1', planned, before)).toBe('CK0009')
   })
 })

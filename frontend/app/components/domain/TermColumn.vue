@@ -6,13 +6,19 @@ const props = withDefaults(defineProps<{
   when?: 'past' | 'current' | 'future'
   limit?: number
   progress?: string
-}>(), { when: 'future', limit: 0 })
+  /** Durante o arrasto: aceita soltar, o cartão está por cima, ou não aceita. */
+  drop?: '' | 'target' | 'over' | 'off'
+  /** Horas que o semestre teria com a cadeira arrastada. */
+  dropHours?: number
+  /** Por que a coluna não aceita a cadeira arrastada. */
+  dropNote?: string
+}>(), { when: 'future', limit: 0, drop: '', dropHours: 0, dropNote: '' })
 
 const overLimit = computed(() => props.limit > 0 && props.hours > props.limit)
 </script>
 
 <template lang="pug">
-section.gradua-term-column(:class="[`is-${when}`, { 'is-over': overLimit }]" :aria-label="`Semestre ${name}`")
+section.gradua-term-column(:class="[`is-${when}`, { 'is-over': overLimit }, drop && `is-drop-${drop}`]" :aria-label="`Semestre ${name}`")
   header.term-head
     .term-title-row
       span.term-dot(aria-hidden="true")
@@ -25,6 +31,8 @@ section.gradua-term-column(:class="[`is-${when}`, { 'is-over': overLimit }]" :ar
       span(v-if="progress") {{ progress }}
       span.term-hours(:title="overLimit ? `Acima do limite de ${limit} h` : undefined") {{ hours }} h
   .term-body
+    p.term-drop(v-if="drop === 'over'" role="status") Soltar em {{ name }} · fica com {{ dropHours }} h
+    p.term-drop.is-blocked(v-else-if="drop === 'off' && dropNote") {{ dropNote }}
     slot
 </template>
 
@@ -44,5 +52,13 @@ section.gradua-term-column(:class="[`is-${when}`, { 'is-over': overLimit }]" :ar
   .term-meta { @apply mt-1 flex justify-between gap-2 text-xs text-muted-foreground; span:only-child { @apply ml-auto; } }
   .term-hours { .is-over & { @apply font-semibold text-destructive; } }
   .term-body { @apply flex flex-col gap-2; }
+  transition: background-color .15s, border-color .15s, opacity .15s;
+  &.is-drop-target { @apply border-dashed border-primary/50; }
+  &.is-drop-over { @apply border-solid border-primary bg-primary/10 ring-4 ring-primary/10; }
+  &.is-drop-off { @apply opacity-45; }
+  .term-drop {
+    @apply rounded-xl border border-dashed border-primary bg-card/80 px-3 py-2 text-center text-xs font-semibold text-primary;
+    &.is-blocked { @apply border-muted-foreground/40 text-muted-foreground; }
+  }
 }
 </style>

@@ -24,3 +24,15 @@ export function canDrag(status: string, activity: boolean) {
 export function dropTargets(terms: string[], from: string, inProgress?: string | null) {
   return terms.filter(label => label !== from && (!inProgress || label > inProgress))
 }
+
+/**
+ * Por que a cadeira não coube no semestre: o primeiro pré-requisito que não está feito, em curso
+ * ou planejado antes dele; `null` quando os pré-requisitos estão em dia (aí é falta de espaço).
+ */
+export function missingPrerequisite(prerequisites: string[], target: string, plannedIn: Map<string, string>, before: Set<string>) {
+  return prerequisites.find((code) => {
+    if (before.has(code)) return false
+    const term = plannedIn.get(code)
+    return !term || term >= target
+  }) ?? null
+}
