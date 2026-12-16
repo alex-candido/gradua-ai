@@ -1,6 +1,6 @@
 # Gradua Aí: modelo lógico do banco
 
-Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026; `attempts.source = 3` aprovado em 15/12/2026; `class_meetings`, `class_slots` e `attempts.teacher` aprovados em 14/12/2026; origem do quadro de `class_slots` revista e aprovada em 14/12/2026).
+Data: 09/12/2026, revisto em 13/12/2026. Status: aprovado (blocos 1 a 4; `user_consents` aprovada em 13/12/2026; vários vínculos ativos aprovados em 14/12/2026; rascunho na API aprovado em 14/12/2026; `users.archived_at` aprovado em 15/12/2026; `attempts.source = 3` aprovado em 15/12/2026; `plan_credits` e `attempts.source = 4` (mudança de curso, C2) aprovados em 16/12/2026; `class_meetings`, `class_slots` e `attempts.teacher` aprovados em 14/12/2026; origem do quadro de `class_slots` revista e aprovada em 14/12/2026).
 Base: [02-modelo-conceitual.md](02-modelo-conceitual.md). PostgreSQL 17, migrations Flyway.
 
 ## Convenções
@@ -439,7 +439,7 @@ Semestres planejados não ficam aqui: são calculados pelo plano (bloco 4). Um s
 | `component_id` | BIGINT | FK `curricular_components`, NOT NULL |
 | `result` | SMALLINT | nulo = cursando; `0` aprovado, `1` reprovado, `2` trancado, `3` aproveitado (aproveitamento de estudos ou dispensa) |
 | `hours` | INTEGER | só atividade: horas cumpridas (> 0); nulo = a carga da cadeira |
-| `source` | SMALLINT | NOT NULL; `0` informado pelo aluno, `1` atalho "estou no Nº semestre", `2` histórico importado, `3` registrado no ciclo do semestre |
+| `source` | SMALLINT | NOT NULL; `0` informado pelo aluno, `1` atalho "estou no Nº semestre", `2` histórico importado, `3` registrado no ciclo do semestre, `4` aproveitado na mudança de curso |
 | `official_transcript_id` | BIGINT | FK `official_transcripts`, ON DELETE SET NULL; o histórico que confirmou esta tentativa |
 | `created_at`, `updated_at` | TIMESTAMPTZ | NOT NULL |
 
@@ -523,6 +523,18 @@ Aceitar um cenário: se ele não tem `target_curriculum_id`, vira o principal (o
 | `created_at` | TIMESTAMPTZ | NOT NULL |
 
 Único: (`plan_id`, `component_id`): um ajuste por cadeira; ajustar de novo substitui. Criar um cenário copia os ajustes do plano de origem.
+
+### `plan_credits`: o aproveitamento num cenário de mudança de curso
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `plan_id` | BIGINT | FK `plans`, NOT NULL, ON DELETE CASCADE |
+| `component_id` | BIGINT | FK `curricular_components`, NOT NULL; a cadeira do curso novo |
+| `from_code` | VARCHAR(20) | código da cadeira feita no curso antigo; nulo = marcada à mão sem dizer de onde |
+| `status` | SMALLINT | NOT NULL; `0` aproveitada, `1` recusada (sugestão que o aluno disse que não vale) |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+
+PK: (`plan_id`, `component_id`). Só cenário com `target_curriculum_id`. O aproveitamento automático (código igual ou equivalência) e as sugestões são calculados, não guardados; ao adotar, os aproveitamentos viram `attempts` com `result = 3` e `source = 4` no vínculo novo, e as linhas daqui são apagadas ([spec C2](specs/c2-mudar-de-curso/spec.md)).
 
 ### `share_links`: link só de leitura do plano
 
