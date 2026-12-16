@@ -91,7 +91,8 @@ export function useCourseHome() {
     }
     return steps
   })
-  const showFirstSteps = computed(() => !seenHere.value.closed && firstSteps.value.some(s => !s.done))
+  // No cenário não: os passos são do plano principal.
+  const showFirstSteps = computed(() => detail.value?.kind !== 'scenario' && !seenHere.value.closed && firstSteps.value.some(s => !s.done))
 
   const switcherCourses = computed<SwitcherCourse[]>(() => plans.value.map(p => ({
     id: p.id, name: p.courseName, institution: p.institution, curriculum: p.curriculum, percent: p.percentDone,
@@ -132,7 +133,7 @@ export function useCourseHome() {
         action: 'Confirmar matrícula', kind: 'enroll' as const,
       }
     }
-    if (me.value && !me.value.emailVerified && !showFirstSteps.value && !dismissed.value.includes('email')) {
+    if (me.value && !me.value.emailVerified && detail.value?.kind !== 'scenario' && !showFirstSteps.value && !dismissed.value.includes('email')) {
       return { title: 'Confirme o seu e-mail', text: `Mandamos um link para ${me.value.email}. Sem confirmar, não dá para recuperar a conta.`, action: 'Reenviar e-mail', kind: 'email' as const }
     }
     if (plan.value?.unplanned.length && !dismissed.value.includes('pace')) {
