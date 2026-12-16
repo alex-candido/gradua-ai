@@ -1,6 +1,6 @@
 # Spec C1: E se? (cenários) e arrastar as cadeiras
 
-Status: **aprovada** (15/12). Parte C dividida (decisão do usuário, 15/12): C1 = cenários e arrastar; C2 = mudança de estrutura ou de curso (fluxo 5).
+Status: **aprovada** (15/12; seção 6 revista e aprovada em 16/12: pré-requisito no arrastar). Parte C dividida (decisão do usuário, 15/12): C1 = cenários e arrastar; C2 = mudança de estrutura ou de curso (fluxo 5).
 
 ## 1. Objetivo
 
@@ -34,7 +34,8 @@ No modo cenário, a faixa "E se? · <nome>" no topo mostra a formatura do cenár
 - **Computador:** arrastar o cartão de uma cadeira planejada e soltar em outra coluna de semestre futuro = o ajuste "fixar neste semestre" (`PUT …/adjustments/{code}` com `pin`). A coluna de destino se destaca enquanto o cartão passa por cima; soltar no mesmo semestre não faz nada.
 - **Celular e teclado:** "Mover para…" no menu da cadeira lista os semestres futuros do plano.
 - **Não arrastam:** cadeiras já feitas, as do semestre em curso e as atividades (horas ao longo do curso). Também não são destinos o semestre em curso e os já passados.
-- **Não coube:** o plano se recalcula ao soltar. Se o ajuste volta com `applied = false` (pré-requisito, carga ou limite de cadeiras), o app desfaz o ajuste, a cadeira volta ao lugar e aparece o aviso "Não deu para pôr <cadeira> em 2027.2: <motivo>". Se o ajuste é aplicado e empurra outras cadeiras, o aviso lista o que mudou de semestre e oferece "Desfazer".
+- **Pré-requisito (decisão do usuário, 16/12):** um semestre em que um pré-requisito da cadeira ainda não vem antes (feito, em curso ou planejado num semestre anterior) não aceita soltar: durante o arrasto ele fica esmaecido com "Falta <cadeira> antes", e no "Mover para…" aparece desabilitado com o mesmo motivo. A folha da cadeira continua podendo fixar sem o pré-requisito, como já fazia.
+- **Não coube:** o plano se recalcula ao soltar. Se o ajuste volta com `applied = false` (carga ou limite de cadeiras), o app desfaz o ajuste, a cadeira volta ao lugar e aparece o aviso "Não deu para pôr <cadeira> em 2027.2: <motivo>". Se o ajuste é aplicado e empurra outras cadeiras, o aviso lista o que mudou de semestre e oferece "Desfazer".
 - **Sem biblioteca nova:** o arrasto do HTML (draggable, dragover, drop) no computador; o menu cobre celular e teclado.
 
 ## 7. API
